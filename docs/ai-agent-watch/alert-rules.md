@@ -27,23 +27,23 @@ A rule only sends a notification if it's enabled, has notifications turned on, a
 
 ## Default rules
 
-Enabling AI Agent Watch seeds your account with a set of default rules covering common risk patterns, including:
+When you enable AI Agent Watch, it adds default rules to your account. These include rules for:
 
-- New, untrusted agent detected (To be notified the moment an unrecognized agent shows up)
-- Connection to an untrusted host (disabled by default)
-- Connection to a suspicious port (for example 22, 1080, 4444, 8080, 9200)
+- Connections to suspicious ports (for example, 22, 1080, 4444, 8080, and 9200)
 - High outbound data volume in a session
-- File writes/reads under sensitive system paths
-- Access to `.env` files or private-key files
-- PII detected for the most sensitive default categories (Credentials, AWS Key, SSN)
-- Shell command execution, and credential-looking strings passed on a command line
+- File writes under sensitive system paths
+- Access to private-key files
+- PII detected in sensitive categories such as Credentials, AWS Key, and SSN
+- Credential-like strings passed on a command line
 - A session's overall [risk score](risk-scores.md#session-risk-score) crossing a critical threshold
 
-Open **AI Agent Watch → Event Alerting → Alert Rules** to review the defaults, edit their conditions, enable or disable rules, or create your own. Configure recipients and notification schedules for the rules you want to hear about.
+**New Agent Detected** and **Connection to Untrusted Host** are disabled by default so you can first mark the agents and outbound destinations you expect as trusted. After setting up [Trusted Agents & Hosts](trusted-agents-hosts.md), enable these rules to flag sessions started by agents you haven’t marked as trusted and connections to destinations outside your trusted host list.
+
+**Read from System Path**, **Access to .env File**, and **Shell Command Execution** are included as examples and are disabled by default. You can edit their conditions to fit your environment before enabling them.
+
+Open **AI Agent Watch → Event Alerting → Alert Rules** to review the defaults, edit conditions, enable or disable rules, or create your own. You can also configure notification recipients and schedules for each rule.
 
 ![Alert Rules](/docs/images/aiam/alert-rules.png)
-
-
 
 ## Governance events
 
