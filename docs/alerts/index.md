@@ -23,6 +23,7 @@ For example, you might want to be notified when available disk space reaches a c
 1. **Threshold** alerts are the classic threshold based alerts. They are triggered when a certain pre-defined threshold is met.
 2. **Heartbeat** alerts are triggered when [Sematext Cloud](https://sematext.com/cloud) stops receiving data from your server, container, application, etc.  
 3. **Anomaly** alerts are based on statistical anomaly detection. They are triggered when values suddenly change and deviate from the continously computed baseline.
+4. **Baseline Threshold Alerts** alerts that compare values in one time period with values from another period
 
 ![Sematext Anomaly Alerts](/docs/images/guide/alerts-and-events/anomaly-alerts.png)
 
@@ -38,12 +39,16 @@ Alerts can operate on three different **sources** of data:
 2. **[Logs](/docs/alerts/creating-logs-alerts/)** alerts are based on various types of logs
 3. **[Experience](/docs/alerts/creating-experience-alerts/)** alerts are concerned with *real user monitoring* data - RUM
 4. **[Synthetics](/docs/alerts/creating-synthetics-alerts/)** alerts monitor website and API performance through synthetic monitoring checks
+5. **[Tracing](/docs/tracing/alerts/creating-alerts/)** alerts for application transactions
+6. **[Service Monitoring](/docs/service-monitoring/api-radar/thresholds-alerts/)** alerts for API latency, errors, etc.
+7. **[AI Agent Watch](/docs/ai-agent-watch/alert-rules/)** alerts for AI agent risk, access, PII access/sending, cost and token usage, etc.
 
-Alert type | Metrics | Logs | Experience | Synthetics
+Alert type | Metrics | Logs | Experience | Synthetics | Tracing | Service Monitoring | AI Agent Watch
 --- | --- | --- | --- | ---
-Threshold | yes | yes | yes | yes
-Anomaly | yes | yes | yes | yes
-Heartbeat | yes | no | no | no
+Threshold | yes | yes | yes | yes | yes | yes | yes
+Anomaly | yes | yes | yes | yes | yes | yes | no
+Heartbeat | yes | no | no | no | no | no | no
+Baseline threshold | no | no | no | no | no | yes | yes
 
 You can manage Alert rules interactively via the UI, or you can [manage alerts via the API](/docs/api).
 
