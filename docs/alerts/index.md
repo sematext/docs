@@ -43,12 +43,15 @@ Alerts can operate on three different **sources** of data:
 6. **[Service Monitoring](/docs/service-monitoring/api-radar/thresholds-alerts/)** alerts for API latency, errors, etc.
 7. **[AI Agent Watch](/docs/ai-agent-watch/alert-rules/)** alerts for AI agent risk, access, PII access/sending, cost and token usage, etc.
 
-Alert type | Metrics | Logs | Experience | Synthetics | Tracing | Service Monitoring | AI Agent Watch
---- | --- | --- | --- | --- | --- | --- | ---
-Threshold | yes | yes | yes | yes | yes | yes | yes
-Anomaly | yes | yes | yes | yes | yes | yes | no
-Heartbeat | yes | no | no | no | no | no | no
-Baseline threshold | no | no | no | no | no | yes | yes
+Alerts for | Threshold | Anomaly | Heartbeat | Baseline threshold
+--- | --- | --- | --- | ---
+Metrics | yes | yes | yes | no
+Logs | yes | yes | no | no
+Experience | yes | yes | no | no
+Synthetics | yes | yes | no | no
+Tracing | yes | yes | no | no
+Service Monitoring | yes | yes | no | yes
+AI Agent Watch | yes | no | no | yes
 
 You can manage Alert rules interactively via the UI, or you can [manage alerts via the API](/docs/api).
 
