@@ -32,7 +32,6 @@ The $ruleType values are:
 * API_RADAR for Service Monitoring baseline threshold alerts
 * AIAW_VALUE for AI Agent Watch threshold alerts
 * AIAW_BASELINE_VALUE for AI Agent Watch baseline threshold alerts
-* AI_AGENT_WATCH for AI Agent Watch ???? alerts
 
 You can use any of the above variables in the parameters when you create your custom Webhook:
 
