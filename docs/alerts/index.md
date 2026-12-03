@@ -8,7 +8,7 @@ allowfullscreen class="video"></iframe>
 </div>
 
 
-Alerts are used to notify you when one or more pre-defined conditions in your *metrics*, *logs*, *experience*, or *synthetics* data are met.
+Alerts are used to notify you when one or more pre-defined conditions in your *metrics*, *logs*, *experience*, *synthetics*, and other observability data are met.
 
 For example, you might want to be notified when available disk space reaches a certain threshold – *metrics alert*, when the number of logs with `severity: warning` gets too high – *logs alert*, when your users start experiencing high response times – *experience alert*, or when a website or API monitor detects downtime or slow response times – *synthetics alert*.
 
