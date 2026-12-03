@@ -23,7 +23,7 @@ For example, you might want to be notified when available disk space reaches a c
 1. **Threshold** alerts are the classic threshold based alerts. They are triggered when a certain pre-defined threshold is met.
 2. **Heartbeat** alerts are triggered when [Sematext Cloud](https://sematext.com/cloud) stops receiving data from your server, container, application, etc.  
 3. **Anomaly** alerts are based on statistical anomaly detection. They are triggered when values suddenly change and deviate from the continously computed baseline.
-4. **Baseline Threshold Alerts** compare values in one time period with values from another period
+4. **Baseline Threshold** alerts compare values in one time period with values from another period
 
 ![Sematext Anomaly Alerts](/docs/images/guide/alerts-and-events/anomaly-alerts.png)
 
