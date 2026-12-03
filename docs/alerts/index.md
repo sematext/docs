@@ -44,7 +44,7 @@ Alerts can operate on three different **sources** of data:
 7. **[AI Agent Watch](/docs/ai-agent-watch/alert-rules/)** alerts for AI agent risk, access, PII access/sending, cost and token usage, etc.
 
 Alert type | Metrics | Logs | Experience | Synthetics | Tracing | Service Monitoring | AI Agent Watch
---- | --- | --- | --- | ---
+--- | --- | --- | --- | --- | --- | --- | ---
 Threshold | yes | yes | yes | yes | yes | yes | yes
 Anomaly | yes | yes | yes | yes | yes | yes | no
 Heartbeat | yes | no | no | no | no | no | no
