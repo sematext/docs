@@ -35,7 +35,7 @@ The primary purpose of alert rules is to send notifications when triggered. This
   </a>
 
   <a href="/docs/integration/alerts-nagios-integration/" class="notification-card">
-    <img src="/docs/images/alerts/notifications/nagios.jpg" alt="Nagios">
+    <img src="/docs/images/alerts/notifications/nagios.png" alt="Nagios">
     <div class="notification-content">
       <h3>Nagios</h3>
       <p>Forward alerts to Nagios monitoring system.</p>
