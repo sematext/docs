@@ -1,13 +1,15 @@
 title: Ignored Endpoints
 description: Reduce endpoint list noise with individual ignores and path-based rules
 
-Use **Service Monitoring → API Radar → Ignored Endpoints** to review ignored entries and suggestions such as health checks. Ignored endpoints are excluded from the main reports, charts, and alert rule evaluation. Use this for health-check endpoints such as `/health` and `/healthz`, readiness-probe endpoints such as `/ready`, and similar endpoints whose traffic would add noise to reports. Ignoring an endpoint does not block API requests.
+Use **Service Monitoring → API Radar → Ignored Endpoints** to review ignored entries and suggestions such as health checks. Ignored endpoints are hidden from the endpoint catalogue and its totals, and excluded from charts and alert rule evaluation. Use this for health-check endpoints such as `/health` and `/healthz`, readiness-probe endpoints such as `/ready`, and similar endpoints whose traffic would add noise to reports. Ignoring an endpoint does not block API requests.
+
+The tiles at the top count endpoints ignored **Manual**ly and **By Rule**, the number of ignore **Rules**, and the number of **Suggested** endpoints.
 
 ![API Radar Ignored Endpoints showing ignored entries and management actions](../../images/service-monitoring/api-radar/api-radar-ignored-endpoints.png)
 
 ## Ignore an endpoint
 
-In **Endpoints**, open a row's menu and select **Ignore Endpoint**. Use **Ignore All Shown** to act on the currently shown list; review the active search and filters before applying a bulk action.
+In **Endpoints**, open a row's menu and select **Ignore Endpoint**, or select several rows and click **Ignore Selected**. Review the selection before applying a bulk action.
 
 Open **Ignored Endpoints** to review the ignored entries. Use **Unignore Endpoint** to include an endpoint in the main reports and alert rule evaluation again.
 

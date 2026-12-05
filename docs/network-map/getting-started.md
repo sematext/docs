@@ -83,6 +83,6 @@ Once Network Map is running:
 
 ## API Radar
 
-Network Map and API Radar are grouped under [Service Monitoring](../service-monitoring/index.md). API Radar requires Sematext Agent 4.6.0 or later, separately from Network Map's 4.5.2 minimum. See [Service Monitoring Getting Started](../service-monitoring/getting-started.md) to verify API traffic.
+Network Map, Services, and API Radar are grouped under [Service Monitoring](../service-monitoring/index.md). Services and API Radar require Sematext Agent 4.5.3 or later, separately from Network Map's 4.5.2 minimum. See [Service Monitoring Getting Started](../service-monitoring/getting-started.md) to verify API traffic.
 
 [Screenshot placeholder: Updated Service Monitoring onboarding and Network navigation.]

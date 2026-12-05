@@ -11,6 +11,20 @@ Each field has a few required and several optional fields.  See [Sematext Common
 
 Event `type` is one of the required event fields.  Events that originate from Sematext itself have types like `agent` for agent events, and `infra` for alert events.  Think of those as reserved keywords.
 
+### The deployment Event Type
+
+`deployment` is the one type you send yourself that Sematext treats specially. Sematext doesn't create deployment events on its own: your CI/CD pipeline or deploy script has to send one for each deploy.
+
+Suppose a deployment event's [`service.name`](/docs/events/correlation/#use-a-consistent-servicename) matches a service in [Service Monitoring](/docs/service-monitoring/). Then the event:
+
+- Appears on that service's **Changes & deploys** tab, with its version or commit.
+- Gets an **Analyze** action that opens [Deployment Analysis](/docs/service-monitoring/services/deployments/#deployment-analysis). Deployment Analysis compares the service's latency, error rate, and traffic before and after the deploy, and flags a regression. It also shows the affected endpoints, downstream services, new log patterns, and alerts that fired after the deploy.
+- Appears on the **Service Monitoring → Services → Deployments** screen, which lists deployment events from all your Apps.
+
+Events of other types with a matching `service.name` also appear under **Changes & deploys**, but only deployments can be analyzed. Set `type` to exactly `deployment`, not `deploy` or `release`.
+
+Include the release or commit you deployed, so you can tell deploys apart and trace a regression to a specific change. [Example 2](#example-2) shows the fields to use.
+
 ## Adding Events via API
 
 Adding events via an API is meant to integration with other tools or scripts.  For example, you would call the events API to add your deployments to Sematext as events.
@@ -45,21 +59,37 @@ curl -XPOST "https://event-receiver.sematext.com/1111111-2222-3333-4444-55555555
 
 ### Example 2
 
-Same App, but we want to post a `deployment` event with more event properties populated:
+Same App, but now we post a `deployment` event with more properties populated: the service that was deployed, and the release and commit that went out.
 
 ```json
 curl -XPOST "https://event-receiver.sematext.com/1111111-2222-3333-4444-555555555555/event" -d '
 {
   "timestamp" : "2024-02-17T15:58:04+0100",
-  "message" : "Solr 9.0.0 version deployed on prodhost06",
-  "name" : "Solr 9.0.0 deployment",
-  "tags" : ["solr", "9.0.0", "deployment", "upgrade"],
+  "message" : "checkout-api 2.4.1 deployed to production",
+  "title" : "checkout-api 2.4.1 deployment",
+  "service.name" : "checkout-api",
+  "service.version" : "2.4.1",
+  "vcs.repository.url.full" : "https://github.com/example-org/checkout-api",
+  "vcs.ref.head.revision" : "9f2c1e7b4a6d8e0f1a2b3c4d5e6f708192a3b4c5",
+  "kubernetes.namespace" : "production",
+  "tags" : ["checkout", "2.4.1", "deployment"],
   "severity": "info",
-  "priority" : "High",
-  "creator" : "John Smith",
+  "creator" : "GitHub Actions",
   "type" : "deployment"
 }'
 ```
+
+These fields tie the deploy to the rest of your data:
+
+| Field | What it's for |
+|---|---|
+| `service.name` | The service that was deployed. Use the same value as the service's OpenTelemetry `service.name` and the name [Service Monitoring](/docs/service-monitoring/) shows. Without it, the deploy doesn't appear on the service's page. See [Use a Consistent service.name](/docs/events/correlation/#use-a-consistent-servicename). |
+| `service.version` | The release name or version you deployed, such as `2.4.1` or `2024-02-17-rc2`. Shown in the **Version / commit** column of the service's **Changes & deploys** tab. |
+| `vcs.ref.head.revision` | The commit hash you deployed. |
+| `vcs.repository.url.full` | The repository URL, such as `https://github.com/example-org/checkout-api`. For a GitHub repository, it's combined with `vcs.ref.head.revision` to link to the deployed commit. |
+| `kubernetes.namespace` or `os.host` | Optional. Where the service runs. When set, the event appears only on the service with that name in that namespace or on that host. Leave both out to show the event on every service with that `service.name`. |
+
+The **Version / commit** column shows the short commit hash, linked to the commit, when both `vcs.*` fields are set and the repository is on GitHub. Otherwise it shows `service.version`, and if that's missing too, the value of a `tag` field. Send at least a version or a commit, so you can tell which change each deploy shipped. The `service.name`, `service.version`, `vcs.ref.head.revision`, and `vcs.repository.url.full` names come from the [OpenTelemetry semantic conventions](https://opentelemetry.io/docs/specs/semconv/).
 
 ## Adding Events through UI
 

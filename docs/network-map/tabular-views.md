@@ -3,15 +3,13 @@ description: Network topology displayed in tabular views for easy filtering and 
 
 
 
-Open **Service Monitoring → Network** to choose **Services**, **Kubernetes**, **Hosts**, or **Connections**. These tables provide an alternative to the Network Map visualization.
+Open **Service Monitoring → Network** to choose **Kubernetes**, **Hosts**, or **Connections**. These tables provide an alternative to the Network Map visualization.
 There are screens with all discovered services, kubernetes clusters hosts, network connections, and more. 
 All data is neatly tabulated, easily filterable and easily sortable.
 
 ## Services
 
-For auto-detected services you can see where each service is deployed, and its key metrics, including the number of network connections.
-
-![Connections by Service](https://sematext.com/wp-content/uploads/2026/08/nm-tabular-services.png)
+The table of discovered services is now under **Service Monitoring → Services**. See [Services](../service-monitoring/services/index.md) for the list and the [service page](../service-monitoring/services/service-page.md) for each service's details.
 
 
 ## Hosts

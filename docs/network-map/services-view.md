@@ -3,6 +3,8 @@ description: Visualize your services and their connections with real-time metric
 
 The Services View shows your business applications and their connections. You can see how services communicate, identify which databases and caches your applications depend on, and trace request flows through your infrastructure.
 
+It's the map counterpart of the [Services list](../service-monitoring/services/index.md). See [Services List and Service Pages](#services-list-and-service-pages) for moving between them.
+
 ![Services View](../images/service-monitoring/network/network-map-services-view.png)
 
 ## Understanding the Layout
@@ -99,8 +101,10 @@ Once you're comfortable with the Services View, explore:
 - [Service Map](/docs/service-map/) for application-level service dependencies derived from OpenTelemetry traces
 
 
-## Related API activity
+## Services List and Service Pages
 
-The Services map is available under **Service Monitoring → Network → Map → Services**. For endpoint request metrics, open [API Radar](../service-monitoring/api-radar/endpoints.md). See [Service Details](../service-monitoring/service-details.md) for navigating between service and endpoint investigations.
+The map and the [Services list](../service-monitoring/services/index.md) show the same services. Use the map to see how services connect and where they run. Use the list under **Service Monitoring → Services** to compare services by request rate, error rate, latency, and open alerts.
 
-[Screenshot placeholder: Service details with available API Radar navigation.]
+Each service has a [service page](../service-monitoring/services/service-page.md) with its traffic, endpoints, callers and dependencies, alerts, deploys, instances, and owners. **View on Map** on a service page opens this map focused on that service.
+
+For endpoint request metrics, open [API Radar](../service-monitoring/api-radar/endpoints.md). See [Service Details](../service-monitoring/service-details.md) for moving between service and endpoint investigations.
