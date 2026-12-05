@@ -43,6 +43,7 @@ Sending [events](/docs/events/) to Sematext Cloud alongside your OpenTelemetry l
 We recommend using the [Sematext API](/docs/events/adding/) to send events whenever these operational changes occur. Include key metadata such as environment and version.
 
 This enables you to:
+
 - Quickly determine if a spike in error logs corresponds with a recent deployment or configuration change.
 - Investigate issues by checking whether log patterns align with operational events.
 - Understand trends in your system by visualizing event-driven log activity over time.
@@ -52,6 +53,7 @@ For example, if an error surge happens after a new release, the event log helps 
 Once your events are in Sematext Cloud, you can view them by toggling on the Events heatbar in your OpenTelemetry Logs App’s Explore report. Hovering over the heatbar shows the number of events that occurred within a specific timeframe. Clicking on a section opens a flyout where you can see detailed event information and directly correlate with your logs.
 
 The recording below shows how events can help when you receive an anomaly alert about a sudden spike in errors in your logs.
+
 - Filter for errors in your OpenTelemetry Logs App
 - Toggle on the Events heatmap to see recent changes
 - Notice two new events in the last few minutes
