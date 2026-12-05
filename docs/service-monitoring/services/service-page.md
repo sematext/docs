@@ -1,0 +1,99 @@
+title: Service Page
+description: Investigate one service: its traffic, endpoints, callers and dependencies, alerts, deploys, instances, and owners
+
+Open a service from [All Services](index.md), from the [Network Map](../../network-map/services-view.md), or from [API Radar](../api-radar/index.md) to see everything Service Monitoring knows about it on one page.
+
+<!-- Screenshot needed: images/service-monitoring/services/service-page-overview.png. Service page header and Overview tab with tiles and the four charts. -->
+
+## Header
+
+The header identifies the service and links it to related data in Sematext:
+
+| Field | Meaning |
+|---|---|
+| **Namespace** or **Host** | Where the service runs: the Kubernetes namespace, or the host outside Kubernetes. |
+| **Cluster** | The Kubernetes cluster. Links to the cluster in [Kubernetes monitoring](/docs/monitoring/infrastructure/). |
+| **Alerts** | **None open**, or the number of open alerts, which links to the **Alerts** tab. |
+| **Logs Apps** | Logs Apps that hold logs from the service's pods, or from its hosts outside Kubernetes, in the last 24 hours. **Ship logs** appears when none do. |
+| **Tracing Apps** | Tracing Apps with spans whose `service.name` matches the service name. **Add tracing** appears when none have them. |
+| **Owners**, **Repository** | The service's [owners and repository](ownership.md). |
+
+**View on Map** opens the [Network Map](../../network-map/services-view.md) focused on the service.
+
+The **Tracing Apps** link and the **Changes & deploys** tab both rely on matching names. Set your OpenTelemetry `service.name` to the name shown here. See [Use a Consistent service.name](/docs/events/correlation/#use-a-consistent-servicename).
+
+All tabs use the time range in the toolbar, which defaults to the last 30 minutes and can be up to 7 days long.
+
+## Overview
+
+Tiles for **Req/s**, **Error Rate** (5xx), **P95**, and the number of **Endpoints**, followed by four charts:
+
+- **Request Rate (req/s)**
+- **Error Rate (%)**: the 5xx rate
+- **Latency Percentiles (ms)**: P50, P95, and P99
+- **Status Codes**: responses by status class
+
+Error rate and p95 are colored by the [API Radar thresholds](../api-radar/thresholds-alerts.md#metric-thresholds).
+
+## Endpoints
+
+The service's endpoints, with the same columns and actions as the [API Radar Endpoints](../api-radar/endpoints.md) table: **Method**, **Path**, **Requests**, **Error Rate**, **P50**, **P95**, **P99**, **HTTPS**, **Auth**, **Internal**, and **Observation**. Use **Filters** to narrow the list, and **Ignore Selected** to [ignore](../api-radar/ignored-endpoints.md) endpoints such as health checks.
+
+## Dependencies
+
+Two tables show who the service talks to:
+
+- **Callers:** services that send requests to this service. These are the services that could be affected when it's slow or failing.
+- **Calls:** services this service sends requests to. One of these could be the cause when this service is slow or failing.
+
+Each row shows the other **Service**, its **Namespace / Host**, the **Protocol**, and, for HTTP, **Requests/s**, **Error Rate**, and **p50**, **p95**, and **p99** latency. The p95 and p99 values are colored by the p95 and p99 thresholds. For TCP and other protocols, only the connection is shown. **TCP** means the agent saw the connection but didn't recognize the protocol.
+
+**Unknown caller** and **Unknown service** stand for peers the agent couldn't identify. Usually they're outside your monitored infrastructure, behind a load balancer or ingress, or on a host without Sematext Agent. IP addresses are shown for peers that have no name.
+
+Open a row's menu and select **View on Map** to see the peer on the Network Map.
+
+### Assess the potential blast radius
+
+Start from **Callers** when the service is slow or failing. Check each caller's own page for corresponding errors or latency, then follow its callers in turn. A connection shows potential impact, not proof of a problem: compare the timing of each service's errors before concluding that one caused another. See [Service Details](../service-details.md#assess-the-potential-blast-radius) for a worked example.
+
+## Alerts
+
+- **Open Alerts:** Service Monitoring alerts open on the service now.
+- **Alert Events:** alerts that fired on the service in the selected time range.
+- **Alert Rules:** the [API Radar alert rules](../api-radar/thresholds-alerts.md) that apply to the service, with whether each is enabled and whether it fired. A rule applies when it covers all services or names this service.
+
+## Changes & deploys
+
+[Events](/docs/events/) whose `service.name` matches the service, newest first, up to 100. Alert events are left out. For a Kubernetes service, events with a different `kubernetes.namespace` are excluded. For other services, events with a different `os.host` are excluded.
+
+| Column | Meaning |
+|---|---|
+| **Time** | When the event happened. |
+| **Type** | The event `type`, such as `deployment`. |
+| **Message** | The event message. |
+| **Version / commit** | The deployed commit, linked to GitHub, when the event has `vcs.ref.head.revision` and a GitHub `vcs.repository.url.full`. Otherwise `service.version`, or the `tag` field. |
+
+Rows with `"type": "deployment"` have an **Analyze** action that opens [Deployment Analysis](deployments.md#deployment-analysis).
+
+Sematext doesn't create these events. Send one from your CI/CD pipeline for each deploy. See [Adding Events](/docs/events/adding/#example-2).
+
+## Instances
+
+The pods or processes that run the service.
+
+For Kubernetes services: **Pod**, **Container** (when pods run more than one container), **Node**, **State**, **Restarts**, **Last Termination**, **CPU**, **CPU Req / Limit**, **Memory**, **Mem Req / Limit**, and **Last Seen**.
+
+For other services: **Host**, **PID**, **State**, **CPU**, **Memory**, and **Last Seen**.
+
+CPU and memory are colored by the [Network Map thresholds](../../network-map/thresholds.md). An instance not reported in the last 5 minutes of the time range shows as no longer seen. Instance data is kept for about 12 hours for processes and 24 hours for pod state, so longer ranges can show fewer instances.
+
+## Owners & repo
+
+The people responsible for the service and its source repository. See [Ownership](ownership.md).
+
+## Related
+
+- [All Services](index.md)
+- [Changes and deployments](deployments.md)
+- [Network Map Services View](../../network-map/services-view.md)
+- [Tracing](/docs/tracing/) for request-level detail inside the service

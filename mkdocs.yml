@@ -110,6 +110,11 @@ nav:
     - Service Monitoring:
       - Overview: service-monitoring/index.md
       - Getting Started: service-monitoring/getting-started.md
+      - Services:
+        - All Services: service-monitoring/services/index.md
+        - Service Page: service-monitoring/services/service-page.md
+        - Changes & Deployments: service-monitoring/services/deployments.md
+        - Ownership: service-monitoring/services/ownership.md
       - Service Details: service-monitoring/service-details.md
       - Network:
         - Overview: network-map/index.md
@@ -122,8 +127,8 @@ nav:
         - Supported Services: network-map/supported-services.md
         - Troubleshooting: network-map/troubleshooting.md
       - API Radar:
-        - Overview: service-monitoring/api-radar/index.md
-        - Services Overview: service-monitoring/api-radar/services-overview.md
+        - About API Radar: service-monitoring/api-radar/index.md
+        - Overview: service-monitoring/api-radar/services-overview.md
         - Endpoints: service-monitoring/api-radar/endpoints.md
         - Ignored Endpoints: service-monitoring/api-radar/ignored-endpoints.md
         - SSL Certificates: service-monitoring/api-radar/ssl-certificates.md

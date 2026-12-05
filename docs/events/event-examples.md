@@ -22,9 +22,23 @@ The following are just _some_ examples of the types of data one can send to Sema
 ### Application Deployment Tracking
 
 Bugs, performance regressions, etc. happen after modified applications are deployed.  
-When you [send a deployment event to Sematext](/docs/events/adding/#adding-events-via-api) you are able to promptly identify and investigate deployments that caused performance degradation
+When you [send a deployment event to Sematext](/docs/events/adding/#example-2) you are able to promptly identify and investigate deployments that caused performance degradation
 or caused new errors to appear.  If your deployment events include an identifier that lets you see individual commits you will be able to
 trace issues down to a specific commit.
+
+Send one deployment event per service per deploy, from the step in your CI/CD pipeline that rolls the service out. Include:
+
+- `"type": "deployment"`. Sematext [treats this type specially](/docs/events/adding/#the-deployment-event-type).
+- `service.name`, set to the same name the service uses in its OpenTelemetry traces and logs (its `OTEL_SERVICE_NAME`) and in [Service Monitoring](/docs/service-monitoring/). See [Use a Consistent service.name](/docs/events/correlation/#use-a-consistent-servicename).
+- `service.version` with the release name or version, and `vcs.ref.head.revision` plus `vcs.repository.url.full` with the commit you deployed.
+
+With a consistent `service.name`, a deploy is no longer a lone marker on a timeline. It's linked to the service it changed:
+
+- The service's **Changes & deploys** tab in Service Monitoring lists the deploy with its version or a link to its commit.
+- [Deployment Analysis](/docs/service-monitoring/services/deployments/#deployment-analysis) compares the service's latency, error rate, and traffic before and after the deploy and flags a regression. It also shows which endpoints got slower, how downstream services behaved, which log patterns are new, and which alerts fired after the deploy.
+- From there you can go to the service's traces and logs, which carry the same `service.name`.
+
+The same events make regressions easier to troubleshoot with AI. The [Sematext Cloud MCP Server](/docs/mcp) gives AI agents such as Claude or ChatGPT read access to your events, metrics, logs, and traces. Ask "did the latest checkout-api deploy make it slower?" and the agent can find the deployment event by `service.name`, compare the service's latency and errors before and after, and look up the commit that shipped. Deployment events without `service.name` or a version leave the agent guessing which deploy matters.
 
 ### Infrastructure Changes
 
