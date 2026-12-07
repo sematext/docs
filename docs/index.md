@@ -121,6 +121,14 @@ _If you're new here, read below for a high-level overview of Sematext._
 
     [:octicons-arrow-right-24: Learn more](/docs/ai-agent-watch)
 
+-   :sematext-mcp:{ .lg .middle .mcp-icon } __MCP Server__
+
+    ---
+
+    Let your AI agent query Sematext Cloud logs, metrics, traces and alerts
+
+    [:octicons-arrow-right-24: Learn more](/docs/mcp)
+
 </div>
 
 ## Latest Updates

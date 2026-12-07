@@ -651,6 +651,7 @@ pre {
 .mobile-icon { color: white; }
 .network-map-icon { color: white; }
 .aiam-icon { color: white; }
+.mcp-icon { color: white; }
 
 /* Main categories - first grid */
 .grid.cards > ul > li:nth-child(1) { background-color: #1a237e; } /* Logs - Deep Indigo */
