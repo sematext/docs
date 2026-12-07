@@ -652,6 +652,9 @@ markdown_extensions:
       emoji_index: !!python/name:material.extensions.emoji.twemoji
     #OLD emoji_generator: !!python/name:pymdownx.emoji.to_png
       emoji_generator: !!python/name:material.extensions.emoji.to_svg
+      options:
+        custom_icons:
+          - mkdocs-material-overrides/.icons
 
   - pymdownx.highlight:
       anchor_linenums: true
