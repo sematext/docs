@@ -3,7 +3,8 @@ description: Archiving logs to an S3-compatible object store for long-term and c
 
 <div style="padding-top:40px;display:grid;grid-template-columns:150px 150px 150px 150px;grid-template-rows:100px 100px;">
   <a href="https://aws.amazon.com/s3" target="_blank" title="Amazon AWS S3">
-    <img src="/docs/images/logs/archiving/aws-logo.png" style="height:80px;width:134px;margin-top:auto;">
+    <img class="light-only" src="/docs/images/logs/archiving/aws-logo.png" style="height:80px;width:134px;margin-top:auto;">
+    <img class="dark-only" src="/docs/images/logs/archiving/aws-logo-dark.png" style="height:80px;width:134px;margin-top:auto;">
   </a>
   <a href="https://www.digitalocean.com/products/spaces" target="_blank" title="Digital Ocean Spaces">
     <img src="/docs/images/logs/archiving/digital-ocean-logo.png" style="height:80px;width:80px;margin-top:auto;">

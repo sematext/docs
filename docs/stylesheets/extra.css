@@ -994,6 +994,16 @@ pre {
   filter: invert(1);
 }
 
+/* Logos with a separate dark-theme variant: render one of the pair per scheme */
+img.dark-only,
+[data-md-color-scheme="slate"] img.light-only {
+  display: none;
+}
+
+[data-md-color-scheme="slate"] img.dark-only {
+  display: block;
+}
+
 /* Responsive adjustments */
 @media (max-width: 1024px) {
   .notification-grid {
