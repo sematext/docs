@@ -9,7 +9,7 @@ _If you're new here, read below for a high-level overview of Sematext._
 
 <div class="grid cards" markdown>
 
--   :fontawesome-solid-file-lines:{ .lg .middle .logs-icon } __Logs__
+-   :sematext-logs:{ .lg .middle .logs-icon } __Logs__
 
     ---
 
@@ -17,7 +17,7 @@ _If you're new here, read below for a high-level overview of Sematext._
     
     [:octicons-arrow-right-24: Learn more](/docs/logs)
     
--   :fontawesome-solid-chart-line:{ .lg .middle .new-icon } __Infra Monitoring__
+-   :sematext-infra:{ .lg .middle .new-icon } __Infra Monitoring__
 
     ---
 
@@ -25,7 +25,7 @@ _If you're new here, read below for a high-level overview of Sematext._
     
     [:octicons-arrow-right-24: Learn more](/docs/monitoring/infrastructure/)
 
--   :fontawesome-solid-chart-line:{ .lg .middle .monitoring-icon } __Monitoring Integrations__
+-   :sematext-monitoring:{ .lg .middle .monitoring-icon } __Monitoring Integrations__
 
     ---
 
@@ -33,7 +33,7 @@ _If you're new here, read below for a high-level overview of Sematext._
     
     [:octicons-arrow-right-24: Learn more](/docs/monitoring/service-monitoring/)
 
--   :fontawesome-solid-diagram-project:{ .lg .middle .network-map-icon } __Service Monitoring__
+-   :sematext-network-map:{ .lg .middle .network-map-icon } __Service Monitoring__
 
     ---
 
@@ -41,7 +41,7 @@ _If you're new here, read below for a high-level overview of Sematext._
 
     [:octicons-arrow-right-24: Learn more](/docs/service-monitoring/)
 
--   :fontawesome-solid-route:{ .lg .middle .tracing-icon } __Tracing__
+-   :sematext-traces:{ .lg .middle .tracing-icon } __Tracing__
 
     ---
 
@@ -49,7 +49,7 @@ _If you're new here, read below for a high-level overview of Sematext._
 
     [:octicons-arrow-right-24: Learn more](/docs/tracing)
 
--   :fontawesome-solid-gauge-high:{ .lg .middle .experience-icon } __Experience__
+-   :sematext-experience:{ .lg .middle .experience-icon } __Experience__
 
     ---
 
@@ -57,7 +57,7 @@ _If you're new here, read below for a high-level overview of Sematext._
     
     [:octicons-arrow-right-24: Learn more](/docs/experience)
 
--   :fontawesome-solid-vial:{ .lg .middle .synthetics-icon } __Synthetics__
+-   :sematext-synthetics:{ .lg .middle .synthetics-icon } __Synthetics__
 
     ---
     
@@ -65,7 +65,7 @@ _If you're new here, read below for a high-level overview of Sematext._
     
     [:octicons-arrow-right-24: Learn more](/docs/synthetics)
 
--   :fontawesome-solid-bell:{ .lg .middle .alerts-icon } __Alerts__
+-   :sematext-alerts:{ .lg .middle .alerts-icon } __Alerts__
 
     ---
     
@@ -73,7 +73,7 @@ _If you're new here, read below for a high-level overview of Sematext._
     
     [:octicons-arrow-right-24: Learn more](/docs/alerts)
 
--   :fontawesome-solid-calendar-check:{ .lg .middle .events-icon } __Events__
+-   :sematext-events:{ .lg .middle .events-icon } __Events__
 
     ---
     
@@ -81,7 +81,7 @@ _If you're new here, read below for a high-level overview of Sematext._
     
     [:octicons-arrow-right-24: Learn more](/docs/events)
 
--   :fontawesome-solid-gauge:{ .lg .middle .dashboards-icon } __Dashboards__
+-   :sematext-dashboards:{ .lg .middle .dashboards-icon } __Dashboards__
 
     ---
     
@@ -89,7 +89,7 @@ _If you're new here, read below for a high-level overview of Sematext._
     
     [:octicons-arrow-right-24: Learn more](/docs/dashboards)
 
--   :fontawesome-solid-tags:{ .lg .middle .tags-icon } __Tags__
+-   :sematext-tag:{ .lg .middle .tags-icon } __Tags__
 
     ---
     
@@ -97,7 +97,7 @@ _If you're new here, read below for a high-level overview of Sematext._
     
     [:octicons-arrow-right-24: Learn more](/docs/tags)
 
--   :fontawesome-solid-users:{ .lg .middle .team-icon } __Team__
+-   :sematext-team:{ .lg .middle .team-icon } __Team__
 
     ---
     
@@ -105,7 +105,7 @@ _If you're new here, read below for a high-level overview of Sematext._
     
     [:octicons-arrow-right-24: Learn more](/docs/team)
 
--   :fontawesome-solid-server:{ .lg .middle .fleet-icon } __Fleet & Discovery__
+-   :sematext-agents:{ .lg .middle .fleet-icon } __Fleet & Discovery__
 
     ---
 
@@ -113,13 +113,21 @@ _If you're new here, read below for a high-level overview of Sematext._
 
     [:octicons-arrow-right-24: Learn more](/docs/fleet)
 
--   :fontawesome-solid-robot:{ .lg .middle .aiam-icon } __AI Agent Watch__
+-   :sematext-sparkles:{ .lg .middle .aiam-icon } __AI Agent Watch__
 
     ---
 
     Detect and alert on risky AI agent activity across your infrastructure
 
     [:octicons-arrow-right-24: Learn more](/docs/ai-agent-watch)
+
+-   :sematext-mcp:{ .lg .middle .mcp-icon } __MCP Server__
+
+    ---
+
+    Let your AI agent query Sematext Cloud logs, metrics, traces and alerts
+
+    [:octicons-arrow-right-24: Learn more](/docs/mcp)
 
 </div>
 
