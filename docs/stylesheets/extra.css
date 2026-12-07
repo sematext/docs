@@ -763,6 +763,19 @@ pre {
   object-fit: contain;
 }
 
+[data-md-color-scheme="slate"] .integrations-container {
+  background-color: #252733;
+}
+
+[data-md-color-scheme="slate"] .integrations-grid a {
+  background-color: #2e303e;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+}
+
+[data-md-color-scheme="slate"] .integrations-grid a:hover {
+  box-shadow: 0 4px 6px rgba(0,0,0,0.4);
+}
+
 /* Make sure the grid maintains 5 columns on desktop */
 @media (min-width: 768px) {
   .integrations-grid {
@@ -987,6 +1000,21 @@ pre {
 
 [data-md-color-scheme="slate"] .notification-content p {
   color: #b0b0b0;
+}
+
+/* Monochrome dark logos (Vercel, Next.js, WordPress) become light on the dark theme */
+[data-md-color-scheme="slate"] img.invert-on-dark {
+  filter: invert(1);
+}
+
+/* Logos with a separate dark-theme variant: render one of the pair per scheme */
+img.dark-only,
+[data-md-color-scheme="slate"] img.light-only {
+  display: none;
+}
+
+[data-md-color-scheme="slate"] img.dark-only {
+  display: block;
 }
 
 /* Responsive adjustments */

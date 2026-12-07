@@ -167,19 +167,19 @@ Sematext provides over 100+ built-in integrations used to collect metrics from s
 
 <div class="integrations-container">
   <div class="integrations-grid">
-    <a href="integration/solr/"><img src="/docs/images/integrations/solr.svg" alt="Solr" title="Apache Solr"></a>
-    <a href="integration/elasticsearch/"><img src="/docs/images/integrations/elasticsearch.svg" alt="Elasticsearch" title="Elasticsearch"></a>
-    <a href="integration/docker/"><img src="/docs/images/integrations/docker.svg" alt="Docker" title="Docker"></a>
+    <a href="integration/solr/"><img class="light-only" src="/docs/images/integrations/solr.svg" alt="Solr" title="Apache Solr"><img class="dark-only" src="/docs/images/integrations/solr-dark.svg" alt="Solr" title="Apache Solr"></a>
+    <a href="integration/elasticsearch/"><img class="light-only" src="/docs/images/integrations/elasticsearch.svg" alt="Elasticsearch" title="Elasticsearch"><img class="dark-only" src="/docs/images/integrations/elasticsearch-dark.svg" alt="Elasticsearch" title="Elasticsearch"></a>
+    <a href="integration/docker/"><img class="light-only" src="/docs/images/integrations/docker.svg" alt="Docker" title="Docker"><img class="dark-only" src="/docs/images/integrations/docker-dark.svg" alt="Docker" title="Docker"></a>
     <a href="integration/akka/"><img src="/docs/images/integrations/akka.svg" alt="Akka" title="Akka"></a>
-    <a href="integration/aws/"><img src="/docs/images/integrations/aws.svg" alt="AWS" title="AWS - Amazon Web Services"></a>
+    <a href="integration/aws/"><img class="light-only" src="/docs/images/integrations/aws.svg" alt="AWS" title="AWS - Amazon Web Services"><img class="dark-only" src="/docs/images/integrations/aws-dark.svg" alt="AWS" title="AWS - Amazon Web Services"></a>
     <a href="integration/nginx/"><img src="/docs/images/integrations/nginx.svg" alt="Nginx" title="Nginx"></a>
-    <a href="integration/cassandra/"><img src="/docs/images/integrations/cassandra.svg" alt="Cassandra" title="Cassandra"></a>
+    <a href="integration/cassandra/"><img class="light-only" src="/docs/images/integrations/cassandra.svg" alt="Cassandra" title="Cassandra"><img class="dark-only" src="/docs/images/integrations/cassandra-dark.svg" alt="Cassandra" title="Cassandra"></a>
     <a href="integration/apache/"><img src="/docs/images/integrations/apache.svg" alt="Apache" title="Apache"></a>
     <a href="integration/tomcat/"><img src="/docs/images/integrations/tomcat.svg" alt="Tomcat" title="Tomcat"></a>
     <a href="integration/node.js/"><img src="/docs/images/integrations/nodejs-icon.svg" alt="Node.js" title="Node.js"></a>
-    <a href="integration/hbase/"><img src="/docs/images/integrations/hbase.svg" alt="HBase" title="HBase"></a>
+    <a href="integration/hbase/"><img class="light-only" src="/docs/images/integrations/hbase.svg" alt="HBase" title="HBase"><img class="dark-only" src="/docs/images/integrations/hbase-dark.svg" alt="HBase" title="HBase"></a>
     <a href="integration/hadoop/"><img src="/docs/images/integrations/hadoop.svg" alt="Hadoop" title="Hadoop"></a>
-    <a href="integration/kafka/"><img src="/docs/images/integrations/kafka.svg" alt="Kafka" title="Kafka"></a>
+    <a href="integration/kafka/"><img class="light-only" src="/docs/images/integrations/kafka.svg" alt="Kafka" title="Kafka"><img class="dark-only" src="/docs/images/integrations/kafka-dark.svg" alt="Kafka" title="Kafka"></a>
     <a href="integration/php/"><img src="/docs/images/integrations/php.svg" alt="PHP" title="PHP"></a>
     <a href="integration/jvm/"><img src="/docs/images/integrations/java.svg" alt="Java JVM" title="Java JVM"></a>
   </div>
