@@ -31,11 +31,11 @@ What Autofixer is **not**:
 
 ```mermaid
 flowchart LR
-  A[Census<br/>what's new?] --> B[Survey<br/>group & classify]
-  B --> C[Rank<br/>what matters most?]
-  C --> D[Investigate<br/>find the root cause]
-  D --> E[Ticket<br/>with a fix plan]
-  E --> F[Fix<br/>test, review, PR]
+  A[Census<br/>What's new?] --> B[Survey<br/>Group & classify]
+  B --> C[Rank<br/>What matters most?]
+  C --> D[Investigate<br/>Find the root cause]
+  D --> E[Ticket<br/>Create a fix plan]
+  E --> F[Fix<br/>Test, review, PR]
 ```
 
 A **run** goes through the first five steps. It counts what's new in each part of your system, groups errors into distinct problems, ranks them by how much they hurt your users, investigates the top ones in your code, and files a ticket for each confirmed bug worth fixing.
@@ -52,7 +52,7 @@ Each lane has a file that records every decision made about that service's error
 
 Thousands of log lines usually come from a handful of problems. Autofixer groups them by **signature**: the error message with the IDs, numbers, timestamps and hostnames taken out. `Timeout after 3021 ms calling orders-7f9c` and `Timeout after 5004 ms calling orders-2b1d` are the same signature.
 
-For each signature, Autofixer writes a **match**: a Sematext Logs query that selects exactly that signature's lines. Matches let it count a problem over any time range, and they let it filter out problems it has already classified.
+For each signature, Autofixer writes a **match**: a [Sematext Logs](/docs/logs/) query that selects exactly that signature's lines. Matches let it count a problem over any time range, and they let it filter out problems it has already classified.
 
 ### The residual: only looking at what's new
 
@@ -62,7 +62,7 @@ The first run on a lane sees everything as new, so it does the most work. Every 
 
 ### Deciding what's worth fixing
 
-Not every real bug is worth fixing. For each confirmed bug Autofixer estimates, from real counts rather than guesses:
+Not every real bug is worth fixing. For each confirmed bug Autofixer uses real counts to estimate:
 
 - **Frequency**: how often it happens, per week and per month.
 - **Blast radius**: what each occurrence breaks or loses.
