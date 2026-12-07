@@ -989,6 +989,11 @@ pre {
   color: #b0b0b0;
 }
 
+/* Monochrome dark logos (Vercel, Next.js, WordPress) become light on the dark theme */
+[data-md-color-scheme="slate"] img.invert-on-dark {
+  filter: invert(1);
+}
+
 /* Responsive adjustments */
 @media (max-width: 1024px) {
   .notification-grid {

@@ -59,7 +59,7 @@ The Sematext Experience integrations cover all types of websites and all major S
   </a>
 
   <a href="#vercel" class="notification-card">
-    <img src="/docs/images/integrations/vercel.png" alt="Vercel">
+    <img src="/docs/images/integrations/vercel.svg" alt="Vercel" class="invert-on-dark">
     <div class="notification-content">
       <h3>Vercel</h3>
       <p>RUM metrics for all websites hosted on Vercel.</p>
@@ -67,7 +67,7 @@ The Sematext Experience integrations cover all types of websites and all major S
   </a>
 
   <a href="#nextjs" class="notification-card">
-    <img src="/docs/images/integrations/nextjs.png" alt="Next.js">
+    <img src="/docs/images/integrations/nextjs.png" alt="Next.js" class="invert-on-dark">
     <div class="notification-content">
       <h3>Next.js</h3>
       <p>Support for websites built using the Next.js React framework.</p>
@@ -83,7 +83,7 @@ The Sematext Experience integrations cover all types of websites and all major S
   </a>
 
   <a href="#wordpress" class="notification-card">
-    <img src="/docs/images/integrations/wordpress-logo.svg" alt="WordPress">
+    <img src="/docs/images/integrations/wordpress-logo.svg" alt="WordPress" class="invert-on-dark">
     <div class="notification-content">
       <h3>WordPress</h3>
       <p>Add Experience to a WordPress site.</p>
