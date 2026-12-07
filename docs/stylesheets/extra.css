@@ -763,6 +763,19 @@ pre {
   object-fit: contain;
 }
 
+[data-md-color-scheme="slate"] .integrations-container {
+  background-color: #252733;
+}
+
+[data-md-color-scheme="slate"] .integrations-grid a {
+  background-color: #2e303e;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+}
+
+[data-md-color-scheme="slate"] .integrations-grid a:hover {
+  box-shadow: 0 4px 6px rgba(0,0,0,0.4);
+}
+
 /* Make sure the grid maintains 5 columns on desktop */
 @media (min-width: 768px) {
   .integrations-grid {
