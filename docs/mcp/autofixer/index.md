@@ -9,7 +9,7 @@ Autofixer does that work for you. It reads your production telemetry in Sematext
 
 ## What is Autofixer
 
-Autofixer (AF for short) is an **agent skill**: a set of instructions, written in plain Markdown, that your AI coding agent follows. It isn't a service you sign up for or a bot running somewhere. Your coding agent (Claude Code, Codex, or any other agent that loads [Agent Skills](https://agentskills.io)) does the work, on your machine, with the access you give it. Autofixer tells it how to do the job well and how your team wants it done.
+Autofixer (AF for short) is an **agent skill**: a set of instructions, written in plain Markdown with one small helper script, that your AI coding agent follows. It isn't a service you sign up for or a bot running somewhere. Your coding agent (Claude Code, Codex, or any other agent that loads [Agent Skills](https://agentskills.io)) does the work, on your machine, with the access you give it. Autofixer tells it how to do the job well and how your team wants it done.
 
 It works in three steps:
 
@@ -48,9 +48,13 @@ Autofixer splits your system into **lanes**, usually one per significant service
 
 Each lane has a file that records every decision made about that service's errors: what's noise, what was looked at and dropped, which bugs already have tickets. That file is how Autofixer remembers what it already knows.
 
+Some errors come from code that several services share, so they show up in more than one lane. Before classifying an error, a lane's survey checks what the other lanes already decided about it and reuses that decision, so the same error isn't investigated or ticketed twice.
+
 ### Signatures and matches
 
 Thousands of log lines usually come from a handful of problems. Autofixer groups them by **signature**: the error message with the IDs, numbers, timestamps and hostnames taken out. `Timeout after 3021 ms calling orders-7f9c` and `Timeout after 5004 ms calling orders-2b1d` are the same signature.
+
+To find the signatures, Autofixer groups a lane's errors by the statement in your code that logged them (a source file and line, or a logger name) and by the error's cause, when your logs carry those fields. One query then splits thousands of lines into a short list of distinct problems.
 
 For each signature, Autofixer writes a **match**: a [Sematext Logs](/docs/logs/) query that selects exactly that signature's lines. Matches let it count a problem over any time range, and they let it filter out problems it has already classified.
 
@@ -59,6 +63,8 @@ For each signature, Autofixer writes a **match**: a [Sematext Logs](/docs/logs/)
 A lane's **residual** is every error in that lane that doesn't match anything Autofixer has already classified. This is what each run starts from.
 
 The first run on a lane sees everything as new, so it does the most work. Every later run only looks at what has appeared since, which is usually little. This is why Autofixer gets cheaper and faster the more you use it.
+
+Noise isn't hidden blindly, though. Each noise entry records how many lines it hid in the week it was classified, and every run compares that with the last 7 days. An entry that has grown tenfold is looked at again, since an expected condition that grows that much may have turned into a real failure.
 
 ### Deciding what's worth fixing
 
@@ -79,7 +85,7 @@ Autofixer checks the value again right before it fixes a ticket, because things 
 
 ### An AI coding agent
 
-Any coding agent that loads [Agent Skills](https://agentskills.io) and can read files and run shell commands. Autofixer itself is a folder of Markdown files you clone into your agent's skills directory.
+Any coding agent that loads [Agent Skills](https://agentskills.io) and can read files and run shell commands, on a machine with Python 3. Autofixer itself is a folder of Markdown files, plus one small Python script, that you clone into your agent's skills directory.
 
 ### The Sematext Cloud MCP Server
 
@@ -88,6 +94,7 @@ Autofixer reads your telemetry through the [Sematext Cloud MCP Server](/docs/mcp
 | Data | What it gives Autofixer |
 |---|---|
 | Logs, with a severity field and a field naming the service | The errors it surveys, split into lanes |
+| Log fields naming the statement that logged each line (file and line, or logger) and the error's cause | Grouping thousands of errors into distinct problems in one query, instead of one at a time |
 | Traces (OpenTelemetry) | Slow endpoints, 5xx responses and the request path behind an error |
 | Deployment events that carry the commit or version | Narrowing a new error down to the deploy that introduced it |
 | Infrastructure monitoring (the Sematext Agent) | Restarts, out-of-memory kills and node drains around an error |

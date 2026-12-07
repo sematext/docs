@@ -24,9 +24,9 @@ Autofixer works with any coding agent that:
 - can read files and run shell commands, and
 - can connect to MCP servers.
 
-Agents that can start sub-agents, such as Claude Code, can run several parts of a run at once. Others run them one after another.
+Agents that can start sub-agents, such as Claude Code, can run several parts of a run at once, and those that also let Autofixer choose each sub-agent's model run the simpler parts on a cheaper one (see [Choosing models](#choosing-models)). Other agents run everything one step after another, on the model you started them with.
 
-Autofixer also needs `git`. For tickets and pull requests, your agent needs access to your issue tracker and code host, for example through their MCP servers or CLIs such as `gh`.
+Autofixer also needs `git`, and Python 3 for the small script that counts each lane's new errors. For tickets and pull requests, your agent needs access to your issue tracker and code host, for example through their MCP servers or CLIs such as `gh`.
 
 
 
@@ -65,7 +65,7 @@ Setup goes through these steps. If it gets interrupted, ask again and it continu
 Before asking you anything, Autofixer looks around on its own. This part is quick and cheap.
 
 - **Integrations**: it checks that the Sematext MCP Server, your issue tracker and your code host respond, and tells you what each missing one would cost you.
-- **Telemetry**: your Sematext Cloud Apps, and in each Logs App, which field holds the severity and which one names the service. Also which services log how many errors, your traces, deployment events, synthetic monitors and, if you use Network Map, the live connections between your services.
+- **Telemetry**: your Sematext Cloud Apps, and in each Logs App, which field holds the severity, which one names the service, which ones name the statement that logged each line (a source file and line, or a logger), and which ones hold the error's cause. Also which services log how many errors, your traces, deployment events, synthetic monitors and, if you use Network Map, the live connections between your services.
 - **Code**: what can be deployed (main packages, Dockerfiles, Helm charts), how to build and test it, and any docs already written for agents, such as `AGENTS.md` or `CLAUDE.md`.
 
 ### The interview
@@ -125,6 +125,7 @@ Some settings differ from one developer to the next: your account in the tracker
 - code_host_account: @me
 - branch_prefix: jd
 - parallel_briefs: 2
+- models: reasoning: opus, medium effort; routine: sonnet
 ```
 
 ### Several Sematext accounts
@@ -133,7 +134,18 @@ If your services send telemetry to more than one Sematext account, for example o
 
 ### Running briefs in parallel
 
-A run is split into self-contained pieces of work, called briefs: one survey per lane and one investigation per candidate. If your agent can start sub-agents, Autofixer runs several briefs at once. `parallel_briefs` sets how many, 2 by default. More is faster but uses up your agent's usage limits sooner, so raise it only if you have room to spare.
+A run is split into self-contained pieces of work, called briefs: the census, one survey per lane, one investigation per candidate, and the ticket filing. If your agent can start sub-agents, Autofixer runs several surveys or investigations at once. `parallel_briefs` sets how many, 2 by default. More is faster but uses up your agent's usage limits sooner, so raise it only if you have room to spare.
+
+### Choosing models
+
+Not every brief needs your strongest model. If your agent lets Autofixer choose the model each sub-agent runs on, it splits the briefs in two:
+
+| Briefs | What they do | Default model |
+|---|---|---|
+| Reasoning: surveys, investigations, and the review in a fix | Weigh evidence against your code: noise or bug, root cause, worth fixing | Your most capable model, at medium reasoning effort |
+| Routine: the census and the ticket filing | Follow fixed steps on what a reasoning brief already settled: count, then file the tickets the investigations drafted | A cheaper model one tier below |
+
+To choose other models, set `models` in `user.md`, as in the example above. The session you start a run or fix in ranks the candidates, re-checks every verdict and writes the fixes, so start it on a capable model too. Agents that can't choose a model per sub-agent run every brief on the session's model.
 
 
 

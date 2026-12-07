@@ -11,7 +11,7 @@ No. At most, Autofixer opens a pull request and assigns it to you. Reviewing and
 
 ### Which AI agents does it work with?
 
-Any coding agent that loads skills in the [Agent Skills](https://agentskills.io) format, can read files and run shell commands, and can connect to MCP servers. See [Supported AI agents](setup.md#supported-ai-agents).
+Any coding agent that loads skills in the [Agent Skills](https://agentskills.io) format, can read files and run shell commands, and can connect to MCP servers. It also needs Python 3 on the same machine. See [Supported AI agents](setup.md#supported-ai-agents).
 
 ### Does it work without Jira or GitHub?
 
@@ -27,7 +27,7 @@ Because its numbers said the fix would cost far more than it saves: a failure no
 
 ### How do I make it stop reporting something?
 
-If the error isn't a defect in your code, record it as Noise in its lane file, and no future run will look at it again. If it's out of scope for a while, such as a service being migrated or a component another team owns, add a Policy to `_autofixer/Instructions.md`. See [Editing these files by hand](autofixer-folder.md#editing-these-files-by-hand).
+If the error isn't a defect in your code, record it as Noise in its lane file, and future runs skip it. They still count it, though, and look at it again if it grows to ten times what it was when it was classified. If it's out of scope for a while, such as a service being migrated or a component another team owns, add a Policy to `_autofixer/Instructions.md`. See [Editing these files by hand](autofixer-folder.md#editing-these-files-by-hand).
 
 ### It stopped at preflight. What now?
 
@@ -45,6 +45,13 @@ No. A run saves each finished piece of work to disk before acting on it. Once yo
 ### How often should I run it?
 
 It depends on how often you ship. A run after a busy week of releases is a good default. The first runs are the most expensive, because every error is new. After that, runs only look at what has changed, so they're quick and cheap, and running more often costs little.
+
+### How can I make runs cheaper?
+
+- **Let it choose models.** On an agent that lets Autofixer pick each sub-agent's model, the census and ticket filing run on a cheaper model, and the rest at medium reasoning effort. See [Choosing models](setup.md#choosing-models).
+- **Run it regularly.** Each run only looks at what's new since the last one, so a weekly run stays small.
+- **Log the statement and the cause.** When your log lines carry the source file and line (or the logger name) and the error's cause in fields of their own, a survey groups thousands of errors in one query instead of peeling them apart one at a time.
+- **Keep `parallel_briefs` low** if you hit usage limits. It doesn't change the total, but a brief stopped by a limit may have to be redone.
 
 ### Does it work with logs that aren't in Sematext Cloud?
 

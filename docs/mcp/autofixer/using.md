@@ -29,11 +29,11 @@ Open your agent in the repository and say:
 
 A run goes through these phases:
 
-1. **Census**: counts the new, unclassified errors in each lane over the last 7 days. It also collects slow endpoints from your traces and failing synthetic monitors, and checks your watchlist.
-2. **Survey**: for each lane with something new, groups the errors into signatures and sorts them. Noise is recorded so it's never looked at again. Real problems in your code become candidates.
+1. **Census**: counts the new, unclassified errors in each lane over the last 7 days, with one query per Logs App. It also flags noise that has grown sharply, rechecks dropped problems and known issues whose "revisit if" condition may now be met, collects slow endpoints from your traces and failing synthetic monitors, and checks your watchlist.
+2. **Survey**: for each lane with something new, groups the errors into signatures and sorts them, reusing what other lanes already decided about errors from shared code. Noise is recorded so later runs skip it, unless it grows sharply. Real problems in your code become candidates, and weaker suspicions become leads for a person to look at.
 3. **Rank**: merges duplicates reported by more than one lane and orders the candidates. Failures users see come first (5xx errors, lost or wrong data), then latency, then background errors, then errors that only show up in logs.
-4. **Investigate**: for each candidate, in order, finds the root cause in the code: the exact file and line, and a mechanism that explains everything in the log. It checks recent changes and deployments, and estimates whether the bug is [worth fixing](index.md#deciding-whats-worth-fixing).
-5. **Ticket**: files a ticket for each confirmed bug worth fixing, best-ranked first. Known issues are held back and listed in the report instead.
+4. **Investigate**: for each candidate, in order, finds the root cause in the code: the exact file and line, and a mechanism that explains everything in the log. It checks recent changes and deployments, estimates whether the bug is [worth fixing](index.md#deciding-whats-worth-fixing), and drafts the ticket while the details are fresh.
+5. **Ticket**: once Autofixer has re-checked each confirmed bug against the code, files its drafted ticket, best-ranked first. Known issues are held back and listed in the report instead.
 6. **Report**: summarizes everything.
 
 A run doesn't stop at a fixed number of candidates or tickets. It works through everything it found.
@@ -86,7 +86,7 @@ The report is where Autofixer hands things over to you. It has these sections:
 | Shortlist | Candidates still open, ranked. |
 | Needs engineer review | What Autofixer can't or shouldn't do itself: problems outside your repositories (infrastructure, another team's code), decisions it shouldn't make, leads too weak to be candidates. |
 | Shared changes | The committed files the run changed, with a suggested commit message. |
-| Usage | What the run cost, compared with the previous run. |
+| Usage | What the run cost, compared with the previous run: the work done and, if your agent reports them, the tokens used by each step and the model each step ran on. |
 | Proposed changes | Suggested improvements to your `_autofixer/` notes, the MCP Server and the skill itself. |
 
 ### Resuming an interrupted run
@@ -171,11 +171,16 @@ If Autofixer got something wrong, for example it marked a real bug as noise, edi
 
 Autofixer runs in your coding agent, so it uses your agent's tokens and usage limits. As a rough guide:
 
-- A lane's first survey takes 60 to 120 tool calls, because every error is new.
-- Later surveys take about 40 per lane, plus one or two per new candidate.
-- An investigation takes about 40.
+- A lane's first survey takes 40 to 90 tool calls, because every error is new.
+- Later surveys take about 30 per lane, plus one or two per new candidate.
+- An investigation takes about 30.
+- The census and the ticket filing take a few calls per Logs App and per ticket, and can run on a cheaper model.
 
 The first full run on a large system is the most expensive one. Each run reports what it cost, next to the previous run's figures.
+
+### Which models do the work
+
+Surveys and investigations decide what's a bug and why, so they run on your most capable model at medium reasoning effort. The census and the ticket filing follow fixed steps, so they run on a cheaper model, where your agent lets Autofixer choose. See [Choosing models](setup.md#choosing-models) to change either.
 
 ### Usage limits
 
@@ -183,4 +188,4 @@ A first run on a large system can hit your agent's usage limit, especially with 
 
 ### How runs get cheaper over time
 
-Every signature a run classifies is filtered out of every later run. After the first few runs, most lanes have little or nothing new, and a run mostly confirms that, quickly. How often to run Autofixer depends on how often you ship; after a busy week of releases is a good time.
+Every signature a run classifies is filtered out of every later run, and only comes back if it grows sharply or meets its "revisit if" condition. After the first few runs, most lanes have little or nothing new, and a run mostly confirms that, quickly. How often to run Autofixer depends on how often you ship; after a busy week of releases is a good time.
