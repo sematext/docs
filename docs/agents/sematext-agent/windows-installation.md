@@ -26,7 +26,7 @@ After completing these steps, Sematext Agent will be automatically started as a 
 
 Download the [Sematext Agent installer](https://pub-repo.sematext.com/windows/pool/main/s/sematext-agent/sematext-agent-latest.msi).
 
-A command-line install does not set up [AI Agent Watch](#ai-agent-watch) unless you add `AIAW_INSTALL=1` to the command.
+A command-line install does not set up [AI Agent Watch](#ai-agent-watch) unless you add `AIAW_INSTALL=1` next to `REGION=` in the command.
 
 ### Using PowerShell
 

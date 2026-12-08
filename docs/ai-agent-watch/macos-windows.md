@@ -246,7 +246,7 @@ If you're setting up your own machine, choose the **macOS**, **Windows**, or **W
 
 **After upgrading Sematext Agent**, run `check`. If it says `out of date`, run the `install` command it prints. On an upgrade, the Windows installer runs a plain `install` while its AI Agent Watch box stays checked, or with `AIAW_INSTALL=1` on a silent upgrade. That sets up all four CLIs with telemetry, so it undoes `--hooks-only`, `remove` or a setup limited to some CLIs; uncheck the box to keep your setup. A Homebrew upgrade does not run `install`.
 
-**Uninstalling Sematext Agent** on Windows runs `remove`, but does not reach WSL distros: run `st-agent ai-agent-watch remove --wsl <distro>` for each one first. It names any distro user who set up pi from inside the distro; that user runs `st-agent ai-agent-watch remove --pi --wsl <distro>` there. On macOS, `brew uninstall --zap sematext/tap/sematext-agent` runs `remove`; a plain `brew uninstall` does not, so run `sudo st-agent ai-agent-watch remove` first.
+**Uninstalling Sematext Agent** on Windows runs `remove`, but does not reach WSL distros: run `st-agent ai-agent-watch remove --wsl <distro>` for each one first. `remove --wsl` names any distro user who set up pi from inside the distro; that user runs `st-agent ai-agent-watch remove --pi --wsl <distro>` there, also before the uninstall, since the command in the distro runs the Windows `st-agent`. On macOS, `brew uninstall --zap sematext/tap/sematext-agent` runs `remove`; a plain `brew uninstall` does not, so run `sudo st-agent ai-agent-watch remove` first.
 
 ## Troubleshooting
 
