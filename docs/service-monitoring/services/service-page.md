@@ -3,7 +3,7 @@ description: Investigate one service: its traffic, endpoints, callers and depend
 
 Open a service from [All Services](index.md), from the [Network Map](../../network-map/services-view.md), or from [API Radar](../api-radar/index.md) to see everything Service Monitoring knows about it on one page.
 
-<!-- Screenshot needed: images/service-monitoring/services/service-page-overview.png. Service page header and Overview tab with tiles and the four charts. -->
+![Service page header and Overview tab with request rate, error rate, latency, and status code charts](../../images/service-monitoring/services/service-page-overview.png)
 
 ## Header
 

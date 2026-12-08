@@ -17,7 +17,7 @@ When a service breaks, the first question is who to call. Service ownership reco
 
 Search by service or owner name to find the services a person owns, or the services nobody owns yet. The **Kubernetes** and **Bare-Metal** chips and **Show idle services** work as on [All Services](index.md#filter-the-list).
 
-<!-- Screenshot needed: images/service-monitoring/services/ownership.png. Ownership screen with a mix of owned and unowned services. -->
+![Ownership screen listing services with their owners and repositories](../../images/service-monitoring/services/ownership.png)
 
 ## Owners
 

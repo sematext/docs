@@ -5,7 +5,7 @@ description: See every service Sematext Agent discovered, with request rate, err
 
 The list is the tabular counterpart of the [Network Map Services View](../../network-map/services-view.md). The map shows how services connect. The list shows each service's request rate, error rate, latency, and open alerts. **View on Map** on a service page takes you from one to the other.
 
-<!-- Screenshot needed: images/service-monitoring/services/services-list.png. All Services with summary tiles, Kubernetes / Bare-Metal chips, and the table sorted by Requests/s. -->
+![All Services with summary tiles, Kubernetes and Bare-Metal filters, and services sorted by Requests/s](../../images/service-monitoring/services/services-list.png)
 
 ## What counts as a service
 

@@ -25,7 +25,7 @@ Sematext doesn't detect deploys on its own. Add a step to your CI/CD pipeline th
 
 **Service Monitoring → Services → Deployments** shows deployment events from all your Apps: a **Deployment Events** chart over time, **Deployments per Service**, and the list of deployments. Use it to see how often each service is deployed and which deploys fall inside an incident window.
 
-<!-- Screenshot needed: images/service-monitoring/services/deployments.png. Deployments screen with the chart, per-service breakdown, and list. -->
+![Deployments screen with deployment events over time and deployments per service](../../images/service-monitoring/services/deployments.png)
 
 ## Changes on a service
 
@@ -35,7 +35,7 @@ A service's **Changes & deploys** tab lists the events with its `service.name`, 
 
 Click **Analyze** on a deployment in **Changes & deploys** to compare the service before and after the deploy.
 
-<!-- Screenshot needed: images/service-monitoring/services/deployment-analysis.png. Deployment Analysis with the verdict, Before vs After table, and charts around the deploy. -->
+![Deployment Analysis with the verdict, Before vs After comparison, and p95 latency and error rate around the deploy](../../images/service-monitoring/services/deployment-analysis.png)
 
 ### Comparison windows
 
