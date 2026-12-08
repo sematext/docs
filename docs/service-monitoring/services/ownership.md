@@ -21,13 +21,13 @@ Search by service or owner name to find the services a person owns, or the servi
 
 ## Owners
 
-Owners are users of your Sematext account who have access to the service's Infra App. Pending invitees can be added too, and are shown as invitation pending. Owners are people, not free-text team names.
+Owners are users of your Sematext account who have access to the service's Infra App. Pending invitees can be added too, and are shown as invitation pending. Owners are people, not free-text team names. If you don't see an owner of a service among the list of users you can invite them to Sematext. Once they join you will be able to set them as service owners.
 
 Owners appear in the service page header, on the **Owners & repo** tab, and on the Ownership screen. They don't change who receives alert notifications: configure [notification recipients](/docs/alerts/) on the alert rules for that.
 
 ## Repository
 
-Each service can have one repository URL, starting with `http://` or `https://`. Point it at the repository, or at the folder within a repository that holds the service. When the repository is on GitHub, [Deployment Analysis](deployments.md#deployment-analysis) links to it as it was at the deployed commit.
+Each service can have one repository URL, starting with `http://` or `https://`. Point it at the repository, or at the folder within a repository that holds the service. When the repository is on GitHub, [Deployment Analysis](deployments.md#deployment-analysis) links to it as it was at the deployed commit. You can point to private repositories. Sematext doesn't look at the repo itself, it just uses the repo URL to link to it. This is handy on when investigating a service regression after a deployment. When the service's repo is specified and deployment events carry deployment details, Sematext can link to a specific release and such.
 
 ## Who can make changes
 
