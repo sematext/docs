@@ -868,6 +868,11 @@ pre {
   color: #00A3EF !important;
 }
 
+/* Content link hover in dark mode: lighten instead of the light-theme dark blue */
+[data-md-color-scheme="slate"] .md-typeset a:hover {
+  color: #66C7F4;
+}
+
 /* Fix for active item in left nav in dark mode */
 [data-md-color-scheme="slate"] .md-nav__item .md-nav__link--active {
   background-color: #00A3EF;
