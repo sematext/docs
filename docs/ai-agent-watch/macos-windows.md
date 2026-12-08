@@ -222,7 +222,7 @@ If you're setting up your own machine, choose the **macOS**, **Windows**, or **W
     st-agent ai-agent-watch check --wsl Ubuntu
     ```
 
-    Look for `pass` for each coding agent you configured. This confirms that the hook, plugin or extension can reach Sematext Agent and receive a blocking response. It does not show that the coding agent loaded it; step 2 does. Run it with `sudo` on macOS, or as Administrator on Windows, to check pi for every user; otherwise it checks yours alone. `check --wsl` checks pi for the distro's default user. The check requires an enabled governance policy and does not create an event. If it fails, see [Troubleshooting](#troubleshooting).
+    Look for `pass` for each coding agent you configured. This confirms that the hook, plugin or extension can reach Sematext Agent and receive a blocking response. It does not show that the coding agent loaded it; step 2 does. Run it with `sudo` on macOS, or as Administrator on Windows, to check pi for every user; otherwise it checks yours alone. `check --wsl` checks pi for the distro's default user; run it from a PowerShell window that is not elevated. The check requires an enabled governance policy and does not create an event. If it fails, see [Troubleshooting](#troubleshooting).
 
 2. **Confirm blocking in a new session.** Ask Claude Code, Codex, OpenCode or pi to make a tool call that matches an enabled policy. For example, if your policy blocks `nc`, ask it to run `nc -h`.
 
