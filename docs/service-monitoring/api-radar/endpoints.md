@@ -42,8 +42,10 @@ Missing responses limit status-code, error-rate, and response-time information. 
 Select a row to open its details panel. The summary shows requests, error rate, p95, and p99.
 
 - **Metrics** - request-volume timeline, response status distribution, error-rate timeline, and latency percentiles.
-- [SSL](ssl-certificates.md) - available certificate details for the endpoint's observed TLS traffic.
+- **Alerts** - Service Monitoring alerts that fired on the endpoint in the selected time range. Click one to see the alert event.
+- **Logs** - logs from the service that share trace IDs with the endpoint's requests, with counts of all logs, errors, and warnings, and a **View in Logs** link. This needs the service's traces in a Tracing App and its logs in an OpenTelemetry Logs App, because only OpenTelemetry logs carry trace IDs.
 - [Traces](/docs/tracing/) - related tracing context where available. API Radar observation does not by itself create distributed traces.
+- [SSL](ssl-certificates.md) - available certificate details for the endpoint's observed TLS traffic.
 - **Info** - service and provider identity, host or Kubernetes context, observation status, discovery times, and available TCP health information.
 
 ![Endpoint details Metrics tab showing request volume, status codes, error rate, and latency percentiles](../../images/service-monitoring/api-radar/api-radar-endpoint-metrics.png)
