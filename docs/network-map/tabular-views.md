@@ -41,9 +41,3 @@ Each row in each view can be clicked to open the side panel with additional deta
 
 ![Connection Details](https://sematext.com/wp-content/uploads/2026/08/nm-tabular-details.png)
 
-
-## API and service context
-
-Use [API Radar](../service-monitoring/api-radar/index.md) to inspect observed endpoints and [Service Details](../service-monitoring/service-details.md) for navigation between network and API context.
-
-[Screenshot placeholder: Current Network tabular navigation and service details cross-navigation.]
