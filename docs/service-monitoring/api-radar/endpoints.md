@@ -11,6 +11,8 @@ Tiles above the table show the number of **Services**, **Endpoints**, and **Prov
 
 ## Read the endpoint table
 
+![Endpoints grouped by service with the Endpoint Filters panel open](../../images/service-monitoring/api-radar/api-radar-endpoints.png)
+
 | Field | Meaning |
 |---|---|
 | Service, Method, Path | The service and API operation represented by the row. |
@@ -21,8 +23,6 @@ Tiles above the table show the number of **Services**, **Endpoints**, and **Prov
 | Auth | Whether an authentication header was observed; this is not a test of authentication enforcement. |
 | Internal | A [manually applied classification](#internal-endpoints) used to exclude endpoints from alert rules. |
 | Observation | Whether both requests and responses, or only outbound requests, were observed. |
-
-![Endpoints grouped by service with the Endpoint Filters panel open](../../images/service-monitoring/api-radar/api-radar-endpoints.png)
 
 ## Filter and group
 
