@@ -1,7 +1,7 @@
 title: Service Ownership
 description: Record who owns each service and where its code lives
 
-When a service breaks, the first question is who to call. Service ownership records the people responsible for each service and the repository that holds its code, and shows them wherever the service appears.
+Service ownership records the people responsible for each service and the repository that holds its code, and shows them wherever the service appears.
 
 ## Ownership screen
 
