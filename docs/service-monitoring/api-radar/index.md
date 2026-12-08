@@ -29,4 +29,4 @@ API Radar discovers endpoints from observed traffic. An endpoint may not appear 
 - [Ignored Endpoints](ignored-endpoints.md) - managing entries and path-based ignore rules
 - [SSL Certificates](ssl-certificates.md) - validity, expiry, and certificate details
 - [Thresholds & Alerts](thresholds-alerts.md) - visual thresholds and notification configuration
-- [Coming Soon](coming-soon.md) - Spec Discovery and Quality & Ownership
+- [Coming Soon](../coming-soon.md) - Spec Discovery and Quality
