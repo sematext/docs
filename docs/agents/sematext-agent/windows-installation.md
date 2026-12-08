@@ -329,7 +329,7 @@ To completely remove all configuration files and logs, execute the following com
 
 ## AI Agent Watch
 
-Sematext Agent **4.13 or later** supports AI Agent Watch for Claude Code, Codex, OpenCode and pi. The installer sets it up when its **Set up AI Agent Watch** box stays checked, or with `AIAW_INSTALL=1` on the command line; otherwise run `st-agent ai-agent-watch install` as Administrator. See [workstation setup](/docs/ai-agent-watch/macos-windows/). This provides visibility and governance for reported tool calls; it does not provide Linux kernel-level coverage.
+Sematext Agent **4.13 or later** supports AI Agent Watch for Claude Code, Codex, OpenCode and pi. The installer's GUI sets it up when its **Set up AI Agent Watch** box stays checked. After a command-line install, or to set it up later, run `st-agent ai-agent-watch install` as Administrator; see [Set up AI Agent Watch](#set-up-ai-agent-watch). See [workstation setup](/docs/ai-agent-watch/macos-windows/). This provides visibility and governance for reported tool calls; it does not provide Linux kernel-level coverage.
 
 ## Limitations / Known Issues
 
