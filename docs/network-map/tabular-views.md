@@ -7,10 +7,6 @@ Open **Service Monitoring → Network** to choose **Kubernetes**, **Hosts**, or 
 There are screens with all discovered services, kubernetes clusters hosts, network connections, and more. 
 All data is neatly tabulated, easily filterable and easily sortable.
 
-## Services
-
-The table of discovered services is now under **Service Monitoring → Services**. See [Services](../service-monitoring/services/index.md) for the list and the [service page](../service-monitoring/services/service-page.md) for each service's details.
-
 
 ## Hosts
 
