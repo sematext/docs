@@ -1,14 +1,14 @@
 title: AI Agent Watch on macOS, Windows and WSL
-description: Set up AI Agent Watch and Governance for Claude Code and Codex on macOS, Windows and WSL
+description: Set up AI Agent Watch and Governance for Claude Code, Codex, OpenCode and pi on macOS, Windows and WSL
 
-AI Agent Watch supports **Claude Code** and **Codex** on macOS and Windows, giving you visibility into their activity, token usage, and costs. [Governance policies](governance/index.md) can also block supported tool calls, such as reading sensitive files or running restricted commands, before they execute.
+AI Agent Watch supports **Claude Code**, **Codex**, **OpenCode** and **pi** on macOS and Windows, giving you visibility into their activity, token usage, and costs. [Governance policies](governance/index.md) can also block supported tool calls, such as reading sensitive files or running restricted commands, before they execute.
 
-Configure Claude Code and Codex once on each machine to enable AI Agent Watch for their terminal, desktop, and IDE sessions. If you use WSL, configure each distro separately.
+One command on each machine sets up all four for their terminal, desktop, and IDE sessions. If you use WSL, set up each distro separately.
 
-- **Terminal:** the Claude Code and Codex CLIs, including `codex exec`
+- **Terminal:** the Claude Code, Codex, OpenCode and pi CLIs, including `codex exec`, `opencode run` and `pi -p`
 - **Desktop apps:** Claude Code in the Claude desktop app, and the Codex app
 - **IDE extensions:** such as the Claude Code and Codex extensions for VS Code
-- **WSL:** Claude Code and Codex running inside a WSL distro on Windows
+- **WSL:** Claude Code, Codex, OpenCode and pi running inside a WSL distro on Windows
 
 AI Agent Watch monitors sessions running locally on your machine. Cloud sessions, such as Claude Code on the web or Codex cloud tasks, are not monitored by that installation.
 
@@ -16,36 +16,38 @@ On Linux, none of this is needed: Sematext Agent discovers AI agents on its own.
 
 ## What you get
 
-- **Activity:** [AI Agent Watch events](captured-events.md) for every session, including token usage, tool calls, and the files Claude Code and Codex read and edit. See [Platform Support](platform-support.md#capability-comparison) for how this compares to Linux.
+- **Activity:** [AI Agent Watch events](captured-events.md) for every session, including token usage, tool calls, and the files the AI agents read and edit. See [Platform Support](platform-support.md#capability-comparison) for how this compares to Linux.
 - **Sensitive data detection:** Detect sensitive information, such as credentials and personal data, in prompts, tool arguments, and tool output using [PII categories](pii-categories.md). Scanning happens on the machine, and detected values are masked before findings are sent to Sematext Cloud.
-- **Governance:** Use [policies](governance/policies.md) to block supported Claude Code and Codex tool calls before they run. When a call is blocked, both you and the coding agent receive an explanation.
+- **Governance:** Use [policies](governance/policies.md) to block supported tool calls before they run. When a call is blocked, both you and the coding agent receive an explanation.
 
 ### What Governance checks
 
-Governance checks the tool calls Claude Code and Codex make, not the operating system activity underneath them:
+Governance checks the tool calls Claude Code, Codex, OpenCode and pi make, not the operating system activity underneath them:
 
 | Tool call | Checked |
 |---|---|
-| Reading, writing and editing files, Codex patches, viewing images, fetching a URL | Yes. The file or URL is part of the tool call. |
+| Reading, writing, editing and searching files, patches, images, fetching a URL | Yes. The file, folder or URL is part of the tool call. |
 | Shell commands | Best effort. The command text is checked, so `cat .env`, `nc -h` and `curl http://10.1.2.3` are blocked. A command written to hide what it runs, such as a variable (`x=nc; $x`), an interpreter (`python3 -c`) or a script the AI agent writes and then runs, is not. |
 | MCP tools and web search | No. |
 | What a command's own child processes do | No. |
 
 On macOS and Windows, governance checks supported tool calls before they run. It does not monitor or block the underlying operations performed by those calls. On supported Linux hosts, governance works at the kernel level and can also block matching operations performed by processes the AI agent starts.
 
-If Sematext Agent is unavailable or does not respond before the hook times out, the tool call proceeds without a governance check.
+If Sematext Agent is unavailable or does not respond before the hook, plugin or extension times out, the tool call proceeds without a governance check.
 
 ## Before you start
 
-- **Sematext Agent 4.7 or later.** See [Getting Started](getting-started.md) and the installation instructions for [macOS](/docs/agents/sematext-agent/macos-installation/) or [Windows](/docs/agents/sematext-agent/windows-installation/).
+- **Sematext Agent 4.13 or later.** Claude Code and Codex work from 4.7; OpenCode and pi need 4.13. See [Getting Started](getting-started.md) and the installation instructions for [macOS](/docs/agents/sematext-agent/macos-installation/) or [Windows](/docs/agents/sematext-agent/windows-installation/).
 - **Claude Code 2.1.139 or later.**
 - **Codex 0.166 or later.** Older versions are still checked by Governance and PII detection, but send no session or usage events.
+- **OpenCode 1.x or 2.x.**
+- **pi.** Tested with pi 1.6.0.
 - **An enabled governance policy to verify blocking.** The [default example policies](governance/policies.md#default-example-policies) are disabled by default. Review and enable one, or create a test policy that blocks a tool call you can safely try, such as running `nc -h`.
 - If your organization manages Claude Code settings through **MDM or claude.ai**, also follow the **Org (Claude Code)** tab under [Set up](#set-up), or Claude Code will ignore the hooks.
 
 ## Set up
 
-If you're setting up your own machine, choose the **macOS**, **Windows**, or **Windows (WSL)** tab. If you manage coding agent settings for your organization and want to configure AI Agent Watch across your team's machines, use **Org (Claude Code)** or **Org (Codex)**.
+If you're setting up your own machine, choose the **macOS**, **Windows**, or **Windows (WSL)** tab. The command sets up Claude Code, Codex, OpenCode and pi, including any you install later. pi is set up for each user who has a home on the machine; for a user added later, run the command again. If you manage coding agent settings for your organization and want to configure AI Agent Watch across your team's machines, use **Org (Claude Code)** or **Org (Codex)**.
 
 === "macOS"
 
@@ -65,7 +67,9 @@ If you're setting up your own machine, choose the **macOS**, **Windows**, or **W
 
     Open a new PowerShell window after installing Sematext Agent so it recognizes the `st-agent` command.
 
-    If you use Claude Code or Codex inside WSL, follow the **Windows (WSL)** tab to configure each distro separately.
+    The Sematext Agent installer can run this for you: leave **Set up AI Agent Watch** checked on its AI Agent Watch page, or add `AIAW_INSTALL=1` to a silent install.
+
+    If you use Claude Code, Codex, OpenCode or pi inside WSL, follow the **Windows (WSL)** tab to configure each distro separately.
 
 === "Windows (WSL)"
 
@@ -76,6 +80,8 @@ If you're setting up your own machine, choose the **macOS**, **Windows**, or **W
     ```
 
     Replace `Ubuntu` with your distro's name. Run `wsl -l -v` to list your distros, and repeat the setup command for each one you use.
+
+    pi is set up for the distro's default user. For another user, run the same command inside the distro as that user.
 
     **Additional setup for WSL2**
 
@@ -94,6 +100,8 @@ If you're setting up your own machine, choose the **macOS**, **Windows**, or **W
 
     Ask your organization Owner or Primary Owner to open **Organization settings → Claude Code → Managed settings** in claude.ai and add the JSON below to the existing settings. Make sure [Sematext Agent](/docs/agents/sematext-agent/) is installed on each team member's machine. This configuration works on macOS and Windows. For WSL, also complete the **Additional settings for WSL** below.
 
+    OpenCode and pi have no organization settings: set them up on each machine with the **macOS** or **Windows** command.
+
     ```json
     {
       "env": {
@@ -108,7 +116,10 @@ If you're setting up your own machine, choose the **macOS**, **Windows**, or **W
         "PreToolUse": [{"matcher": "*", "hooks": [{"type": "command", "command": "st-agent", "args": ["hook", "claude"], "timeout": 5}]}],
         "PostToolUse": [{"matcher": "*", "hooks": [{"type": "command", "command": "st-agent", "args": ["hook", "claude"], "timeout": 5}]}],
         "PostToolUseFailure": [{"matcher": "*", "hooks": [{"type": "command", "command": "st-agent", "args": ["hook", "claude"], "timeout": 5}]}],
-        "UserPromptSubmit": [{"hooks": [{"type": "command", "command": "st-agent", "args": ["hook", "claude"], "timeout": 5}]}]
+        "UserPromptSubmit": [{"hooks": [{"type": "command", "command": "st-agent", "args": ["hook", "claude"], "timeout": 5}]}],
+        "SubagentStart": [{"hooks": [{"type": "command", "command": "st-agent", "args": ["hook", "claude"], "timeout": 5}]}],
+        "Stop": [{"hooks": [{"type": "command", "command": "st-agent", "args": ["hook", "claude"], "timeout": 5}]}],
+        "SubagentStop": [{"hooks": [{"type": "command", "command": "st-agent", "args": ["hook", "claude"], "timeout": 5}]}]
       }
     }
     ```
@@ -130,6 +141,8 @@ If you're setting up your own machine, choose the **macOS**, **Windows**, or **W
     Ask your administrator to add the TOML below to Codex's managed `requirements.toml` file and deploy it to your team's machines using your organization's device-management tools. Make sure [Sematext Agent](/docs/agents/sematext-agent/) is installed on each team member's machine.
 
     This configuration works on macOS and Windows. For WSL, also complete the **Additional settings for WSL** below.
+
+    OpenCode and pi have no organization settings: set them up on each machine with the **macOS** or **Windows** command.
 
     Use these file locations:
 
@@ -162,6 +175,24 @@ If you're setting up your own machine, choose the **macOS**, **Windows**, or **W
     type = "command"
     command = "st-agent hook codex"
     timeout = 5
+
+    [[hooks.SubagentStart]]
+    [[hooks.SubagentStart.hooks]]
+    type = "command"
+    command = "st-agent hook codex"
+    timeout = 5
+
+    [[hooks.Stop]]
+    [[hooks.Stop.hooks]]
+    type = "command"
+    command = "st-agent hook codex"
+    timeout = 5
+
+    [[hooks.SubagentStop]]
+    [[hooks.SubagentStop.hooks]]
+    type = "command"
+    command = "st-agent hook codex"
+    timeout = 5
     # END Sematext Agent
     ```
 
@@ -191,15 +222,31 @@ If you're setting up your own machine, choose the **macOS**, **Windows**, or **W
     st-agent ai-agent-watch check --wsl Ubuntu
     ```
 
-    Look for `pass` for each coding agent you configured. This confirms that the hook can reach Sematext Agent and receive a blocking response. The check requires an enabled governance policy and does not create an event. If it fails, see [Troubleshooting](#troubleshooting).
+    Look for `pass` for each coding agent you configured. This confirms that the hook, plugin or extension can reach Sematext Agent and receive a blocking response; for OpenCode and pi it does not show that the CLI loaded it, which step 2 does. Run it with `sudo` on macOS, or as Administrator on Windows, to check pi for every user; otherwise it checks yours alone. The check requires an enabled governance policy and does not create an event. If it fails, see [Troubleshooting](#troubleshooting).
 
-2. **Confirm blocking in a new session.** Ask Claude Code or Codex to make a tool call that matches an enabled policy. For example, if your policy blocks `nc`, ask it to run `nc -h`.
+2. **Confirm blocking in a new session.** Ask Claude Code, Codex, OpenCode or pi to make a tool call that matches an enabled policy. For example, if your policy blocks `nc`, ask it to run `nc -h`.
 
-    The call should be blocked with an explanation from Sematext Agent. This confirms that the coding agent loaded the hooks for the session.
+    The call should be blocked with an explanation from Sematext Agent. This confirms that the coding agent loaded the hooks, plugin or extension for the session.
 
 3. **Confirm activity and token usage in Sematext Cloud.** Open the AI Agent Watch Overview and look for the new session. Check the [Governance report](governance/index.md#governance-report) for the blocked call. After the session makes a model request that reports usage, check [LLM Usage](cost-tracking/reports.md#llm-usage) for its token counts.
 
     If blocking works but activity or token usage is missing, see [No events, but blocking works](#no-events-but-blocking-works).
+
+## Other commands
+
+`ai-agent-watch` can be shortened to `aiaw`. `install` and `remove` need `sudo` on macOS and Administrator on Windows, except with `--wsl` or `--dry-run`.
+
+| Command or option | What it does |
+|---|---|
+| `install --dry-run` | Shows what would change and writes nothing. Also works with `remove`. |
+| `install --claude`, `--codex`, `--opencode`, `--pi` | Sets up only the CLIs named. Also works with `check` and `remove`. Without one, a command takes all four. |
+| `install --hooks-only` | For Claude Code and Codex, sets up Governance and PII detection, and leaves the telemetry settings as they are. |
+| `install --wsl <distro>` | Sets up a WSL distro instead of Windows. Also works with `check` and `remove`. |
+| `remove` | Takes out what `install` wrote and leaves everything else. |
+
+**After upgrading Sematext Agent**, run `check`. If it says `out of date`, run the `install` command it prints. The Windows installer runs `install` on an upgrade while its AI Agent Watch box stays checked; a Homebrew upgrade does not.
+
+**Uninstalling Sematext Agent** on Windows runs `remove`. On macOS, `brew uninstall --zap sematext/tap/sematext-agent` runs it, but a plain `brew uninstall` does not: run `sudo st-agent ai-agent-watch remove` first. Neither reaches a WSL distro: run `st-agent ai-agent-watch remove --wsl <distro>` for each one before uninstalling. Codex keeps `hooks = true`, and Claude Code keeps any telemetry setting someone changed after `install`.
 
 ## Troubleshooting
 
@@ -215,6 +262,12 @@ If you're setting up your own machine, choose the **macOS**, **Windows**, or **W
 ### The check passes, but calls are not blocked
 
 Claude Code is probably getting its policy from MDM or claude.ai and ignoring the local hooks. Follow the **Org (Claude Code)** tab under [Set up](#set-up).
+
+### OpenCode or pi calls are not blocked
+
+- OpenCode 1.x started with `--pure` or `OPENCODE_PURE=1` loads no plugin, Sematext's included. OpenCode 2.x is not affected.
+- pi started with `--no-extensions` (`-ne`), or with `PI_CODING_AGENT_DIR` set to another folder, skips the extension.
+- pi is set up per user. For a user added after `install` ran, run the setup command again.
 
 ### Install refuses to update a file
 
@@ -233,13 +286,13 @@ Check the Sematext Agent log for `AI agent OTLP receiver started` and `AI agent 
 - **macOS:** `/opt/spm/spm-monitor/logs/st-agent/st-agent.log` (read it with `sudo`).
 - **Windows:** `C:\Windows\System32\config\systemprofile\AppData\Local\sematext-agent\logs\st-agent.log`.
 
-- Check that the OTLP endpoint is `127.0.0.1:4347`. Sematext Agent drops Claude Code and Codex activity sent to its OpenTelemetry logs ports (4327 and 4328), so prompts never end up in a Logs App.
+- For Claude Code and Codex, check that the OTLP endpoint is `127.0.0.1:4347`. OpenCode and pi send everything to `127.0.0.1:4349`. Sematext Agent drops Claude Code and Codex activity sent to its OpenTelemetry logs ports (4327 and 4328), so prompts never end up in a Logs App.
 - In WSL2, turn on mirrored networking. See the **Windows (WSL)** tab under [Set up](#set-up).
 - For Codex, check the version is 0.166 or later.
 
 ## Ports and turning it off
 
-Sematext Agent listens on `127.0.0.1:4347` (telemetry, gRPC), `127.0.0.1:4348` (telemetry, HTTP) and `127.0.0.1:4349` (hooks). If another process already holds one of these ports, Sematext Agent logs a warning and keeps the ones it could bind.
+Sematext Agent listens on `127.0.0.1:4347` (telemetry, gRPC), `127.0.0.1:4348` (telemetry, HTTP) and `127.0.0.1:4349` (hooks, OpenCode's plugin and pi's extension). If another process already holds one of these ports, Sematext Agent logs a warning and keeps the ones it could bind.
 
 To turn either off, set it in `st-agent.yml` (`/opt/spm/properties/st-agent.yml` on macOS, `C:\Program Files\Sematext Agent\properties\st-agent.yml` on Windows):
 
