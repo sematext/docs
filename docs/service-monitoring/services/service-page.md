@@ -20,6 +20,8 @@ The header identifies the service and links it to related data in Sematext:
 
 **View on Map** opens the [Network Map](../../network-map/services-view.md) focused on the service.
 
+You can also get to a service page from elsewhere in Service Monitoring: click **Open service** in an endpoint's details panel in [API Radar](../api-radar/endpoints.md), or in a service's details panel on the [Network Map](../../network-map/services-view.md).
+
 The **Tracing Apps** link and the **Changes & deploys** tab both rely on matching names. Set your OpenTelemetry `service.name` to the name shown here. See [Use a Consistent service.name](/docs/events/correlation/#use-a-consistent-servicename).
 
 
@@ -57,7 +59,16 @@ Open a row's menu and select **View on Map** to see the peer on the Network Map.
 
 ### Assess the potential blast radius
 
-Start from **Callers** when the service is slow or failing. Check each caller's own page for corresponding errors or latency, then follow its callers in turn. A connection shows potential impact, not proof of a problem: compare the timing of each service's errors before concluding that one caused another. See [Service Details](../service-details.md#assess-the-potential-blast-radius) for a worked example.
+When a service is slow or failing, the services that call it may be affected too, directly or through a chain of callers. That set of services is the potential blast radius. Start from **Callers** to find it.
+
+For example, say API Radar shows rising latency on a payment endpoint:
+
+1. In [API Radar Endpoints](../api-radar/endpoints.md), select the endpoint and click **Open service** to open the payment service's page.
+2. On the **Dependencies** tab, look at **Callers**, such as checkout or subscription processing. These are the services most likely to feel the slowdown.
+3. Open each caller's own page and check it for errors or latency that started around the same time. Then follow its callers in turn.
+4. To see where the services run, select **View on Map** from a row's menu.
+
+A connection shows potential impact, not proof of a problem. Compare the timing of each service's errors before concluding that one caused another. For a closer look inside a service, instrument it with [OpenTelemetry](/docs/tracing/sdks/) and follow individual requests in [Tracing](/docs/tracing/).
 
 ## Alerts
 

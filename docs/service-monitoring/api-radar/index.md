@@ -18,7 +18,7 @@ Open **Service Monitoring → API Radar**. API Radar requires **Sematext Agent 4
 
 ## How to investigate
 
-Start with the [Overview](services-overview.md), or with [Services](../services/index.md), to find a service driving traffic or errors. Open [Endpoints](endpoints.md), select an operation, and inspect its time series and status codes. Click [Open in Network Map](../../network-map/index.md) to see which services the selected service communicates with and where it runs, including its hosts or Kubernetes workloads. Follow incoming connections to identify callers and [assess the potential blast radius](../service-details.md#assess-the-potential-blast-radius): the other services and workflows that could be affected.
+Start with the [Overview](services-overview.md), or with [Services](../services/index.md), to find a service driving traffic or errors. Open [Endpoints](endpoints.md), select an operation, and inspect its time series and status codes. Click **Open service** to open the [service page](../services/service-page.md), where **Dependencies** shows which services call it and which it calls, and **View on Map** shows where it runs. Follow its callers to [assess the potential blast radius](../services/service-page.md#assess-the-potential-blast-radius): the other services that could be affected.
 
 API Radar discovers endpoints from observed traffic. An endpoint may not appear if it received no requests during the selected time range.
 
