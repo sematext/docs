@@ -121,7 +121,7 @@ nav:
         - Map:
           - Services View: network-map/services-view.md
           - Infrastructure View: network-map/infrastructure-view.md
-        - Tabular Views: network-map/tabular-views.md
+        - Network Tables: network-map/tabular-views.md
         - Filtering & Search: network-map/filtering-search.md
         - Thresholds: network-map/thresholds.md
         - Troubleshooting: network-map/troubleshooting.md

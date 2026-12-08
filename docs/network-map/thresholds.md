@@ -77,7 +77,7 @@ Your threshold settings influence several parts of Network Map:
 
 **Detail panel indicators** show where current values fall relative to your thresholds. The visual bars in service details use green, yellow, and red sections based on your configuration.
 
-**Network tables** in [Tabular Views](/docs/network-map/tabular-views/) color their resource columns with these thresholds.
+**Network tables** in [Network Tables](/docs/network-map/tabular-views/) color their resource columns with these thresholds.
 
 ## Thresholds Outside Network Map
 
