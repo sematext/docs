@@ -83,22 +83,18 @@ If you're setting up your own machine, choose the **macOS**, **Windows**, or **W
 
     pi is set up for the distro's default user. For another user, run `st-agent ai-agent-watch install --wsl Ubuntu` inside the distro as that user.
 
-    **Additional setup for WSL2**
-
-    On Windows 11 22H2 or later, enable mirrored networking by adding the following to `%USERPROFILE%\.wslconfig`. If the file already contains a `[wsl2]` section, add the setting under that section.
+    A WSL2 distro also needs mirrored networking to reach Sematext Agent on Windows; WSL1 does not. On Windows 11 22H2 or later, add this to `%USERPROFILE%\.wslconfig`, under its `[wsl2]` section if it already has one:
 
     ```ini
     [wsl2]
     networkingMode=mirrored
     ```
 
-    Save the file, then run `wsl --shutdown` in PowerShell. This stops all running WSL distros. Reopen your distro for the change to take effect.
-
-    WSL1 does not require this additional configuration.
+    Then run `wsl --shutdown` in PowerShell, which stops all running distros, and reopen the distro.
 
 === "Org (Claude Code)"
 
-    Ask your organization Owner or Primary Owner to open **Organization settings → Claude Code → Managed settings** in claude.ai and add the JSON below to the existing settings. Make sure [Sematext Agent](/docs/agents/sematext-agent/) is installed on each team member's machine. This configuration works on macOS and Windows. For WSL, also complete the **Additional settings for WSL** below.
+    Ask your organization Owner or Primary Owner to open **Organization settings → Claude Code → Managed settings** in claude.ai and add the JSON below to the existing settings. Make sure [Sematext Agent](/docs/agents/sematext-agent/) is installed on each team member's machine. This configuration works on macOS and Windows. For WSL, also follow **WSL** below.
 
     ```json
     {
@@ -124,23 +120,30 @@ If you're setting up your own machine, choose the **macOS**, **Windows**, or **W
 
     This tab does not cover OpenCode and pi: on each machine, run the **macOS** or **Windows** setup command to install their plugin and extension.
 
-    **Additional settings for WSL**
+    **WSL**
 
-    After your administrator applies the organization settings, open a regular PowerShell window from the Windows account you use for WSL and run:
+    For Claude Code, Codex, OpenCode or pi inside WSL, each user also runs this from a regular PowerShell window, not as Administrator, once for each distro:
 
     ```powershell
     st-agent ai-agent-watch install --wsl Ubuntu
     ```
 
-    Replace `Ubuntu` with your distro's name. Run `wsl -l -v` to list your distros, and repeat the command for each one you use.
+    Replace `Ubuntu` with the distro's name; `wsl -l -v` lists them.
 
-    Once these additional settings are applied, activity from Claude Code and Codex sessions running in WSL will also be collected, including sessions signed in with personal Claude or Codex accounts.
+    A WSL2 distro also needs mirrored networking to reach Sematext Agent on Windows; WSL1 does not. On Windows 11 22H2 or later, add this to `%USERPROFILE%\.wslconfig`, under its `[wsl2]` section if it already has one:
+
+    ```ini
+    [wsl2]
+    networkingMode=mirrored
+    ```
+
+    Then run `wsl --shutdown` in PowerShell, which stops all running distros, and reopen the distro.
 
 === "Org (Codex)"
 
     Ask your administrator to add the TOML below to Codex's managed `requirements.toml` file and deploy it to your team's machines using your organization's device-management tools. Make sure [Sematext Agent](/docs/agents/sematext-agent/) is installed on each team member's machine.
 
-    This configuration works on macOS and Windows. For WSL, also complete the **Additional settings for WSL** below.
+    This configuration works on macOS and Windows. For WSL, also follow **WSL** below.
 
     Use these file locations:
 
@@ -196,17 +199,24 @@ If you're setting up your own machine, choose the **macOS**, **Windows**, or **W
 
     This tab does not cover OpenCode and pi: on each machine, run the **macOS** or **Windows** setup command to install their plugin and extension.
 
-    **Additional settings for WSL**
+    **WSL**
 
-    After your administrator applies the organization settings, open a regular PowerShell window from the Windows account you use for WSL and run:
+    For Claude Code, Codex, OpenCode or pi inside WSL, each user also runs this from a regular PowerShell window, not as Administrator, once for each distro:
 
     ```powershell
     st-agent ai-agent-watch install --wsl Ubuntu
     ```
 
-    Replace `Ubuntu` with your distro's name. Run `wsl -l -v` to list your distros, and repeat the command for each one you use.
+    Replace `Ubuntu` with the distro's name; `wsl -l -v` lists them.
 
-    Once these additional settings are applied, activity from Claude Code and Codex sessions running in WSL will also be collected, including sessions signed in with personal Claude or Codex accounts.
+    A WSL2 distro also needs mirrored networking to reach Sematext Agent on Windows; WSL1 does not. On Windows 11 22H2 or later, add this to `%USERPROFILE%\.wslconfig`, under its `[wsl2]` section if it already has one:
+
+    ```ini
+    [wsl2]
+    networkingMode=mirrored
+    ```
+
+    Then run `wsl --shutdown` in PowerShell, which stops all running distros, and reopen the distro.
 
 ## Verify
 
