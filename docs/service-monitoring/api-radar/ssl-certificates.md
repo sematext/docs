@@ -9,7 +9,7 @@ The report summarizes total certificates, expired certificates, certificates exp
 
 Use the search and status filter to find a host or focus on expiry. Sort by **Days Left** to prioritize certificates requiring attention.
 
-![SSL Certs summary and certificate table sorted by Days Left](../../images/service-monitoring/api-radar/api-radar-ssl-certs.png)
+![SSL Certs summary and certificate table sorted by Days Left](../../images/service-monitoring/api-radar/api-radar-ssl-certs.webp)
 
 ## Certificate details
 
