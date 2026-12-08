@@ -65,8 +65,6 @@ If you're setting up your own machine, choose the **macOS**, **Windows**, or **W
     st-agent ai-agent-watch install
     ```
 
-    Open a new PowerShell window after installing Sematext Agent so it recognizes the `st-agent` command.
-
     The Sematext Agent installer can run this for you: leave **Set up AI Agent Watch** checked on its AI Agent Watch page.
 
     If you use Claude Code, Codex, OpenCode or pi inside WSL, follow the **Windows (WSL)** tab to configure each distro separately.
