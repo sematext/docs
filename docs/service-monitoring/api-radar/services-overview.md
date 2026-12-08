@@ -7,7 +7,7 @@ Open **Service Monitoring → API Radar → Overview** for a summary of observed
 
 The summary includes **Services**, **Endpoints**, **Requests**, **HTTPS**, **Full Duplex**, **Error Rate**, **SSL Issues**, and **Proxied**. **Full Duplex** shows the percentage of traffic for which both requests and responses were observed, allowing API Radar to show response status codes, error rates, and latency. With **Egress Only**, only outgoing requests are observed: request activity is visible, but response status codes, error rates, and latency are unavailable.
 
-![Services Overview summary and Traffic by Service chart](../../images/service-monitoring/api-radar/api-radar-services-overview.png)
+![Overview summary tiles and Traffic by Service chart](../../images/service-monitoring/api-radar/api-radar-services-overview.webp)
 
 ## Traffic by Service
 
