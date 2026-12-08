@@ -22,7 +22,6 @@ The header identifies the service and links it to related data in Sematext:
 
 The **Tracing Apps** link and the **Changes & deploys** tab both rely on matching names. Set your OpenTelemetry `service.name` to the name shown here. See [Use a Consistent service.name](/docs/events/correlation/#use-a-consistent-servicename).
 
-All tabs use the time range in the toolbar, which defaults to the last 30 minutes and can be up to 7 days long.
 
 ## Overview
 
@@ -33,7 +32,7 @@ Tiles for **Req/s**, **Error Rate** (5xx), **P95**, and the number of **Endpoint
 - **Latency Percentiles (ms)**: P50, P95, and P99
 - **Status Codes**: responses by status class
 
-Error rate and p95 are colored by the [API Radar thresholds](../api-radar/thresholds-alerts.md#metric-thresholds).
+Error rate and p95 are colored by the [API Radar thresholds](../api-radar/thresholds-alerts.md#metric-thresholds), which you can always adjust.
 
 ## Endpoints
 
