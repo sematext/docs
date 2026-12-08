@@ -14,7 +14,7 @@ Open **Service Monitoring → API Radar**. API Radar requires **Sematext Agent 4
 - **Check visibility and security signals.** Review observation coverage, HTTPS, observed authentication headers, and certificates.
 - **Reduce noise.** Manage health checks and other unwanted entries through Ignored Endpoints.
 
-![API Radar Services Overview with service traffic and endpoint error rates](../../images/service-monitoring/api-radar/api-radar-services-overview.png)
+![API Radar Overview with summary tiles, traffic by service, and top endpoints by error rate](../../images/service-monitoring/api-radar/api-radar-services-overview.webp)
 
 ## How to investigate
 
@@ -29,4 +29,4 @@ API Radar discovers endpoints from observed traffic. An endpoint may not appear 
 - [Ignored Endpoints](ignored-endpoints.md) - managing entries and path-based ignore rules
 - [SSL Certificates](ssl-certificates.md) - validity, expiry, and certificate details
 - [Thresholds & Alerts](thresholds-alerts.md) - visual thresholds and notification configuration
-- [Coming Soon](coming-soon.md) - Spec Discovery and Quality & Ownership
+- [Coming Soon](../coming-soon.md) - Spec Discovery and Quality

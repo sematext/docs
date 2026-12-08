@@ -131,7 +131,7 @@ nav:
         - Ignored Endpoints: service-monitoring/api-radar/ignored-endpoints.md
         - SSL Certificates: service-monitoring/api-radar/ssl-certificates.md
         - Thresholds & Alerts: service-monitoring/api-radar/thresholds-alerts.md
-        - Coming Soon: service-monitoring/api-radar/coming-soon.md
+      - Coming Soon: service-monitoring/coming-soon.md
       - Supported Services: service-monitoring/supported-services.md
       - Troubleshooting: service-monitoring/troubleshooting.md
     - Tracing:

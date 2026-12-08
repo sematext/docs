@@ -1,5 +1,5 @@
 title: Coming Soon
-description: Upcoming API Radar specification discovery, shadow and zombie API detection, quality scoring, and ownership
+description: Upcoming API Radar specification discovery, shadow and zombie API detection, and quality scoring
 
 The features on this page are in development and are not yet available.
 
@@ -23,9 +23,9 @@ Identify operations declared in the specification that have no observed traffic 
 
 When no specification is available, generate an OpenAPI draft from observed paths, HTTP methods, and response status codes. The generated specification will remain a draft for review before publication.
 
-## Quality & Ownership
+## Quality
 
-Quality & Ownership will bring endpoint quality indicators, specification drift, and ownership into the endpoint inventory so you can identify problems and the team responsible for addressing them.
+Quality will bring endpoint quality indicators and specification drift into the endpoint inventory so you can identify endpoints that need attention.
 
 ### API quality score
 
@@ -35,9 +35,9 @@ Review an A–F grade based on observable endpoint properties, including HTTPS u
 
 Compare observed traffic with the declared specification to identify changes in HTTP methods, path parameters, response codes, and missing required Authorization headers. Use these differences to investigate implementation changes or specifications that need updating.
 
-### Ownership and labels
+### Labels
 
-Assign an owner, environment, and custom labels to endpoints. Filter the endpoint list by these attributes to find the operations owned by a team or deployed in a particular environment.
+Assign an environment and custom labels to endpoints. Filter the endpoint list by these labels to find the operations deployed in a particular environment.
 
 ### Quality and drift alerts
 
