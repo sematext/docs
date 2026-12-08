@@ -26,8 +26,6 @@ After completing these steps, Sematext Agent will be automatically started as a 
 
 Download the [Sematext Agent installer](https://pub-repo.sematext.com/windows/pool/main/s/sematext-agent/sematext-agent-latest.msi).
 
-A command-line install does not set up [AI Agent Watch](#ai-agent-watch) unless you add `AIAW_INSTALL=1` just before `REGION=` in the command.
-
 ### Using PowerShell
 
 Run the following command as Administrator from the folder where you downloaded the installer:
@@ -83,6 +81,22 @@ start /wait msiexec /qn /i "sematext-agent-latest.msi" /L*V "sematext-agent-late
 ```
 
 After completing these steps, Sematext Agent will be automatically started as a Windows Service.
+
+### Set up AI Agent Watch
+
+To set up [AI Agent Watch](#ai-agent-watch) for Claude Code, Codex, OpenCode and pi, open a new PowerShell window as Administrator, so it recognizes the `st-agent` command, and run:
+
+```powershell
+st-agent ai-agent-watch install
+```
+
+For Claude Code, Codex, OpenCode or pi inside WSL, run this from a regular PowerShell window, not as Administrator, once for each distro:
+
+```powershell
+st-agent ai-agent-watch install --wsl Ubuntu
+```
+
+Replace `Ubuntu` with the distro's name; `wsl -l -v` lists them. WSL2 also needs mirrored networking: see [AI Agent Watch setup](/docs/ai-agent-watch/macos-windows/#set-up).
 
 ## Deploying using Group Policy
 
