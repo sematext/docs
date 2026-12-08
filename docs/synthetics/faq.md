@@ -91,6 +91,8 @@ Short answer: Because they are measuring somewhat different things.
 The HTTP monitor measures how long it takes to execute a single HTTP request and get a response. This includes performing a DNS lookup, establishing a TCP connection, sending of the request, and content transfer.  On the other hand, the Browser monitor measures all of that, plus how long it takes to load and render the whole page, which includes fetching of external resources references in that page (e.g., CSS resources, JavaScript resources, etc.).  If a User Journey script is used with a Browser monitor then that is included as well.  Thus, it is expected that Browser monitors display higher latency.
 
 ### What are the IP addresses from which monitors are run?
+**IPv4**
+
 | Location                       | IP address     |
 |--------------------------------|----------------|
 | **N. Virginia** (us-east-1)    | 52.202.60.97   |
@@ -102,6 +104,20 @@ The HTTP monitor measures how long it takes to execute a single HTTP request and
 | **Frankfurt** (eu-central-1)   | 18.159.198.132 |
 | **Ireland** (eu-west-1)        | 54.77.99.140   |
 | **Sao Paulo** (sa-east-1)      | 54.207.1.35    |
+
+**IPv6**
+
+| Location                       | IP subnet                                                    |
+|--------------------------------|--------------------------------------------------------------|
+| **N. Virginia** (us-east-1)    | 2600:1f18:3d91:7710::/64<br>2600:1f18:3d91:7709::/64         |
+| **N. California** (us-west-1)  | 2600:1f1c:71:9e01::/64                                       |
+| **Montreal** (ca-central-1)    | 2600:1f11:a:a105::/64                                        |
+| **Mumbai** (ap-south-1)        | 2406:da1a:c99:a205::/64                                      |
+| **Singapore** (ap-southeast-1) | 2406:da18:d62:ed00::/64                                      |
+| **Sydney** (ap-southeast-2)    | 2406:da1c:242:4b00::/64                                      |
+| **Frankfurt** (eu-central-1)   | 2a05:d014:30b:db04::/64                                      |
+| **Ireland** (eu-west-1)        | 2a05:d018:156a:7606::/64                                     |
+| **Sao Paulo** (sa-east-1)      | 2600:1f1e:3c8:a701::/64                                      |
 
 ### Where can I see if a certain device is supported for Browser monitors?
 You can simply type the name of your desired device into the _Device type_ dropdown while creating a monitor and see if a matching option will be displayed. You can also find the list of devices we support, as well as their specific properties, in the [Playwright code](https://github.com/microsoft/playwright/blob/main/packages/playwright-core/src/server/deviceDescriptorsSource.json).
