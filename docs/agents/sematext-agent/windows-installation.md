@@ -18,6 +18,7 @@ To see your Windows host metrics in Sematext Cloud, you need to [create an Infra
 4. Select a region (EU or US) based on where you created your account in Sematext Cloud
 5. Set the Logs App token
    - This is optional. If you want to ship your Windows Logs, set your Logs App token. You can find this token under your Windows Logs App's Agent Installation page. If left blank, Windows Logs collection won't be activated.
+6. Leave **Set up AI Agent Watch for Claude Code, Codex, OpenCode and pi** checked to set up [AI Agent Watch](#ai-agent-watch), or uncheck it to skip
 
 After completing these steps, Sematext Agent will be automatically started as a Windows Service.
 
@@ -293,9 +294,9 @@ After the changes, you need to restart the agent:
 st-agent windows-service restart
 ```
 
-## How to unistall Sematext Agent
+## How to uninstall Sematext Agent
 
-You can uninstall Sematext Agent using the GUI installer or from Windows Settings > Apps.
+You can uninstall Sematext Agent using the GUI installer or from Windows Settings > Apps. Uninstalling also takes AI Agent Watch out of Claude Code, Codex, OpenCode and pi. It does not reach WSL distros: before uninstalling, run `st-agent ai-agent-watch remove --wsl <distro>` for each distro you set up.
 
 To completely remove all configuration files and logs, execute the following commands to delete the specified directories:
 
@@ -312,7 +313,7 @@ To completely remove all configuration files and logs, execute the following com
 
 ## AI Agent Watch
 
-Sematext Agent **4.7 or later** supports AI Agent Watch for Claude Code and Codex. After installing the agent, follow [workstation setup](/docs/ai-agent-watch/macos-windows/) to configure telemetry and hooks. This provides visibility and governance for reported tool calls; it does not provide Linux kernel-level coverage.
+Sematext Agent **4.13 or later** supports AI Agent Watch for Claude Code, Codex, OpenCode and pi. The installer sets it up when its **Set up AI Agent Watch** box stays checked, or with `AIAW_INSTALL=1` on the command line; otherwise run `st-agent ai-agent-watch install` as Administrator. See [workstation setup](/docs/ai-agent-watch/macos-windows/). This provides visibility and governance for reported tool calls; it does not provide Linux kernel-level coverage.
 
 ## Limitations / Known Issues
 

@@ -91,7 +91,7 @@ The upgrade reinstalls the daemon from the new version and keeps your configurat
 brew uninstall --cask sematext/tap/sematext-agent
 ```
 
-This stops the daemon and removes it, and keeps the configuration and tokens in `/opt/spm`. To remove those too:
+This stops the daemon and removes it, and keeps the configuration and tokens in `/opt/spm`. It also leaves AI Agent Watch set up in Claude Code, Codex, OpenCode and pi: run `sudo st-agent ai-agent-watch remove` before it to take that out. To remove the configuration too, and AI Agent Watch with it:
 
 ```bash
 brew uninstall --zap --cask sematext/tap/sematext-agent
@@ -103,7 +103,7 @@ Release candidates are published to a separate cask, `sematext/tap/sematext-agen
 
 ## AI Agent Watch
 
-Sematext Agent **4.7 or later** supports AI Agent Watch for Claude Code and Codex. After installing the agent, follow [workstation setup](/docs/ai-agent-watch/macos-windows/) to configure telemetry and hooks. This provides visibility and governance for reported tool calls; it does not provide Linux kernel-level coverage.
+Sematext Agent **4.13 or later** supports AI Agent Watch for Claude Code, Codex, OpenCode and pi. After installing the agent, run `sudo st-agent ai-agent-watch install`; see [workstation setup](/docs/ai-agent-watch/macos-windows/). This provides visibility and governance for reported tool calls; it does not provide Linux kernel-level coverage.
 
 ## Limitations
 

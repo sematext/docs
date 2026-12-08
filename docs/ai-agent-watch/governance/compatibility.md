@@ -4,7 +4,7 @@ description: Check Linux, macOS, and Windows requirements for AI Agent Watch Gov
 Governance requirements depend on the platform.
 
 - **Linux:** Sematext Agent **4.6 or later** and BPF-LSM support. The Linux checks and configuration below apply to kernel enforcement.
-- **macOS and Windows:** Sematext Agent **4.7 or later** with Claude Code or Codex hooks configured. No BPF-LSM support is required. Follow [workstation setup](../macos-windows.md) and run `st-agent ai-agent-watch check` to verify the hooks. Enforcement covers known tool calls, with best-effort shell-command checks, rather than kernel operations.
+- **macOS and Windows:** Sematext Agent **4.13 or later** with Claude Code, Codex, OpenCode or pi set up. No BPF-LSM support is required. Follow [workstation setup](../macos-windows.md) and run `st-agent ai-agent-watch check` to verify the setup. Enforcement covers known tool calls, with best-effort shell-command checks, rather than kernel operations.
 
 See [How enforcement works](index.md#how-enforcement-works) for the platform boundaries.
 
