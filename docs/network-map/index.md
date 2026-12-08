@@ -5,7 +5,11 @@ Network Map, under **Service Monitoring → Network → Map**, gives you a real-
 
 Instead of mentally piecing together your infrastructure from logs, metrics, and configuration files, Network Map shows you the actual connections happening right now. When something breaks, you can immediately see which services are affected and trace the problem to its source.
 
-![Network Map Services View](../images/service-monitoring/network/network-map-services-view.png)
+## Quick Guide
+
+Click the **Quick Guide** button in the top-right corner of Network Map to see a visual legend explaining the interface. The Quick Guide shows you what the different node colors mean (green for healthy, yellow for warning, red for critical), how connection lines are colored based on traffic volume and health, and what controls are available. It's a handy reference while you're learning the interface.
+
+![Quick Guide](../images/service-monitoring/network/network-map-quick-guide.png)
 
 ## Why Use Network Map?
 
@@ -48,12 +52,6 @@ Beyond day-to-day monitoring, Network Map helps with scenarios that are hard to 
 **Uncover cross-region cost leakage.** Cloud providers charge for cross-region and cross-zone traffic. Network Map reveals connections you didn't know existed - like a US service regularly calling an EU database - so you can address unexpected bandwidth costs.
 
 **Audit third-party integrations.** See exactly which external services your infrastructure communicates with. Useful for security reviews, compliance audits, and understanding your actual attack surface.
-
-## Quick Guide
-
-Click the **Quick Guide** button in the top-right corner of Network Map to see a visual legend explaining the interface. The Quick Guide shows you what the different node colors mean (green for healthy, yellow for warning, red for critical), how connection lines are colored based on traffic volume and health, and what controls are available. It's a handy reference while you're learning the interface.
-
-![Quick Guide](../images/service-monitoring/network/network-map-quick-guide.png)
 
 ## Network Map vs. Service Map
 
