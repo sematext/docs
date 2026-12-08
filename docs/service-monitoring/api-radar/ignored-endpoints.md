@@ -5,7 +5,7 @@ Use **Service Monitoring → API Radar → Ignored Endpoints** to review ignored
 
 The tiles at the top count endpoints ignored **Manual**ly and **By Rule**, the number of ignore **Rules**, and the number of **Suggested** endpoints.
 
-![API Radar Ignored Endpoints showing ignored entries and management actions](../../images/service-monitoring/api-radar/api-radar-ignored-endpoints.png)
+![Ignored Endpoints with the Suggested tab open, showing health-check and probe paths with their matched patterns](../../images/service-monitoring/api-radar/api-radar-ignored-endpoints.webp)
 
 ## Ignore an endpoint
 
