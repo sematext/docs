@@ -46,6 +46,5 @@ If Network Map is slow or your browser struggles:
 ## Next Steps
 
 - [Service Monitoring Troubleshooting](/docs/service-monitoring/troubleshooting/) for requirements, missing data, and missing services
-- [Getting Started](/docs/network-map/getting-started/) to review prerequisites and setup
 - [Services View](/docs/network-map/services-view/) to understand how services are displayed
 - [Infrastructure View](/docs/network-map/infrastructure-view/) to navigate your infrastructure hierarchy

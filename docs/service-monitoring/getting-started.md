@@ -10,7 +10,7 @@ Service Monitoring uses an [Infra App](/docs/monitoring/infrastructure/) and [Se
 | Network Map | 4.5.2 |
 | Services, API Radar | 4.5.3 |
 
-See the [Network Map setup guide](../network-map/getting-started.md) for network collection requirements and enabling topology collection. API Radar shows an outdated-agent banner when monitored hosts need an agent update. Use [Go to Fleet](/docs/fleet/fleet/) to identify those hosts.
+API Radar shows an outdated-agent banner when monitored hosts need an agent update. Use [Go to Fleet](/docs/fleet/fleet/) to identify those hosts.
 
 <!-- Release check: confirm API Radar activation, supported platforms/kernels/protocols, TLS library coverage, and whether API collection needs a separate setting. -->
 

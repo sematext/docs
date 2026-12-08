@@ -49,22 +49,11 @@ Beyond day-to-day monitoring, Network Map helps with scenarios that are hard to 
 
 **Audit third-party integrations.** See exactly which external services your infrastructure communicates with. Useful for security reviews, compliance audits, and understanding your actual attack surface.
 
-## Getting Started
+## Quick Guide
 
-To use Network Map, you need:
+Click the **Quick Guide** button in the top-right corner of Network Map to see a visual legend explaining the interface. The Quick Guide shows you what the different node colors mean (green for healthy, yellow for warning, red for critical), how connection lines are colored based on traffic volume and health, and what controls are available. It's a handy reference while you're learning the interface.
 
-1. At least one [Infra App](/docs/monitoring/infrastructure/) created in Sematext Cloud
-2. [Sematext Agent](/docs/agents/sematext-agent/) installed on your hosts (**version 4.4.0 or later**)
-
-Once enabled, Network Map starts collecting data immediately. Within a few minutes, you'll see your first topology visualization.
-
-See [Getting Started](/docs/network-map/getting-started/) for detailed setup instructions.
-
-## API and service context
-
-Network is part of [Service Monitoring](../service-monitoring/index.md). Use [API Radar](../service-monitoring/api-radar/index.md) for observed endpoint request counts, server errors, response-time percentiles, and certificate information. Move between API and network context when an investigation needs both.
-
-[Screenshot placeholder: Network Map with Service Monitoring navigation and a link to related API activity.]
+![Quick Guide](../images/service-monitoring/network/network-map-quick-guide.png)
 
 ## Network Map vs. Service Map
 
@@ -72,7 +61,6 @@ Sematext also offers [Service Map](/docs/service-map/), a complementary topology
 
 ## Learn More
 
-- [Getting Started](/docs/network-map/getting-started/) - Prerequisites and enabling Network Map
 - [Services View](/docs/network-map/services-view/) - Understand service dependencies and connections
 - [Infrastructure View](/docs/network-map/infrastructure-view/) - Navigate Kubernetes and standalone host infrastructure
 - [Filtering & Search](/docs/network-map/filtering-search/) - Find specific services and focus on what matters
