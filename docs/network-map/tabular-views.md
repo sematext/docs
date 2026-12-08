@@ -1,92 +1,81 @@
 title: Network Tables
-description: Inspect discovered hosts, Kubernetes resources, and network connections in sortable, searchable tables under Service Monitoring > Network.
+description: Browse your hosts, Kubernetes resources, and network connections as searchable, sortable tables under Service Monitoring > Network.
 
-The Network section in **Service Monitoring** has three tables next to the [Network Map](/docs/network-map/): **Kubernetes**, **Hosts**, and **Connections**. They show the same topology as the map, as rows you can search, sort, and filter. Use them when you need exact values or a ranked list rather than a picture.
+The [Network Map](/docs/network-map/) is great for seeing how everything fits together, but sometimes you just want a list. Which host is using the most CPU? Which pods keep restarting? Which connections are returning 5xx errors? The three tables under **Service Monitoring → Network** (**Kubernetes**, **Hosts**, and **Connections**) answer questions like these. They show the same data as the map, laid out in rows you can search and sort.
 
-All three tables share these behaviors:
+## Working with the tables
 
-- **Search** filters rows by name and related fields, such as IP, namespace, or image.
-- **Sort** by any column. Click a column header to sort, and again to reverse the order.
-- **Threshold colors.** CPU, memory, disk I/O, and network I/O values are colored by the [Network Map thresholds](/docs/network-map/thresholds/). In **Connections**, throughput, latency, and TCP errors are colored by the traffic volume and connection health thresholds.
-- **Details panel.** Click a row to open a side panel with details for that host, Kubernetes resource, or connection. Click the row again to close it. While the panel is open, the up and down arrow keys move to the previous or next row.
-- **View on Map** in the details panel opens the Network Map in a new tab, zoomed to that item.
+A few things work the same way in every table:
+
+- **Search** to narrow the list. It matches names and related fields such as IP address, namespace, or container image.
+- **Sort** by clicking a column header. Click it again to flip the order.
+- **Colors** tell you what needs attention. CPU, memory, disk I/O, and network I/O turn yellow or red when they cross your [Network Map thresholds](/docs/network-map/thresholds/), so the trouble spots stand out as you scroll.
+- **Click a row** to open a details panel on the right. Click the same row again to close it. While the panel is open, use the up and down arrow keys to step through the rows.
+- **View on Map** in the details panel opens the Network Map in a new tab, zoomed in on what you selected.
 
 The tables refresh every 15 seconds.
 
 ## Hosts
 
-Open **Service Monitoring → Network → Hosts**. Each row is a host with Sematext Agent installed.
+**Service Monitoring → Network → Hosts** lists every host running Sematext Agent, with its IP address, the number of services on it, CPU, memory, disk and network I/O, and the number of network connections.
 
-| Column | Description |
-|---|---|
-| **Host** | Host name. |
-| **IP** | Host IP address. |
-| **Services** | Number of services discovered on the host. |
-| **CPU**, **Memory**, **Disk I/O**, **Network I/O** | Host resource usage. |
-| **Connections** | Number of network connections observed on the host. |
-| **AI Agents** | AI agents observed on the host. See [AI Agent Watch](/docs/ai-agent-watch/). |
+The **AI Agents** column shows when AI agents are running on a host. See [AI Agent Watch](/docs/ai-agent-watch/) for more about them.
 
-![Hosts table](https://sematext.com/wp-content/uploads/2026/08/nm-tabular-hosts.png)
+![Hosts table](../images/service-monitoring/network/network-tables-hosts.webp)
 
 ## Kubernetes
 
-Open **Service Monitoring → Network → Kubernetes**. Each tab shows one level of the Kubernetes hierarchy.
+**Service Monitoring → Network → Kubernetes** follows the Kubernetes hierarchy, with one tab per level:
 
-| Tab | Columns |
-|---|---|
-| **Clusters** | Cluster, Nodes, Pods, CPU, Memory, Disk I/O, Network I/O, Connections |
-| **Nodes** | Node, K8s Cluster, Pods, CPU, Memory, Disk I/O, Network I/O, Connections |
-| **Pods** | Pod, Namespace, Node, K8s Cluster, Containers, CPU, Memory, Disk I/O, Network I/O, Restarts, Connections |
-| **Containers** | Container, Pod, Namespace, Image, CPU, Memory, Disk I/O, Restarts, Connections |
+- **Clusters**: node and pod counts, resource usage, and connections for each cluster.
+- **Nodes**: the cluster each node belongs to, its pod count, resource usage, and connections.
+- **Pods**: namespace, node, cluster, container count, resource usage, restarts, and connections.
+- **Containers**: pod, namespace, image, resource usage, restarts, and connections.
 
-Sort **Pods** or **Containers** by **Restarts** to find crash-looping workloads.
+To find workloads stuck in a crash loop, open **Pods** or **Containers** and sort by **Restarts**.
 
-![Kubernetes table](https://sematext.com/wp-content/uploads/2026/08/nm-tabular-kubernetes.png)
+![Kubernetes Pods table](../images/service-monitoring/network/network-tables-kubernetes.webp)
 
 ## Connections
 
-Open **Service Monitoring → Network → Connections**. The tabs answer two questions: which connections need attention, and which services send or receive the most traffic.
+**Service Monitoring → Network → Connections** helps with two kinds of questions: which connections are in trouble, and which services move the most traffic. Each one has its own tabs.
 
-### Overview
+### Overview: every connection
 
-Each row is one source and destination pair.
+On the **Overview** tab, each row is a single connection between a source and a destination. For each one you see:
 
-| Column | Description |
-|---|---|
-| **Source**, **Destination** | The two ends of the connection. |
-| **Protocol** | Detected protocol. See [Supported Protocols](/docs/service-monitoring/supported-services/#supported-protocols). |
-| **Status** | **Critical**, **Warning**, **Healthy**, or **No Data**, based on throughput and the traffic volume thresholds. |
-| **Throughput Rate** | Bytes per second on the connection. |
-| **Latency** | Connection latency. |
-| **TCP Errors** | Share of TCP connections with errors. |
-| **Packet Loss** | Share of packets lost. |
-| **Requests**, **4xx**, **5xx** | Request count and HTTP 4xx and 5xx responses, for HTTP connections. |
+- the **Protocol**, such as HTTP or PostgreSQL (see [Supported Protocols](/docs/service-monitoring/supported-services/#supported-protocols))
+- **Throughput Rate**, **Latency**, **TCP Errors**, and **Packet Loss**
+- for HTTP connections, the number of **Requests** and how many came back **4xx** or **5xx**
 
-Filter chips above the table narrow the rows by status, by protocol (**HTTP** or **Non-HTTP**), and by destination. **External** destinations are outside your fleet, such as third-party or internet endpoints. **Internal** destinations are your own services. Sort by **5xx** or **TCP Errors** to find the connections failing most often.
+**Status** shows **Critical**, **Warning**, **Healthy**, or **No Data**. It's based on how much traffic the connection carries, compared with your traffic volume thresholds. It doesn't reflect latency or errors, so sort by **5xx** or **TCP Errors** when you're hunting for failures.
 
-![Connections table](https://sematext.com/wp-content/uploads/2026/08/nm-tabular-connections-full.png)
+Use the chips above the table to filter by status, by protocol (**HTTP** or **Non-HTTP**), or by destination. **External** destinations are outside your infrastructure, such as third-party APIs or other internet endpoints. **Internal** destinations are your own services.
 
-### Top Sources and Top Destinations
+![Connections Overview table](../images/service-monitoring/network/network-tables-connections.webp)
 
-Each row is a service, ranked by the traffic it sends (**Top Sources**) or receives (**Top Destinations**). Use **Based on** to rank by:
+Click a connection to see its throughput, requests by HTTP method, latency percentiles, and links to related traces and logs.
 
-- **Volume**: total bytes on the service's outgoing or incoming connections.
-- **Connections**: number of outgoing or incoming connections.
+![Connection details panel](../images/service-monitoring/network/network-tables-connection-details.webp)
 
-These tabs show only the services that stand out: those above the average plus one standard deviation across all services, up to 50 rows. A note next to **Based on** states the cutoff and how many services qualified. If no service stands out, the tab shows the 10 highest.
+### Top Sources and Top Destinations: the busiest services
 
-Columns: Source or Destination, Type, Environment, K8s Cluster, Namespace, Out Conns or In Conns, Out Volume or In Volume, CPU, Memory, Network I/O, and Disk I/O. Filter by **Environment** to show only Kubernetes or Bare-Metal services.
+**Top Sources** shows the services sending the most traffic. **Top Destinations** shows the ones receiving the most. Use **Based on** to rank them by total **Volume** or by number of **Connections**.
 
-In the details panel, click a connection to jump to the peer service's row, when that service is in the table.
+Instead of listing every service, these tabs show only the ones that clearly stand out from the rest: those more than one standard deviation above the average, up to 50. A short note next to **Based on** tells you the cutoff and how many services made it. If none stand out, you'll see the top 10.
+
+Each row shows the service type, whether it runs in Kubernetes or on bare metal, its cluster and namespace, its connection count and traffic volume, and its resource usage. Click **Kubernetes** or **Bare-Metal** to show only those services.
+
+When the details panel is open, click one of the service's connections to jump to the service on the other end, if it's in the table.
+
+![Top Sources table](../images/service-monitoring/network/network-tables-connections-top-sources.webp)
 
 ### All Sources and All Destinations
 
-The same columns as the Top tabs, for every service with outgoing or incoming connections, without the cutoff.
+These tabs have the same columns as the Top tabs, but list every service with outgoing or incoming connections, not just the busiest ones.
 
-![Connection details panel](https://sematext.com/wp-content/uploads/2026/08/nm-tabular-details.png)
+## Next steps
 
-## Next Steps
-
-- [Network Map](/docs/network-map/) to see the same topology as a graph
-- [Thresholds](/docs/network-map/thresholds/) to change what the colors in these tables mean
+- [Network Map](/docs/network-map/) to see the same data as a graph
+- [Thresholds](/docs/network-map/thresholds/) to change when values turn yellow or red
 - [All Services](/docs/service-monitoring/services/) for request rate, error rate, and latency per service
