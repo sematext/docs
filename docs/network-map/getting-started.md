@@ -59,7 +59,7 @@ After a few minutes, you should see:
 - Connection lines between services showing protocols and traffic
 - Your Kubernetes clusters and nodes (if applicable) in the Infrastructure view
 
-If nothing appears after 10 minutes, check the [Troubleshooting](/docs/network-map/troubleshooting/) guide.
+If nothing appears after 10 minutes, check the [Service Monitoring Troubleshooting](/docs/service-monitoring/troubleshooting/) guide.
 
 ## Using the Quick Guide
 

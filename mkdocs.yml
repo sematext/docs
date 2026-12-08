@@ -124,7 +124,6 @@ nav:
         - Tabular Views: network-map/tabular-views.md
         - Filtering & Search: network-map/filtering-search.md
         - Thresholds: network-map/thresholds.md
-        - Supported Services: network-map/supported-services.md
         - Troubleshooting: network-map/troubleshooting.md
       - API Radar:
         - About API Radar: service-monitoring/api-radar/index.md
@@ -134,6 +133,8 @@ nav:
         - SSL Certificates: service-monitoring/api-radar/ssl-certificates.md
         - Thresholds & Alerts: service-monitoring/api-radar/thresholds-alerts.md
         - Coming Soon: service-monitoring/api-radar/coming-soon.md
+      - Supported Services: service-monitoring/supported-services.md
+      - Troubleshooting: service-monitoring/troubleshooting.md
     - Tracing:
       - Overview: tracing/index.md
       - Service Map: service-map/index.md

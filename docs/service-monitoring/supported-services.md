@@ -1,7 +1,9 @@
 title: Supported Services
-description: Complete list of services automatically detected by Network Map.
+description: Service types and protocols Service Monitoring detects automatically, and how it identifies them.
 
-Network Map automatically detects and identifies over 100 service types across your infrastructure. Detection uses multiple signals including container images, process names, ports, and Kubernetes metadata.
+Service Monitoring automatically detects and identifies over 100 service types across your infrastructure. Detection uses multiple signals including container images, process names, ports, and Kubernetes metadata.
+
+The detected name and type are used across Service Monitoring: [All Services](/docs/service-monitoring/services/) lists them, and the [Network Map](/docs/network-map/) uses them for each service's icon and placement.
 
 ## Databases
 
@@ -189,7 +191,7 @@ Network Map automatically detects and identifies over 100 service types across y
 
 ## Supported Protocols
 
-Network Map also detects the network protocol used in each connection. This helps you understand not just which services are communicating, but how they're communicating.
+Service Monitoring also detects the network protocol used in each connection. This helps you understand not just which services are communicating, but how they're communicating.
 
 ### Web & API
 
@@ -279,11 +281,11 @@ Network Map also detects the network protocol used in each connection. This help
 | RDP | 3389 |
 | VNC | 5900 |
 
-Connections on unrecognized ports appear with generic labels showing the port number.
+In the Network Map, connections on unrecognized ports appear with generic labels showing the port number.
 
 ## Detection Methods
 
-Network Map uses multiple detection methods with varying confidence levels:
+Service Monitoring uses multiple detection methods with varying confidence levels:
 
 | Method | Confidence | Description |
 |--------|------------|-------------|
@@ -299,10 +301,11 @@ When multiple detection methods match, the highest confidence result is used.
 
 ## Unrecognized Services
 
-Services not matching any known patterns appear with generic names based on their process executable or container image. They still show up on the map with their connections and metrics - only the service icon and categorization differ.
+Services not matching any known patterns appear with generic names based on their process executable or container image. They still show up in Services and on the Network Map with their connections and metrics. Only the service icon and categorization differ.
 
 ## Next Steps
 
-- [Services View](/docs/network-map/services-view/) to see how detected services are displayed
-- [Filtering & Search](/docs/network-map/filtering-search/) to filter by service type
-- [Troubleshooting](/docs/network-map/troubleshooting/) if services aren't being detected correctly
+- [All Services](/docs/service-monitoring/services/) to browse detected services
+- [Services View](/docs/network-map/services-view/) to see how detected services are displayed on the map
+- [Filtering & Search](/docs/network-map/filtering-search/) to filter the map by service type
+- [Troubleshooting](/docs/service-monitoring/troubleshooting/) if services aren't being detected correctly

@@ -22,7 +22,7 @@ Open **Service Monitoring → Services → All Services**. Check that the servic
 
 Open **Service Monitoring → Network → Map**. Check that services and their connections appear. Switch to **Kubernetes**, **Hosts**, or **Connections** to inspect the same topology in tables.
 
-If data is missing, see [Network Map Troubleshooting](../network-map/troubleshooting.md).
+If data is missing, see [Troubleshooting](troubleshooting.md).
 
 ## Verify API data
 
