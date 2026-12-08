@@ -3,7 +3,7 @@ description: Investigate one service: its traffic, endpoints, callers and depend
 
 Open a service from [All Services](index.md), from the [Network Map](../../network-map/services-view.md), or from [API Radar](../api-radar/index.md) to see everything Service Monitoring knows about it on one page.
 
-![Service page header and Overview tab with request rate, error rate, latency, and status code charts](../../images/service-monitoring/services/service-page-overview.png)
+![Service page header and Overview tab with request rate, error rate, latency, and status code charts](../../images/service-monitoring/services/service-page-overview.webp)
 
 ## Header
 
@@ -38,6 +38,8 @@ Error rate and p95 are colored by the [API Radar thresholds](../api-radar/thresh
 
 The service's endpoints, with the same columns and actions as the [API Radar Endpoints](../api-radar/endpoints.md) table: **Method**, **Path**, **Requests**, **Error Rate**, **P50**, **P95**, **P99**, **HTTPS**, **Auth**, **Internal**, and **Observation**. Use **Filters** to narrow the list, and **Ignore Selected** to [ignore](../api-radar/ignored-endpoints.md) endpoints such as health checks.
 
+![Endpoints tab listing the service endpoints with requests, error rate, latency percentiles, and observation](../../images/service-monitoring/services/service-page-endpoints.webp)
+
 ## Dependencies
 
 Two tables show who the service talks to:
@@ -51,6 +53,8 @@ Each row shows the other **Service**, its **Namespace / Host**, the **Protocol**
 
 Open a row's menu and select **View on Map** to see the peer on the Network Map.
 
+![Dependencies tab with the Callers and Calls tables, including unknown callers and TCP-only peers](../../images/service-monitoring/services/service-page-dependencies.webp)
+
 ### Assess the potential blast radius
 
 Start from **Callers** when the service is slow or failing. Check each caller's own page for corresponding errors or latency, then follow its callers in turn. A connection shows potential impact, not proof of a problem: compare the timing of each service's errors before concluding that one caused another. See [Service Details](../service-details.md#assess-the-potential-blast-radius) for a worked example.
@@ -60,6 +64,8 @@ Start from **Callers** when the service is slow or failing. Check each caller's 
 - **Open Alerts:** Service Monitoring alerts open on the service now.
 - **Alert Events:** alerts that fired on the service in the selected time range.
 - **Alert Rules:** the [API Radar alert rules](../api-radar/thresholds-alerts.md) that apply to the service, with whether each is enabled and whether it fired. A rule applies when it covers all services or names this service.
+
+![Alerts tab with Open Alerts, Alert Events, and the API Radar alert rules that apply to the service](../../images/service-monitoring/services/service-page-alerts.webp)
 
 ## Changes & deploys
 
@@ -76,6 +82,8 @@ Rows with `"type": "deployment"` have an **Analyze** action that opens [Deployme
 
 Sematext doesn't create these events. Send one from your CI/CD pipeline for each deploy. See [Adding Events](/docs/events/adding/#example-2).
 
+![Changes & deploys tab listing deployment events with commit links and Analyze actions](../../images/service-monitoring/services/service-page-changes.webp)
+
 ## Instances
 
 The pods or processes that run the service.
@@ -86,9 +94,13 @@ For other services: **Host**, **PID**, **State**, **CPU**, **Memory**, and **Las
 
 CPU and memory are colored by the [Network Map thresholds](../../network-map/thresholds.md). An instance not reported in the last 5 minutes of the time range shows as no longer seen. Instance data is kept for about 12 hours for processes and 24 hours for pod state, so longer ranges can show fewer instances.
 
+![Instances tab listing the Kubernetes pods running the service with state, restarts, CPU, and memory](../../images/service-monitoring/services/service-page-instances.webp)
+
 ## Owners & repo
 
 The people responsible for the service and its source repository. See [Ownership](ownership.md).
+
+![Owners & repo tab with the service owners and repository](../../images/service-monitoring/services/service-page-owners.webp)
 
 ## Related
 
