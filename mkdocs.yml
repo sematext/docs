@@ -115,7 +115,6 @@ nav:
         - Service Page: service-monitoring/services/service-page.md
         - Changes & Deployments: service-monitoring/services/deployments.md
         - Ownership: service-monitoring/services/ownership.md
-      - Service Details: service-monitoring/service-details.md
       - Network:
         - Overview: network-map/index.md
         - Map:

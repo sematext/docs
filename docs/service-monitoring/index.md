@@ -45,7 +45,7 @@ Start with automatically discovered API and network data, then add [tracing](../
 
 Give each service the same name in Service Monitoring, in its OpenTelemetry `service.name`, and in the deployment events you send. Matching names link a service page to the service's traces and deploys. See [Use a Consistent service.name](/docs/events/correlation/#use-a-consistent-servicename).
 
-When a service is slow or failing, [assess its potential blast radius](service-details.md#assess-the-potential-blast-radius) by identifying the services that depend on it and checking them for related problems.
+When a service is slow or failing, [assess its potential blast radius](services/service-page.md#assess-the-potential-blast-radius) by identifying the services that depend on it and checking them for related problems.
 
 ## Getting started
 

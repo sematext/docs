@@ -48,7 +48,7 @@ Select a row to open its details panel. The summary shows requests, error rate, 
 
 ![Endpoint details Metrics tab showing request volume, status codes, error rate, and latency percentiles](../../images/service-monitoring/api-radar/api-radar-endpoint-metrics.png)
 
-Use [Open in Network Map](../../network-map/index.md) to inspect the associated network context. See [Service Details](../service-details.md) for navigation between the features.
+Click **Open service** in the details header to open the [service page](../services/service-page.md). From there, the **Dependencies** tab shows the service's callers and the services it calls, and **View on Map** shows it on the Network Map.
 
 ## Endpoint actions
 
