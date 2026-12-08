@@ -9,6 +9,14 @@ _If you're new here, read below for a high-level overview of Sematext._
 
 <div class="grid cards" markdown>
 
+-   :sematext-sparkles:{ .lg .middle .aiam-icon } __AI Agent Watch__
+
+    ---
+
+    Detect and alert on risky AI agent activity across your infrastructure
+
+    [:octicons-arrow-right-24: Learn more](/docs/ai-agent-watch)
+
 -   :sematext-logs:{ .lg .middle .logs-icon } __Logs__
 
     ---
@@ -112,14 +120,6 @@ _If you're new here, read below for a high-level overview of Sematext._
     Agent fleet, discovery & automatic setup of services and logs
 
     [:octicons-arrow-right-24: Learn more](/docs/fleet)
-
--   :sematext-sparkles:{ .lg .middle .aiam-icon } __AI Agent Watch__
-
-    ---
-
-    Detect and alert on risky AI agent activity across your infrastructure
-
-    [:octicons-arrow-right-24: Learn more](/docs/ai-agent-watch)
 
 -   :sematext-mcp:{ .lg .middle .mcp-icon } __MCP Server__
 
