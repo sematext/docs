@@ -27,7 +27,7 @@ For Kubernetes services, you'll also see the namespace and the host where the se
 
 The lines between services represent actual network connections. Each line shows:
 
-The protocol being used - HTTP, PostgreSQL, MongoDB, Kafka, or any of the [dozens of protocols](/docs/network-map/supported-services/#supported-protocols) Network Map detects. The traffic volume appears as a label on the line, like "HTTP (1.2MB)", so you can see which connections are handling the most data.
+The protocol being used - HTTP, PostgreSQL, MongoDB, Kafka, or any of the [dozens of protocols](/docs/service-monitoring/supported-services/#supported-protocols) Network Map detects. The traffic volume appears as a label on the line, like "HTTP (1.2MB)", so you can see which connections are handling the most data.
 
 Connection lines are color-coded. Green connections are healthy. Yellow indicates elevated latency or traffic approaching your thresholds. Red means the connection is experiencing problems - high latency, errors, or traffic beyond your critical threshold.
 
@@ -77,7 +77,7 @@ Use the zoom controls in the bottom-left corner, or scroll to zoom. The zoom ind
 
 ## Automatic Service Detection
 
-Network Map automatically recognizes [over 100 service types](/docs/network-map/supported-services/) without any configuration. It identifies services based on container images, process names, network signatures, and Kubernetes metadata.
+Network Map automatically recognizes [over 100 service types](/docs/service-monitoring/supported-services/) without any configuration. It identifies services based on container images, process names, network signatures, and Kubernetes metadata.
 
 Supported services include:
 

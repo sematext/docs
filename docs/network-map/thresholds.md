@@ -77,6 +77,14 @@ Your threshold settings influence several parts of Network Map:
 
 **Detail panel indicators** show where current values fall relative to your thresholds. The visual bars in service details use green, yellow, and red sections based on your configuration.
 
+**Network tables** in [Tabular Views](/docs/network-map/tabular-views/) color their resource columns with these thresholds.
+
+## Thresholds Outside Network Map
+
+The CPU and memory thresholds set here also color the CPU and memory columns of the **Instances** tab on a [service page](/docs/service-monitoring/services/service-page/).
+
+Error rate and latency in [All Services](/docs/service-monitoring/services/), on the service page **Overview** and **Dependencies** tabs, and in API Radar are colored by a separate set of thresholds. See [API Radar Thresholds & Alerts](/docs/service-monitoring/api-radar/thresholds-alerts/).
+
 ## Recommendations for Setting Thresholds
 
 Start with the defaults and adjust based on observation. Watch Network Map during normal operations for a day or two. If services are constantly yellow or red during normal operation, your thresholds are too low. If you never see warnings, they might be too high.
