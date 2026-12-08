@@ -14,8 +14,8 @@ The header identifies the service and links it to related data in Sematext:
 | **Namespace** or **Host** | Where the service runs: the Kubernetes namespace, or the host outside Kubernetes. |
 | **Cluster** | The Kubernetes cluster. Links to the cluster in [Kubernetes monitoring](/docs/monitoring/infrastructure/). |
 | **Alerts** | **None open**, or the number of open alerts, which links to the **Alerts** tab. |
-| **Logs Apps** | Logs Apps that hold logs from the service's pods, or from its hosts outside Kubernetes, in the last 24 hours. **Ship logs** appears when none do. |
-| **Tracing Apps** | Tracing Apps with spans whose `service.name` matches the service name. **Add tracing** appears when none have them. |
+| **Logs Apps** | Logs Apps that hold logs from the service's pods, or from its hosts outside Kubernetes, in the last 24 hours. |
+| **Tracing Apps** | Tracing Apps with spans whose `service.name` matches the service name. |
 | **Owners**, **Repository** | The service's [owners and repository](ownership.md). |
 
 **View on Map** opens the [Network Map](../../network-map/services-view.md) focused on the service.
