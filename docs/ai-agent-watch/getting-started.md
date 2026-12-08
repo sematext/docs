@@ -18,7 +18,7 @@ Install or upgrade [Sematext Agent](/docs/agents/sematext-agent/) on each machin
 - **Linux servers and workstations:** Follow [Linux installation](/docs/agents/sematext-agent/linux-installation/). On supported hosts, Sematext Agent automatically discovers AI agents.
 - **macOS, Windows and WSL:** Use Sematext Agent **4.13 or later**, then set up **Claude Code, Codex, OpenCode and pi** with one command. Follow [macOS, Windows and WSL Setup](macos-windows.md).
 
-    > AI Agent Watch currently supports Claude Code, Codex, OpenCode and pi on macOS and Windows.
+    > AI Agent Watch currently supports only Claude Code, Codex, OpenCode and pi on macOS and Windows.
 
 ### Find your Infra App token
 

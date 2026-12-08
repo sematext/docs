@@ -26,6 +26,8 @@ After completing these steps, Sematext Agent will be automatically started as a 
 
 Download the [Sematext Agent installer](https://pub-repo.sematext.com/windows/pool/main/s/sematext-agent/sematext-agent-latest.msi).
 
+A command-line install does not set up [AI Agent Watch](#ai-agent-watch) unless you add `AIAW_INSTALL=1` to the command.
+
 ### Using PowerShell
 
 Run the following command as Administrator from the folder where you downloaded the installer:
@@ -296,7 +298,7 @@ st-agent windows-service restart
 
 ## How to uninstall Sematext Agent
 
-You can uninstall Sematext Agent using the GUI installer or from Windows Settings > Apps. Uninstalling also takes AI Agent Watch out of Claude Code, Codex, OpenCode and pi. It does not reach WSL distros: before uninstalling, run `st-agent ai-agent-watch remove --wsl <distro>` for each distro you set up.
+You can uninstall Sematext Agent using the GUI installer or from Windows Settings > Apps. Uninstalling also takes AI Agent Watch out of Claude Code, Codex, OpenCode and pi. It does not reach WSL distros: before uninstalling, run `st-agent ai-agent-watch remove --wsl <distro>` for each distro you set up. See [AI Agent Watch's other commands](/docs/ai-agent-watch/macos-windows/#other-commands).
 
 To completely remove all configuration files and logs, execute the following commands to delete the specified directories:
 

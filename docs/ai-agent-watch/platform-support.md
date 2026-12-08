@@ -8,8 +8,8 @@ AI Agent Watch supports Linux, macOS, and Windows. The operating system and the 
 | Platform | Where it can be used | Setup |
 |---|---|---|
 | Linux | Employee workstations, servers, containers, and Kubernetes workloads. | Install Sematext Agent and enable AI Agent Watch for its Infra App. AI agents are discovered automatically. |
-| macOS | Employee workstations and other supported macOS hosts. | Claude Code, Codex, OpenCode and pi are currently supported. See [configuration instructions](macos-windows.md). |
-| Windows | Employee workstations and supported Windows Server hosts. | Claude Code, Codex, OpenCode and pi are currently supported. See [configuration instructions](macos-windows.md). |
+| macOS | Employee workstations and other supported macOS hosts. | Only Claude Code, Codex, OpenCode and pi are currently supported. See [configuration instructions](macos-windows.md). |
+| Windows | Employee workstations and supported Windows Server hosts. | Only Claude Code, Codex, OpenCode and pi are currently supported. See [configuration instructions](macos-windows.md). |
 
 For supported operating-system releases, see the [Sematext Agent Platform Support Policy](/docs/agents/sematext-agent/platform-support-policy/).
 
@@ -27,7 +27,7 @@ AI Agent Watch supports **Claude Code**, **Codex**, **OpenCode** and **pi** on t
 
 - **Sematext Agent:** Version **4.13 or later** is required.
 - **Collection:** [Set up the coding agents](macos-windows.md#set-up) to report to Sematext Agent. Unlike Linux, installing the collector and enabling the Infra App alone does not configure AI-agent activity reporting.
-- **Governance and additional scanning:** The same setup adds hooks to Claude Code and Codex, and Sematext's plugin to OpenCode and extension to pi. Governance checks known tool calls before they run; it does not enforce policy on the underlying operating-system activity.
+- **Governance and additional scanning:** The same setup adds hooks to Claude Code and Codex, a plugin to OpenCode and an extension to pi. Governance checks known tool calls before they run; it does not enforce policy on the underlying operating-system activity.
 - **Setup and verification:** Follow [macOS, Windows and WSL Setup](macos-windows.md) for the installer command, supported coding-agent versions, managed settings, and checks.
 
 ## Capability comparison
