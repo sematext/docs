@@ -18,11 +18,13 @@ See [Correlating Events](/docs/events/correlation) for more info.
 ## Adding Events
 
 Events in Sematext come from multiple sources.  They are automatically generated and collected from:
+
 - Sematext Agent itself
 - monitored environments that emit events, such as Kubernetes
 - alerts
 
 In addition, you can add events yourself:
+
 - via an API
 - interactively through the user interface
 
