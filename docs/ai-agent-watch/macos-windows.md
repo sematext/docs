@@ -41,7 +41,7 @@ If Sematext Agent is unavailable or does not respond before the hook, plugin or 
 - **Claude Code 2.1.139 or later.**
 - **Codex 0.166 or later.** Older versions are still checked by Governance and PII detection, but send no session or usage events.
 - **OpenCode 1.x or 2.x.**
-- **pi.** Tested with pi 1.6.0.
+- **pi 1.6 or later.**
 - **An enabled governance policy to verify blocking.** The [default example policies](governance/policies.md#default-example-policies) are disabled by default. Review and enable one, or create a test policy that blocks a tool call you can safely try, such as running `nc -h`.
 - If your organization manages Claude Code settings through **MDM or claude.ai**, also follow the **Org (Claude Code)** tab under [Set up](#set-up), or Claude Code will ignore the hooks.
 
