@@ -9,7 +9,7 @@ Each service also has a full [service page](services/service-page.md) under **Se
 
 Open **Service Monitoring → Network → Map**, then select the service. Review its deployment and connection context before following links to related API activity.
 
-See [Services View](../network-map/services-view.md) and [Tabular Views](../network-map/tabular-views.md) for the network details panels.
+See [Services View](../network-map/services-view.md) and [Network Tables](../network-map/tabular-views.md) for the network details panels.
 
 ![Service details with View on Map and Open in API Radar actions](../images/service-monitoring/network-map-api-radar-navigation.png)
 
