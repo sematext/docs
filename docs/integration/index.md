@@ -149,7 +149,6 @@ Integrations that provide instant alerts across your preferred communication pla
 | [Email as default system notification hook](/docs/integration/alerts-email-integration/) | Send email alerts for monitoring events | Alerts |
 | [Custom user defined WebHook](/docs/integration/alerts-webhooks-integration/) | Configure custom webhooks for alerts | Alerts |
 | [Google Chat](/docs/integration//alerts-googlechat-integration/) | Send notifications to Google Chat rooms | Alerts |
-| [Hipchat](/docs/integration/alerts-hipchat-integration/) | Send notifications through Hipchat | Alerts |
 | [Microsoft Teams](/docs/integration/alerts-microsoft-teams-integration/) | Get alerts in Microsoft Teams channels | Alerts |
 | [Nagios](/docs/integration/alerts-nagios-integration/) | Monitor and integrate Nagios alerts | Alerts |
 | [OpsGenie](/docs/integration/alerts-opsgenie-integration/) | Get notifications through OpsGenie | Alerts |

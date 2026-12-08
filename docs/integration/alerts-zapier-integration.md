@@ -21,4 +21,4 @@ Enter required parameters and copy incoming Zapier Token. Click Test button to c
 
 **Done.** Every alert from your Sematext Monitoring app will be forwarded to Zapier,
 where you can manage escalation policies and configure notifications to
-other services like HipChat, Slack, Zapier, Flowdock, and more.
+other services like Slack, Zapier, and more.
