@@ -5,6 +5,10 @@ Open **Service Monitoring → API Radar → Endpoints** to browse observed API o
 
 <!-- Release check: confirm normalization and endpoint identity rules, including provider/authority and deployment dimensions. -->
 
+## Summary
+
+Tiles above the table show the number of **Services**, **Endpoints**, and **Providers**, the overall **Error Rate**, the **Worst P95**, the number of **SSL Issues**, and the number of **Ignored** endpoints.
+
 ## Read the endpoint table
 
 | Field | Meaning |
@@ -48,7 +52,7 @@ Use [Open in Network Map](../../network-map/index.md) to inspect the associated 
 
 ## Endpoint actions
 
-Use the row menu to **Ignore Endpoint**, **Unignore Endpoint**, **Mark as Internal**, or **Unmark Internal**.
+Use the row menu to **Ignore Endpoint**, **Unignore Endpoint**, **Mark as Internal**, or **Unmark Internal**. Select several rows and click **Ignore Selected** to ignore them together.
 
 - [Ignored endpoints](ignored-endpoints.md) are excluded from the main reports, charts, and alert rule evaluation. Use this for health-check endpoints such as `/health` and `/healthz`, readiness-probe endpoints such as `/ready`, and other endpoints whose traffic would add noise to your reports. Unignore an endpoint to include it again.
 - [Internal endpoints](#internal-endpoints) remain visible in reports. Mark them manually so you can exclude them from alert rules by selecting **Exclude Internal** when defining a rule. Marking an endpoint as Internal does not exclude it from rules unless that option is selected.

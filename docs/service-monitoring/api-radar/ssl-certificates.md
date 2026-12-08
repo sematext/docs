@@ -19,5 +19,5 @@ Check the certificate's host and alternative names before deciding which service
 
 ## Notifications
 
-The default **Automatic - SSL certificate expiring** rule detects observed certificates expiring within 28 days. It is enabled by default and excludes endpoints marked as [Internal](endpoints.md#internal-endpoints). Configure recipients to receive notifications. Its analysis window is one hour, with a minimum of 24 hours between notifications and back-to-normal notifications configured. See [Thresholds & Alerts](thresholds-alerts.md).
+The default **Automatic - SSL certificate expiring** rule detects observed certificates expiring within 28 days. It is disabled by default: enable it and configure recipients to receive notifications. It excludes endpoints marked as [Internal](endpoints.md#internal-endpoints). Its analysis window is one hour, with a minimum of 24 hours between notifications and a back-to-normal notification once the certificate is renewed. Create your own rule with a different number of days, or for certificates that have already expired, with **Create Alert Rule**. See [Thresholds & Alerts](thresholds-alerts.md).
 

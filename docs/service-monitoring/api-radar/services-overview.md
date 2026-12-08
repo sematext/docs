@@ -1,7 +1,7 @@
-title: Services Overview
+title: API Radar Overview
 description: Review API traffic across services and find endpoints with server errors or high latency
 
-Open **Service Monitoring → API Radar → Services Overview** for a summary of observed API activity in the selected time range.
+Open **Service Monitoring → API Radar → Overview** for a summary of observed API activity in the selected time range. For a per-service view with request rate, error rate, and latency, see [Services](../services/index.md).
 
 ## Summary
 
@@ -16,6 +16,14 @@ The service chart shows which services account for observed request traffic. Swi
 ## Top Endpoints by Error Rate
 
 The endpoint table identifies the service, HTTP method, and path, with error rate and latency percentiles. Use it to find failing operations. Click the service row to open the corresponding endpoint details and inspect its status-code and latency breakdown.
+
+## Needs Attention
+
+Lists API Radar alerts that fired on an endpoint in the selected time range. Switch to **Alert Rules** to review the rules behind them. See [Thresholds & Alerts](thresholds-alerts.md).
+
+## Top Hosts by Host Header
+
+The hosts requested most often, by the HTTP `Host` header, with their request counts. Use it to see which domains and upstream addresses receive the most observed traffic.
 
 See [Endpoints](endpoints.md) for metric definitions and observation limits.
 

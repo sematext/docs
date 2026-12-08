@@ -13,9 +13,34 @@ The tags below are applicable to all metrics/logs types:
 | Tag Name  | Description  | Synonymous Tags
 |:--|:--|:--
 | os.host | Hostname of the host where the agent is running | host, hostname, host.id, host.name, server.name |
+| service.name | Name of the service the data comes from. The same value should be used for a service's metrics, logs, traces, and events. See [OpenTelemetry Tags](#opentelemetry-tags). |
 | token | Sematext App Token |
 | measurement | Reserved as per Influx Line Protocol |
 | tag.alias.type | Denotes the Tag Alias type |
+
+## OpenTelemetry Tags
+
+Sematext is OpenTelemetry native. Instrument your applications with [OpenTelemetry](https://opentelemetry.io/docs/what-is-opentelemetry/) and send their [metrics](/docs/integration/opentelemetry-monitoring/), [logs](/docs/integration/opentelemetry-logs/), and [traces](/docs/tracing/) to Sematext over OTLP. You don't need Sematext-specific instrumentation. See [OpenTelemetry](/docs/integration/opentelemetry/) for the supported setups and the [OpenTelemetry SDKs](/docs/tracing/sdks/) for each language.
+
+OpenTelemetry SDKs and the OpenTelemetry Collector attach [resource attributes](https://opentelemetry.io/docs/concepts/resources/) to all the telemetry they produce. These attributes follow the [OpenTelemetry semantic conventions](https://opentelemetry.io/docs/concepts/semantic-conventions/) and arrive in Sematext as tags on your metrics, logs, and traces, with no extra configuration. Examples include `service.name`, `service.version`, `deployment.environment.name`, `host.name`, `k8s.namespace.name`, `k8s.pod.name`, and `container.id`. See the [semantic conventions for resources](https://opentelemetry.io/docs/specs/semconv/resource/) for the full list.
+
+### service.name and the Hostname Tags
+
+Two tags are the linchpins of cross-signal correlation in Sematext:
+
+| Tag Name | Description | Synonymous Tags
+|:--|:--|:--
+| service.name | Logical name of the service, as defined by the [OpenTelemetry service conventions](https://opentelemetry.io/docs/specs/semconv/resource/service/). Set it with the `OTEL_SERVICE_NAME` environment variable or in the SDK's resource configuration. |
+| os.host | Name of the host the data comes from. OpenTelemetry's [`host.name`](https://opentelemetry.io/docs/specs/semconv/resource/host/) is treated as the same tag. | host, hostname, host.id, host.name, server.name |
+
+Use the identical `service.name` for a service in all of its telemetry: metrics, logs, traces, and the [events](/docs/events/correlation/#use-a-consistent-servicename) you send, such as deployments. Report the host the same way in each signal too. Sematext relies on these two tags to connect signals and to move between them:
+
+- A service page in [Service Monitoring](/docs/service-monitoring/services/service-page/) links to the service's traces and lists its deployments by `service.name`.
+- [Service Map](/docs/service-map/) and [Tracing](/docs/tracing/) group spans by `service.name`.
+- Logs, metrics, and events from the same host are tied together by `os.host`.
+- AI agents using the [Sematext Cloud MCP Server](/docs/mcp/) follow the same tags to correlate a service's logs, metrics, traces, and deployments.
+
+If one signal reports `checkout` and another `checkout-api`, or one reports a short hostname and another a fully qualified one, Sematext can't tell that they describe the same service or host. Pick one naming scheme and use it everywhere.
 
 ## Logs Tags
 
@@ -30,6 +55,7 @@ Refer to this list of default fields for Logs Apps. The tags below are applicabl
 | facility | A single-valued field used by syslog to indicate the [facility level](https://en.wikipedia.org/wiki/Syslog#Facility_levels). Sematext stores the keyword values of these levels (such as *user* or *auth*). |
 | severity | A single-valued field and should contain the log level, such as *error* or *info*. |
 | syslog-tag | A single-valued field used by syslog to indicate the name and the PID of the application generating the event (for example, **httpd\[215\]:**). |
+| service.name | Name of the service that produced the log, as in the [OpenTelemetry semantic conventions](https://opentelemetry.io/docs/specs/semconv/resource/service/). Logs sent with an OpenTelemetry SDK or Collector carry it as a resource attribute. Use the same value as in the service's traces and events to [correlate them](/docs/events/correlation/#use-a-consistent-servicename). |
 | tags | A multi-valued array field that can contain zero or more tags (for example, `"tags": ["solr", "search"]`). When searching for logs with these tags you can filter by using `tags:solr AND tags:search`. Tags can also contain multiple tokens separated by space, but they are still treated as a single value (for example. `"tags": ["solr search"]`). |
 | geo.ip | IP address defining the location associated with the log line |
 | geo.location | A latitude and longitude defining the location associated with the log line |
@@ -39,7 +65,7 @@ Refer to this list of default fields for Logs Apps. The tags below are applicabl
 | geo.country_name | The country associated with the log line |
 | geo.country_iso_code | The ISO code associated with the country in the log line |
 | geo.continent_name | The continent associated with the log line |
-| request.id| Synthetics request ID unique to each monitor run. [Learn more](/docs/synthetics/troubleshoot/troubleshoot-request-id/) |
+| request.id| Synthetics request ID unique to each monitor run. HTTP monitors send it in the `x-sematext-synthetics-id` request header. [Learn more](/docs/synthetics/http-monitor/#request-settings) |
 | error.id | A reserved field for errors |
 | error.message | A reserved field for errors |
 | error.type | A reserved field for errors |
@@ -48,6 +74,19 @@ Refer to this list of default fields for Logs Apps. The tags below are applicabl
 
 All of these fields are optional, but their use is strongly encouraged. If found in logs with low-enough cardinality, all distinct values of these fields will be loaded and shown in the UI as filters and thus allowing one to very quickly narrow down the search.
 
+
+## Traces Tags
+
+Sematext [Tracing](/docs/tracing/) is built on OpenTelemetry. Instrument your applications with an [OpenTelemetry SDK](/docs/tracing/sdks/) or [zero-code instrumentation](https://opentelemetry.io/docs/concepts/instrumentation/zero-code/), and their spans automatically carry the OpenTelemetry [resource](https://opentelemetry.io/docs/specs/semconv/resource/) and [trace](https://opentelemetry.io/docs/specs/semconv/general/trace/) attributes. See [OpenTelemetry Tags](#opentelemetry-tags).
+
+The tags below are the most important ones for traces:
+
+| Tag Name  | Description  | Synonymous Tags
+|:--|:--|:--
+| service.name | Name of the service that produced the span, set with `OTEL_SERVICE_NAME` or the SDK's resource configuration. Required by the [OpenTelemetry semantic conventions](https://opentelemetry.io/docs/specs/semconv/resource/service/). Sematext uses it to group spans by service, to build the [Service Map](/docs/service-map/), and to link a service in [Service Monitoring](/docs/service-monitoring/) to its traces. Use the same value as in the service's logs and events to [correlate them](/docs/events/correlation/#use-a-consistent-servicename). |
+| service.version | Version of the service that produced the span |
+| trace.id | Identifier of the trace a span belongs to |
+| span.id | Identifier of a span, the building block of a trace |
 
 ## Operating System Tags
 
@@ -180,11 +219,8 @@ Below are tags that are reserved for future use:
 | Tag Name  | Description  | Synonymous Tags
 |:--|:--|:--
 | os.host.ip | IP Address of the host/server | server.ip, server.address, host.ip, host.address, source.ip, source.address
-| service.name | Name of the service where the data is collected from |
 | service.id | Unique service identifier |
 | service.type | Service type e.g. `hadoop` |
-| span.id | Building block of a trace in distributed tracing |
-| trace.id | Building block of a trace in distributed tracing |
 
 ## Events Tags
 
@@ -202,6 +238,10 @@ Field Name | Field Type | Required | Notes
 ```title``` | string       | no       | Event title, can be used as a short label for event, e.g. ```Elasticsearch restart```.
 ```tags``` | string array     | no       | Multivalued field. Each tag should be specified as a separate array element e.g., <br> ```"tags":[ "elasticsearch", "restart", "emergency fix"]```
 ```severity``` | string | no | A single-valued field which says what kind of an event it is. It should have such values as ```error```,  ```info``` or ```warning``` and lets you easily navigate through important and less important events.
+```service.name``` | string | no | Name of the service the event is about, e.g. ```checkout-api```. Use the same value as in the service's OpenTelemetry traces and logs. Events with a `service.name` appear on that service's **Changes & deploys** tab in [Service Monitoring](/docs/service-monitoring/), and `deployment` events can be [analyzed](/docs/events/adding/#the-deployment-event-type) there. See [Use a Consistent service.name](/docs/events/correlation/#use-a-consistent-servicename).
+```service.version``` | string | no | Release name or version of the service, e.g. ```2.4.1```. Shown in the **Version / commit** column for the service's changes and deploys.
+```vcs.ref.head.revision``` | string | no | Commit hash that was deployed. Together with `vcs.repository.url.full` it links a deploy to its commit.
+```vcs.repository.url.full``` | string | no | Repository URL, e.g. ```https://github.com/example-org/checkout-api```.
 ```creator``` | string       | no       | Person, application, or component that created an event. E.g. ```John Smith```, ```Elasticsearch```, ```Some Batch Job```
 ```data``` | string       | no       | Additional event data. It can be anything you may find useful to have along inside of event object. E.g., it could be  stacktrace in case of ```app_error``` event, base64 encoded content of file, etc.
 
@@ -263,10 +303,12 @@ errors, HTTPS communication should be successful.
   "creator": "Jenkins",
   "os.host": "jenkins-host",
   "title": "Starting deployment",
-  "message": "Started deployment of Test v1.23 to production",
+  "message": "Started deployment of checkout-api v1.23 to production",
+  "service.name": "checkout-api",
+  "service.version": "1.23",
   "severity": "info",
   "type": "deployment",
-  "tags": ["version:1.23", "env:prod"],
+  "tags": ["version:1.23", "env:prod"]
 }
 ```
 
