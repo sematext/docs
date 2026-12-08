@@ -23,4 +23,4 @@ Enter required parameters and click Test button to confirm that Sematext app is 
 
 **Done.** Every alert from your Sematext Monitoring app will be forwarded to Nagios,
 where you can manage escalation policies and configure notifications to
-other services like HipChat, Slack, Nagios, Flowdock, and more.
+other services like Slack, Nagios, and more.

@@ -343,7 +343,6 @@ nav:
         - Custom Params: integration/alerts-webhooks-custom-params.md
         - Email: integration/alerts-email-integration.md
         - Google Chat: integration/alerts-googlechat-integration.md
-        - HipChat: integration/alerts-hipchat-integration.md
         - Nagios: integration/alerts-nagios-integration.md
         - OpsGenie: integration/alerts-opsgenie-integration.md
         - PagerDuty: integration/alerts-pagerduty-integration.md

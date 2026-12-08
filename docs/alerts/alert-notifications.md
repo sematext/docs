@@ -26,14 +26,6 @@ The primary purpose of alert rules is to send notifications when triggered. This
     </div>
   </a>
 
-  <a href="/docs/integration/alerts-hipchat-integration/" class="notification-card">
-    <img src="/docs/images/alerts/notifications/hipchat.svg" alt="Hipchat">
-    <div class="notification-content">
-      <h3>Hipchat</h3>
-      <p>Send alerts to Hipchat's internal messaging platform.</p>
-    </div>
-  </a>
-
   <a href="/docs/integration/alerts-nagios-integration/" class="notification-card">
     <img src="/docs/images/alerts/notifications/nagios.png" alt="Nagios">
     <div class="notification-content">
