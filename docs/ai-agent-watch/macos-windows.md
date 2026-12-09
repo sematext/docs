@@ -262,9 +262,15 @@ Run:
 st-agent ai-agent-watch check
 ```
 
-If it says `out of date`, run the `install` command it prints.
+For each WSL distro you set up, also run this from a regular PowerShell window:
 
-On Windows, the installer runs `install` on upgrade while its **Set up AI Agent Watch** box is checked, which sets up all four CLIs again. To keep a setup limited to some CLIs, or one you removed, uncheck the box. A Homebrew upgrade does not run `install`.
+```powershell
+st-agent ai-agent-watch check --wsl <distro>
+```
+
+If either says `out of date`, run the `install` command it prints.
+
+On Windows, the installer runs `install` on upgrade while its **Set up AI Agent Watch** box is checked. That sets up all four CLIs again on Windows, but not in WSL distros. To keep a setup limited to some CLIs, or one you removed, uncheck the box. A Homebrew upgrade does not run `install`.
 
 ### Before uninstalling Sematext Agent
 
