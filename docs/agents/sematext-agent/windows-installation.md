@@ -312,7 +312,7 @@ st-agent windows-service restart
 
 ## How to uninstall Sematext Agent
 
-You can uninstall Sematext Agent using the GUI installer or from Windows Settings > Apps. Uninstalling also takes AI Agent Watch out of Claude Code, Codex, OpenCode and pi. It does not reach WSL distros: before uninstalling, run `st-agent ai-agent-watch remove --wsl <distro>` for each distro you set up. See [AI Agent Watch's other commands](/docs/ai-agent-watch/macos-windows/#other-commands).
+You can uninstall Sematext Agent using the GUI installer or from Windows Settings > Apps. Uninstalling also removes AI Agent Watch from Claude Code, Codex, OpenCode and pi. For WSL distros, run `st-agent ai-agent-watch remove --wsl <distro>` before uninstalling, once for each distro you set up. See [AI Agent Watch's other commands](/docs/ai-agent-watch/macos-windows/#other-commands).
 
 To completely remove all configuration files and logs, execute the following commands to delete the specified directories:
 

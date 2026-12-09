@@ -23,7 +23,7 @@ The Linux collection path applies to both personal development machines and shar
 
 ## macOS and Windows
 
-AI Agent Watch supports **Claude Code**, **Codex**, **OpenCode** and **pi** on these platforms. Supported Codex use includes the CLI, `codex exec`, and the IDE extension. Claude Code support includes the CLI and the desktop app's Code tab. OpenCode support covers 1.x and 2.x, `opencode run` and its terminal UI; pi support covers `pi -p` and its terminal UI.
+AI Agent Watch supports **Claude Code**, **Codex**, **OpenCode** and **pi** on these platforms: their CLIs, Claude Code in the Claude desktop app, the Codex app, and IDE extensions such as the Claude Code and Codex extensions for VS Code. See [what's covered](macos-windows.md).
 
 - **Sematext Agent:** Version **4.13 or later** is required.
 - **Collection:** [Set up the coding agents](macos-windows.md#set-up) to report to Sematext Agent. Unlike Linux, installing the collector and enabling the Infra App alone does not configure AI-agent activity reporting.
