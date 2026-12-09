@@ -98,7 +98,7 @@ Every row has an **Analyze** action that opens [Deployment Analysis](deployments
 
 Detected deploys have no repository or commit. To link deploys to specific code changes, send a deployment event from your CI/CD pipeline for each deploy. See [Adding Events](/docs/events/adding/#example-2).
 
-![Changes & deploys tab listing deploys detected by the agent, each with its old and new version and an Analyze action](../../images/service-monitoring/services/service-page-changes.png)
+![Changes & deploys tab listing deployment events with commit links and Analyze actions](../../images/service-monitoring/services/service-page-changes.webp)
 
 ## Instances
 
