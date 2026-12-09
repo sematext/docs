@@ -5,7 +5,7 @@ AI Agent Watch supports **Claude Code**, **Codex**, **OpenCode** and **pi** on m
 
 One command on each machine sets up all four for their terminal, desktop, and IDE sessions. If you use WSL, set up each distro separately.
 
-- **Terminal:** the Claude Code, Codex, OpenCode and pi CLIs, including `codex exec`, `opencode run` and `pi -p`
+- **Terminal:** the Claude Code, Codex, OpenCode and pi CLIs
 - **Desktop apps:** Claude Code in the Claude desktop app, and the Codex app
 - **IDE extensions:** such as the Claude Code and Codex extensions for VS Code
 - **WSL:** Claude Code, Codex, OpenCode and pi running inside a WSL distro on Windows
@@ -248,11 +248,10 @@ If you're setting up your own machine, choose the **macOS**, **Windows**, or **W
 |---|---|
 | `install --dry-run` | Shows what would change and writes nothing. Also works with `remove`. |
 | `install --claude`, `--codex`, `--opencode`, `--pi` | Sets up only the CLIs named. Also works with `check` and `remove`. Without one, a command takes all four. |
-| `install --hooks-only` | For Claude Code and Codex, sets up Governance and PII detection without telemetry. Claude Code's telemetry settings stay as they are; for Codex it takes out the telemetry an earlier `install` wrote. |
 | `install --wsl <distro>` | Sets up a WSL distro instead of Windows. Also works with `check` and `remove`. |
 | `remove` | Takes out what `install` wrote and leaves everything else. Codex keeps `hooks = true`, and Claude Code keeps any telemetry setting someone changed after `install`. |
 
-**After upgrading Sematext Agent**, run `check`. If it says `out of date`, run the `install` command it prints. On an upgrade, the Windows installer runs a plain `install` while its AI Agent Watch box stays checked. That sets up all four CLIs with telemetry, so it undoes `--hooks-only`, `remove` or a setup limited to some CLIs; uncheck the box to keep your setup. A Homebrew upgrade does not run `install`.
+**After upgrading Sematext Agent**, run `check`. If it says `out of date`, run the `install` command it prints. On an upgrade, the Windows installer runs a plain `install` while its AI Agent Watch box stays checked. That sets up all four CLIs, so it undoes `remove` or a setup limited to some CLIs; uncheck the box to keep your setup. A Homebrew upgrade does not run `install`.
 
 **Uninstalling Sematext Agent** on Windows runs `remove`, but does not reach WSL distros: run `st-agent ai-agent-watch remove --wsl <distro>` for each one first. `remove --wsl` names any distro user who set up pi from inside the distro; that user runs `st-agent ai-agent-watch remove --pi --wsl <distro>` there, also before the uninstall, since the command in the distro runs the Windows `st-agent`. On macOS, `brew uninstall --zap sematext/tap/sematext-agent` runs `remove`; a plain `brew uninstall` does not, so run `sudo st-agent ai-agent-watch remove` first.
 
