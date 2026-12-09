@@ -21,7 +21,7 @@ Not every feature is available on every operating system. Containers and Kuberne
 | [Service Monitoring](/docs/service-monitoring/) | ✅ | ❌ | ❌ |
 | [AI Agent Watch](/docs/ai-agent-watch/) | ✅ | ✅ Claude Code, Codex, OpenCode and pi, with [additional configuration](/docs/ai-agent-watch/macos-windows/) | ✅ Claude Code, Codex, OpenCode and pi, with [additional configuration](/docs/ai-agent-watch/macos-windows/) |
 
-AI Agent Watch on macOS and Windows requires Sematext Agent **4.13 or later** and [setup for Claude Code, Codex, OpenCode and pi](/docs/ai-agent-watch/macos-windows/). It observes reported tool calls and telemetry rather than kernel activity. Governance and event coverage differ from Linux; see [workstation coverage](/docs/ai-agent-watch/macos-windows/#what-you-get).
+AI Agent Watch on macOS and Windows requires Sematext Agent **4.13 or later** and [setup for Claude Code, Codex, OpenCode and pi](/docs/ai-agent-watch/macos-windows/).
 
 ## Linux
 
