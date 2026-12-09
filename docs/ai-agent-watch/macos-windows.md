@@ -22,18 +22,17 @@ On Linux, none of this is needed: Sematext Agent discovers AI agents on its own.
 
 ### What Governance checks
 
-Governance checks the tool calls Claude Code, Codex, OpenCode and pi make, not the operating system activity underneath them:
+Governance checks the tool calls Claude Code, Codex, OpenCode and pi make, before they run:
 
 | Tool call | Checked |
 |---|---|
-| Reading, writing, editing and searching files, applying patches, viewing images, fetching a URL | Yes. The file, folder or URL is part of the tool call. |
-| Shell commands | Best effort. The command text is checked, so `cat .env`, `nc -h` and `curl http://10.1.2.3` are blocked. A command written to hide what it runs, such as a variable (`x=nc; $x`), an interpreter (`python3 -c`) or a script the AI agent writes and then runs, is not. |
-| MCP tools and web search | No. |
-| What a command's own child processes do | No. |
+| Reading, writing, editing and searching files, fetching a URL | Yes |
+| Shell commands | Best effort, by the command text |
+| MCP tools and web search | No |
 
-On macOS and Windows, governance checks supported tool calls before they run. It does not monitor or block the underlying operations performed by those calls. On supported Linux hosts, governance works at the kernel level and can also block matching operations performed by processes the AI agent starts.
+It does not see what a command does once it runs, such as the processes it starts. On [supported Linux hosts](governance/compatibility.md), it does.
 
-If Sematext Agent is unavailable or does not respond before the hook, plugin or extension times out, the tool call proceeds without a governance check.
+If Sematext Agent is not running or does not answer in time, the tool call runs without a check.
 
 ## Before you start
 
