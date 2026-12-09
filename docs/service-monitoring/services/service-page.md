@@ -80,28 +80,37 @@ A connection shows potential impact, not proof of a problem. Compare the timing 
 
 ## Changes & deploys
 
-[Events](/docs/events/) whose `service.name` matches the service, newest first, up to 100. Alert events are left out. For a Kubernetes service, events with a different `kubernetes.namespace` are excluded. For other services, events with a different `os.host` are excluded.
+The service's deploys, newest first, from two sources (see [Changes and Deployments](deployments.md)):
+
+- **Detected by agent:** deploys Sematext detected from version changes Sematext Agent saw, with no setup. Needs Sematext Agent 4.13 or newer.
+- **Deployment event:** [deployment events](/docs/events/adding/#the-deployment-event-type) whose `service.name` matches the service, up to 100. For a Kubernetes service, events with a different `kubernetes.namespace` are excluded. For other services, events with a different `os.host` are excluded.
+
+When a deployment event and a detected deploy describe the same rollout (same version or commit), the deploy is listed once, from the event.
 
 | Column | Meaning |
 |---|---|
-| **Time** | When the event happened. |
-| **Type** | The event `type`, such as `deployment`. |
-| **Message** | The event message. |
-| **Version / commit** | The deployed commit, linked to GitHub, when the event has `vcs.ref.head.revision` and a GitHub `vcs.repository.url.full`. Otherwise `service.version`, or the `tag` field. |
+| **Time** | When the deploy happened. |
+| **Source** | **Detected by agent** or **Deployment event**. |
+| **Description** | For a deployment event, its message. For a detected deploy, each component's old and new version, such as `checkout-api 2.4.0 → 2.4.1`. |
+| **Version / commit** | For a deployment event, the deployed commit, linked to GitHub, when the event has `vcs.ref.head.revision` and a GitHub `vcs.repository.url.full`. Otherwise `service.version`, or the `tag` field. For a detected deploy, the new version the agent saw. |
 
-Rows with `"type": "deployment"` have an **Analyze** action that opens [Deployment Analysis](deployments.md#deployment-analysis).
+Every row has an **Analyze** action that opens [Deployment Analysis](deployments.md#deployment-analysis).
 
-Sematext doesn't create these events. Send one from your CI/CD pipeline for each deploy. See [Adding Events](/docs/events/adding/#example-2).
+Detected deploys have no repository or commit. To link deploys to specific code changes, send a deployment event from your CI/CD pipeline for each deploy. See [Adding Events](/docs/events/adding/#example-2).
 
-![Changes & deploys tab listing deployment events with commit links and Analyze actions](../../images/service-monitoring/services/service-page-changes.webp)
+![Changes & deploys tab listing deploys detected by the agent, each with its old and new version and an Analyze action](../../images/service-monitoring/services/service-page-changes.png)
 
 ## Instances
 
 The pods or processes that run the service.
 
-For Kubernetes services: **Pod**, **Container** (when pods run more than one container), **Node**, **State**, **Restarts**, **Last Termination**, **CPU**, **CPU Req / Limit**, **Memory**, **Mem Req / Limit**, and **Last Seen**.
+For Kubernetes services: **Pod**, **Container** (when pods run more than one container), **Version**, **Node**, **State**, **Restarts**, **Last Termination**, **CPU**, **CPU Req / Limit**, **Memory**, **Mem Req / Limit**, and **Last Seen**.
 
-For other services: **Host**, **PID**, **State**, **CPU**, **Memory**, and **Last Seen**.
+For other services: **Host**, **PID**, **Version**, **State**, **CPU**, **Memory**, and **Last Seen**.
+
+**Version** shows the container image's tag, or the start of its digest when the image is pinned by digest. Hover over it to see the full image. The column appears when at least one instance reports a version, which needs Sematext Agent 4.13 or newer.
+
+Above the table, **Running versions** lists the versions that instances still seen run, with the number of instances on each, most instances first, such as `Running versions: 2.4.1 on 4 instances · 2.4.0 on 1 instance`. During a rollout, or when one is stuck partway, it shows more than one version.
 
 CPU and memory are colored by the [Network Map thresholds](../../network-map/thresholds.md). An instance not reported in the last 5 minutes of the time range shows as no longer seen. Instance data is kept for about 12 hours for processes and 24 hours for pod state, so longer ranges can show fewer instances.
 

@@ -13,7 +13,9 @@ Event `type` is one of the required event fields.  Events that originate from Se
 
 ### The deployment Event Type
 
-`deployment` is the one type you send yourself that Sematext treats specially. Sematext doesn't create deployment events on its own: your CI/CD pipeline or deploy script has to send one for each deploy.
+`deployment` is the one type you send yourself that Sematext treats specially.
+
+Sematext also [detects deploys](/docs/service-monitoring/services/deployments/#detected-deploys) on its own, from the version changes Sematext Agent 4.13 and newer sees, and they can be analyzed for regressions like deployment events. Detected deploys aren't stored as events, and they carry no repository information: no repository URL, no commit hash, no author. To link deploys to specific code changes, have your CI/CD pipeline or deploy script send a deployment event, with the commit, for each deploy.
 
 Suppose a deployment event's [`service.name`](/docs/events/correlation/#use-a-consistent-servicename) matches a service in [Service Monitoring](/docs/service-monitoring/). Then the event:
 
@@ -21,7 +23,9 @@ Suppose a deployment event's [`service.name`](/docs/events/correlation/#use-a-co
 - Gets an **Analyze** action that opens [Deployment Analysis](/docs/service-monitoring/services/deployments/#deployment-analysis). Deployment Analysis compares the service's latency, error rate, and traffic before and after the deploy, and flags a regression. It also shows the affected endpoints, downstream services, new log patterns, and alerts that fired after the deploy.
 - Appears on the **Service Monitoring → Services → Deployments** screen, which lists deployment events from all your Apps.
 
-Events of other types with a matching `service.name` also appear under **Changes & deploys**, but only deployments can be analyzed. Set `type` to exactly `deployment`, not `deploy` or `release`.
+When the event and a detected deploy describe the same rollout (same version or commit), **Changes & deploys** lists the deploy once, from the event.
+
+Events of other types don't appear under **Changes & deploys**. Set `type` to exactly `deployment`, not `deploy` or `release`.
 
 Include the release or commit you deployed, so you can tell deploys apart and trace a regression to a specific change. [Example 2](#example-2) shows the fields to use.
 
