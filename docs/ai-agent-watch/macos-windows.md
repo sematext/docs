@@ -46,7 +46,9 @@ If Sematext Agent is not running or does not answer in time, the tool call runs 
 
 ## Set up
 
-If you're setting up your own machine, choose the **macOS**, **Windows**, or **Windows (WSL)** tab. The command sets up Claude Code, Codex, OpenCode and pi, including any you install later. pi is set up for each user who has a home on the machine; for a user added later, run the command again. If you manage coding agent settings for your organization and want to configure AI Agent Watch across your team's machines, use **Org (Claude Code)** or **Org (Codex)**.
+For your own machine, choose the **macOS**, **Windows**, or **Windows (WSL)** tab. The command sets up Claude Code, Codex, OpenCode and pi, including any you install later. pi is set up for each user on the machine; for a user added later, run the command again.
+
+To set up your team's machines through managed settings, use **Org (Claude Code)** or **Org (Codex)**.
 
 === "macOS"
 
@@ -229,7 +231,9 @@ If you're setting up your own machine, choose the **macOS**, **Windows**, or **W
     st-agent ai-agent-watch check --wsl Ubuntu
     ```
 
-    Look for `pass` for each coding agent you configured. This confirms that the hook, plugin or extension can reach Sematext Agent and receive a blocking response. It does not show that the coding agent loaded it; step 2 does. Run it with `sudo` on macOS, or as Administrator on Windows, to check pi for every user; otherwise it checks yours alone. `check --wsl` checks pi for the distro's default user; run it from a PowerShell window that is not elevated. The check requires an enabled governance policy and does not create an event. If it fails, see [Troubleshooting](#troubleshooting).
+    Look for `pass` for each coding agent you configured. It means Sematext Agent answers the hook, plugin or extension and blocks the test call; step 2 shows the coding agent loaded it. The check needs an enabled governance policy and creates no event. If it fails, see [Troubleshooting](#troubleshooting).
+
+    To check pi for every user, run it with `sudo` on macOS, or as Administrator on Windows. Run `check --wsl` from a regular PowerShell window, not as Administrator.
 
 2. **Confirm blocking in a new session.** Ask Claude Code, Codex, OpenCode or pi to make a tool call that matches an enabled policy. For example, if your policy blocks `nc`, ask it to run `nc -h`.
 
@@ -319,7 +323,17 @@ Check the Sematext Agent log for `AI agent OTLP receiver started` and `AI agent 
 
 ## Ports and turning it off
 
-Sematext Agent listens on `127.0.0.1:4347` (telemetry, gRPC), `127.0.0.1:4348` (telemetry, HTTP) and `127.0.0.1:4349` (hooks, OpenCode's plugin and pi's extension). If another process already holds one of these ports, Sematext Agent logs a warning and keeps the ones it could bind. OpenCode and pi send all their activity and usage to 4349, so turning `hook` off stops all of it, not only blocking.
+Sematext Agent listens on these local ports:
+
+| Port | Used by |
+|---|---|
+| `127.0.0.1:4347` | Telemetry over gRPC |
+| `127.0.0.1:4348` | Telemetry over HTTP |
+| `127.0.0.1:4349` | Claude Code's and Codex's hooks, OpenCode's plugin and pi's extension |
+
+If another process already holds one of them, Sematext Agent logs a warning and keeps the others.
+
+OpenCode and pi send all their activity and usage to 4349, so turning `hook` off stops all of it, not only blocking.
 
 To turn either off, set it in `st-agent.yml` (`/opt/spm/properties/st-agent.yml` on macOS, `C:\Program Files\Sematext Agent\properties\st-agent.yml` on Windows):
 

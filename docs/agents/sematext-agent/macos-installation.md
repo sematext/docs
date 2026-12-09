@@ -103,7 +103,13 @@ Release candidates are published to a separate cask, `sematext/tap/sematext-agen
 
 ## AI Agent Watch
 
-Sematext Agent **4.13 or later** supports AI Agent Watch for Claude Code, Codex, OpenCode and pi. After installing the agent, run `sudo st-agent ai-agent-watch install`; see [workstation setup](/docs/ai-agent-watch/macos-windows/). This provides visibility and governance for reported tool calls; it does not provide Linux kernel-level coverage.
+Sematext Agent **4.13 or later** supports AI Agent Watch for Claude Code, Codex, OpenCode and pi. After installing the agent, set it up with:
+
+```bash
+sudo st-agent ai-agent-watch install
+```
+
+See [AI Agent Watch on macOS, Windows and WSL](/docs/ai-agent-watch/macos-windows/).
 
 ## Limitations
 
