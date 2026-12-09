@@ -1,11 +1,37 @@
 title: Changes and Deployments
 description: Track deploys per service and find regressions with Deployment Analysis
 
-Most regressions start with a change. Service Monitoring connects the deployment events you send with each service's traffic, so you can see what changed and whether a deploy made a service slower or less reliable.
+Most regressions start with a change. Service Monitoring connects each service's deploys with its traffic, so you can see what changed and whether a deploy made a service slower or less reliable.
+
+Service Monitoring knows about a deploy in two ways:
+
+- **Detected deploys.** [Sematext Agent](/docs/agents/sematext-agent/) sees which version each instance of a service runs and detects a deploy when a new version shows up. This needs no setup beyond Sematext Agent 4.13 or newer.
+- **Deployment events.** Your CI/CD pipeline sends a [deployment event](/docs/events/adding/#the-deployment-event-type) for each deploy, with the repository and the commit that was deployed.
+
+Both kinds of deploys appear on the service's **Changes & deploys** tab, and both can be checked for regressions with [Deployment Analysis](#deployment-analysis).
+
+## Detected deploys
+
+Detected deploys are available with Sematext Agent 4.13 and newer.
+
+Sematext Agent reports what each process runs: the container image and image ID, the Kubernetes Deployment revision, the OpenTelemetry `service.version` (from `OTEL_RESOURCE_ATTRIBUTES` or `OTEL_SERVICE_VERSION`), and the build ID of the executable. From these, Sematext detects deploys:
+
+- **Kubernetes Deployments:** Kubernetes raises a Deployment's revision on every rollout, rollbacks included. Each new revision is a deploy.
+- **Everything else**, including StatefulSets, DaemonSets, and processes outside containers: a deploy is the first sighting of a new version of the service.
+- Version changes within 10 minutes of each other are one deploy, so an application container and its migration init container show as one row.
+- When a component reports an image ID, a new tag on the same image is not a deploy.
+
+Detected deploys aren't stored as [events](/docs/events/). They appear only on the service's **Changes & deploys** tab, not in the Events screen or on the [Deployments screen](#deployments-screen).
+
+### What detected deploys don't tell you
+
+A detected deploy carries the version the agent saw, such as an image tag or digest, `service.version`, or a build ID. It has no repository, commit hash, or author. It tells you that a new version started running and when, but not which code change it contains.
+
+To link deploys to specific code changes, send deployment events too. When a deployment event and a detected deploy describe the same rollout (same version or commit), **Changes & deploys** lists the deploy once, from the event.
 
 ## Send deployment events
 
-Sematext doesn't detect deploys on its own. Add a step to your CI/CD pipeline that sends a [deployment event](/docs/events/adding/#the-deployment-event-type) for each service it deploys:
+Add a step to your CI/CD pipeline that sends a [deployment event](/docs/events/adding/#the-deployment-event-type) for each service it deploys:
 
 ```json
 {
@@ -29,11 +55,11 @@ Sematext doesn't detect deploys on its own. Add a step to your CI/CD pipeline th
 
 ## Changes on a service
 
-A service's **Changes & deploys** tab lists the events with its `service.name`, with the version or commit of each deploy. See [Service Page](service-page.md#changes-deploys).
+A service's **Changes & deploys** tab lists its detected deploys and the deployment events with its `service.name`, with the version or commit of each deploy. See [Service Page](service-page.md#changes-deploys).
 
 ## Deployment Analysis
 
-Click **Analyze** on a deployment in **Changes & deploys** to compare the service before and after the deploy.
+Click **Analyze** on a deploy in **Changes & deploys** to compare the service before and after the deploy. This works for detected deploys and deployment events alike.
 
 ![Deployment Analysis with the verdict, Before vs After comparison, and p95 latency and error rate around the deploy](../../images/service-monitoring/services/deployment-analysis.png)
 
@@ -61,7 +87,7 @@ Deployment Analysis compares the window before the deploy with the window after 
 - **Alerts in the 60 Min After the Deploy.**
 - **Other Changes in These Windows:** other events for the service in the same windows, so you can tell when two changes overlap.
 
-When the service has a [repository](ownership.md#repository) on GitHub and the event has a commit, the header links to the repository at that commit.
+When the service has a [repository](ownership.md#repository) on GitHub and the deploy comes from a deployment event with a commit, the header links to the repository at that commit. A detected deploy shows only its version, so its analysis can't point to the code change.
 
 ### Troubleshoot with AI
 
