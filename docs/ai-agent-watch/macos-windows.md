@@ -250,9 +250,33 @@ If you're setting up your own machine, choose the **macOS**, **Windows**, or **W
 | `install --wsl <distro>` | Sets up a WSL distro instead of Windows. Also works with `check` and `remove`. |
 | `remove` | Takes out what `install` wrote and leaves everything else. Codex keeps `hooks = true`, and Claude Code keeps any telemetry setting someone changed after `install`. |
 
-**After upgrading Sematext Agent**, run `check`. If it says `out of date`, run the `install` command it prints. On an upgrade, the Windows installer runs a plain `install` while its AI Agent Watch box stays checked. That sets up all four CLIs, so it undoes `remove` or a setup limited to some CLIs; uncheck the box to keep your setup. A Homebrew upgrade does not run `install`.
+### After upgrading Sematext Agent
 
-**Uninstalling Sematext Agent** on Windows runs `remove`, but does not reach WSL distros: run `st-agent ai-agent-watch remove --wsl <distro>` for each one first. `remove --wsl` names any distro user who set up pi from inside the distro; that user runs `st-agent ai-agent-watch remove --pi --wsl <distro>` there, also before the uninstall, since the command in the distro runs the Windows `st-agent`. On macOS, `brew uninstall --zap sematext/tap/sematext-agent` runs `remove`; a plain `brew uninstall` does not, so run `sudo st-agent ai-agent-watch remove` first.
+Run:
+
+```bash
+st-agent ai-agent-watch check
+```
+
+If it says `out of date`, run the `install` command it prints.
+
+On Windows, the installer runs `install` on upgrade while its **Set up AI Agent Watch** box is checked, which sets up all four CLIs again. To keep a setup limited to some CLIs, or one you removed, uncheck the box. A Homebrew upgrade does not run `install`.
+
+### Before uninstalling Sematext Agent
+
+On macOS, `brew uninstall --zap sematext/tap/sematext-agent` takes AI Agent Watch out. Before a plain `brew uninstall`, run:
+
+```bash
+sudo st-agent ai-agent-watch remove
+```
+
+On Windows, uninstalling takes AI Agent Watch out, but not from WSL distros. Before uninstalling, run this for each distro you set up:
+
+```powershell
+st-agent ai-agent-watch remove --wsl <distro>
+```
+
+If a distro user set up pi from inside the distro, the command names them. That user runs `st-agent ai-agent-watch remove --pi --wsl <distro>` inside the distro.
 
 ## Troubleshooting
 
