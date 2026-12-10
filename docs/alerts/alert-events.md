@@ -77,7 +77,7 @@ To troubleshoot an alert with your AI agent:
 2. Click **Copy AI Prompt**.
 3. Paste the prompt into your AI agent.
 
-The prompt says which alert fired, when, and what triggered it, and links to the alert event. It holds only what your AI agent can't look up through the MCP Server by itself, so it stays short. A prompt for a Logs alert looks like this:
+The prompt says which alert fired, when, and what triggered it, and links to the alert event. It includes only what your AI agent can't look up on its own through the MCP Server. A prompt for a Logs alert looks like this:
 
 ```
 Use Sematext Cloud MCP (US) to find out why this alert fired, and show me the evidence.
@@ -91,7 +91,7 @@ https://apps.sematext.com/ui/alerts/events/24117/24117-3f9a1c2e7b5d4f60a8e2c1b9d
 Click **Preview Prompt** to read the prompt before you copy it. There you can also choose to:
 
 - **Include related alerts**: adds the other alerts that fired around the same time, so your AI agent can check whether they are part of the same incident. This option is only on Service Monitoring alerts, and only when other alerts fired then.
-- **Hand off to Autofixer**: if you use [Autofixer](/docs/mcp/autofixer/) in a repository, paste the prompt into your coding agent there. It uses Autofixer on this alert only: if the cause is a confirmed bug in your code, it files a ticket and fixes the bug in a pull request.
+- **Hand off to Autofixer**: adds an instruction to the prompt to use [Autofixer](/docs/mcp/autofixer/) on this alert. If the cause is a confirmed bug in your code, Autofixer files a ticket for it. To get the fix, ask for it in a new session, for example "Fix PROJ-123". Autofixer then opens a pull request if its [autonomy](/docs/mcp/autofixer/#fix-autonomy-branch-commit-or-pull-request) allows it.
 
 Next to **Copy AI Prompt**, a button opens the most relevant report, filtered to what the alert is about and set to the time of the alert, so you can look for yourself. Its name tells you where it goes, for example **Open Logs**, **Open Metrics**, or **Go to Pod**.
 
