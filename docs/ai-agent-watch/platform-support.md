@@ -8,8 +8,8 @@ AI Agent Watch supports Linux, macOS, and Windows. The operating system and the 
 | Platform | Where it can be used | Setup |
 |---|---|---|
 | Linux | Employee workstations, servers, containers, and Kubernetes workloads. | Install Sematext Agent and enable AI Agent Watch for its Infra App. AI agents are discovered automatically. |
-| macOS | Employee workstations and other supported macOS hosts. | Only Claude Code and Codex are currently supported. See [configuration instructions](macos-windows.md). |
-| Windows | Employee workstations and supported Windows Server hosts. | Only Claude Code and Codex are currently supported. See [configuration instructions](macos-windows.md). |
+| macOS | Employee workstations and other supported macOS hosts. | Only Claude Code, Codex, OpenCode and pi are currently supported. See [configuration instructions](macos-windows.md). |
+| Windows | Employee workstations and supported Windows Server hosts. | Only Claude Code, Codex, OpenCode and pi are currently supported. See [configuration instructions](macos-windows.md). |
 
 For supported operating-system releases, see the [Sematext Agent Platform Support Policy](/docs/agents/sematext-agent/platform-support-policy/).
 
@@ -23,26 +23,26 @@ The Linux collection path applies to both personal development machines and shar
 
 ## macOS and Windows
 
-AI Agent Watch supports **Claude Code** and **Codex** on these platforms. Supported Codex use includes the CLI, `codex exec`, and the IDE extension. Claude Code support includes the CLI and the desktop app's Code tab.
+AI Agent Watch supports **Claude Code**, **Codex**, **OpenCode** and **pi** on these platforms: their CLIs, Claude Code in the Claude desktop app, the Codex app, and IDE extensions such as the Claude Code and Codex extensions for VS Code. See [what's covered](macos-windows.md).
 
-- **Sematext Agent:** Version **4.7 or later** is required.
-- **Collection:** [Configure the coding agent](macos-windows.md#set-up) to report telemetry to Sematext Agent. Unlike Linux, installing the collector and enabling the Infra App alone does not configure AI-agent activity reporting.
-- **Governance and additional scanning:** Configure the coding agent's hooks. Governance checks known tool calls before they run; it does not enforce policy on the underlying operating-system activity.
+- **Sematext Agent:** Version **4.13 or later** is required.
+- **Collection:** [Set up the coding agents](macos-windows.md#set-up) to report to Sematext Agent. Unlike Linux, installing the collector and enabling the Infra App alone does not configure AI-agent activity reporting.
+- **Governance and additional scanning:** The same setup adds hooks to Claude Code and Codex, a plugin to OpenCode and an extension to pi. Governance checks known tool calls before they run; it does not enforce policy on the underlying operating-system activity.
 - **Setup and verification:** Follow [macOS, Windows and WSL Setup](macos-windows.md) for the installer command, supported coding-agent versions, managed settings, and checks.
 
 ## Capability comparison
 
-The macOS and Windows column applies to Claude Code and Codex after completing their setup. Requirements for each platform are listed above.
+The macOS and Windows column applies to Claude Code, Codex, OpenCode and pi after completing their setup. Requirements for each platform are listed above.
 
 | Capability | Linux | macOS and Windows |
 |---|---|---|
-| Discover AI agents automatically | Yes | No — configure Claude Code or Codex first. |
+| Discover AI agents automatically | Yes | No — set up the coding agents first. |
 | Review agent sessions | Yes | Yes |
-| See commands and tools used | Yes — includes activity from processes the agent starts. | Yes — tool calls reported by Claude Code or Codex. Activity inside a command is not shown separately. |
+| See commands and tools used | Yes — includes activity from processes the agent starts. | Yes — tool calls the coding agents report. Activity inside a command is not shown separately. |
 | See which files agents access | Yes | Limited — files accessed through supported tools and patches. Shell commands do not produce separate file-read events. |
 | See network connections and traffic volume | Yes | No |
 | Detect sensitive information | Yes — scans captured outbound content for credentials and personal data. | Yes — scans reported prompts, tool inputs, and tool results. |
-| Block actions with governance policies | Yes — blocks matching actions at the operating-system level, including actions from processes the agent starts. Requires [kernel support](governance/compatibility.md); without it, activity is monitored but policies are not enforced. | Limited — configured hooks check supported tool calls. Shell checks are best effort; MCP calls and activity inside commands are not checked. See [coverage](macos-windows.md#what-governance-checks). |
+| Block actions with governance policies | Yes — blocks matching actions at the operating-system level, including actions from processes the agent starts. Requires [kernel support](governance/compatibility.md); without it, activity is monitored but policies are not enforced. | Limited — the configured hooks, plugin and extension check supported tool calls. Shell checks are best effort; MCP calls and activity inside commands are not checked. See [coverage](macos-windows.md#what-governance-checks). |
 | Track token usage and calculated costs | Yes | Yes |
 
 Event availability depends on the agent and version. See [Captured Events](captured-events.md#event-types) for details.

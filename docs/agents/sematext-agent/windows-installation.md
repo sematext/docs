@@ -18,6 +18,7 @@ To see your Windows host metrics in Sematext Cloud, you need to [create an Infra
 4. Select a region (EU or US) based on where you created your account in Sematext Cloud
 5. Set the Logs App token
    - This is optional. If you want to ship your Windows Logs, set your Logs App token. You can find this token under your Windows Logs App's Agent Installation page. If left blank, Windows Logs collection won't be activated.
+6. Leave **Set up AI Agent Watch for Claude Code, Codex, OpenCode and pi** checked to set up [AI Agent Watch](#ai-agent-watch), or uncheck it to skip
 
 After completing these steps, Sematext Agent will be automatically started as a Windows Service.
 
@@ -30,7 +31,7 @@ Download the [Sematext Agent installer](https://pub-repo.sematext.com/windows/po
 Run the following command as Administrator from the folder where you downloaded the installer:
 
 ```
-Start-Process -Wait msiexec -ArgumentList "/qn /i $($msiFileName = 'AGENT_MSI_INSTALLER'; $msiFileName) /L*V `"$msiFileName.log`" INFRA_APP_TOKEN=YOUR_INFRA_APP_TOKEN REGION=YOUR_REGION_EU_or_US"
+Start-Process -Wait msiexec -ArgumentList "/qn /i $($msiFileName = 'AGENT_MSI_INSTALLER'; $msiFileName) /L*V `"$msiFileName.log`" INFRA_TOKEN=YOUR_INFRA_APP_TOKEN REGION=YOUR_REGION_EU_or_US"
 ```
 
 If you want to ship your Windows logs, be sure to also set your Logs App token. You can find this token on your Windows Logs App's Agent Installation page.
@@ -49,7 +50,7 @@ Where:
 For example:
 
 ```
-Start-Process -Wait msiexec -ArgumentList "/qn /i $($msiFileName = 'sematext-agent-latest.msi'; $msiFileName) /L*V `"$msiFileName.log`" INFRA_APP_TOKEN=7511db7f-c060-4e10-b667-5f2653d4933e REGION=EU LOGS_TOKEN=7611db7f-c060-4e10-b667-5f2653d4966b"
+Start-Process -Wait msiexec -ArgumentList "/qn /i $($msiFileName = 'sematext-agent-latest.msi'; $msiFileName) /L*V `"$msiFileName.log`" INFRA_TOKEN=7511db7f-c060-4e10-b667-5f2653d4933e REGION=EU LOGS_TOKEN=7611db7f-c060-4e10-b667-5f2653d4966b"
 ```
 
 ### Using Windows CMD
@@ -76,10 +77,26 @@ Where:
 For example:
 
 ```
-start /wait msiexec /qn /i "sematext-agent-latest.msi" /L*V "sematext-agent-latest.msi.log" INFRA_APP_TOKEN=7511db7f-c060-4e10-b667-5f2653d4933e REGION=EU LOGS_TOKEN=7611db7f-c060-4e10-b667-5f2653d4966b
+start /wait msiexec /qn /i "sematext-agent-latest.msi" /L*V "sematext-agent-latest.msi.log" INFRA_TOKEN=7511db7f-c060-4e10-b667-5f2653d4933e REGION=EU LOGS_TOKEN=7611db7f-c060-4e10-b667-5f2653d4966b
 ```
 
 After completing these steps, Sematext Agent will be automatically started as a Windows Service.
+
+### Set up AI Agent Watch
+
+To set up [AI Agent Watch](#ai-agent-watch) for Claude Code, Codex, OpenCode and pi, open a new PowerShell window as Administrator, so it recognizes the `st-agent` command, and run:
+
+```powershell
+st-agent ai-agent-watch install
+```
+
+For Claude Code, Codex, OpenCode or pi inside WSL, run this from a regular PowerShell window, not as Administrator, once for each distro:
+
+```powershell
+st-agent ai-agent-watch install --wsl Ubuntu
+```
+
+Replace `Ubuntu` with the distro's name; `wsl -l -v` lists them. WSL2 also needs mirrored networking: see [AI Agent Watch setup](/docs/ai-agent-watch/macos-windows/#set-up).
 
 ## Deploying using Group Policy
 
@@ -96,13 +113,13 @@ These steps will walk you through deploying the Sematext Agent using Group Polic
     Create a PowerShell script (`install_sematext_agent.ps1`) with the following content:
 
       ```powershell
-      Start-Process -Wait msiexec -ArgumentList "/qn /i $($msiFileName = 'sematext-agent-latest.msi'; $msiFileName) /L*V `"$msiFileName.log`" INFRA_APP_TOKEN=YOUR_INFRA_APP_TOKEN REGION=YOUR_REGION_EU_or_US"
+      Start-Process -Wait msiexec -ArgumentList "/qn /i $($msiFileName = 'sematext-agent-latest.msi'; $msiFileName) /L*V `"$msiFileName.log`" INFRA_TOKEN=YOUR_INFRA_APP_TOKEN REGION=YOUR_REGION_EU_or_US"
       ```
 
       For including logs collection, use:
 
       ```powershell
-      Start-Process -Wait msiexec -ArgumentList "/qn /i $($msiFileName = 'sematext-agent-latest.msi'; $msiFileName) /L*V `"$msiFileName.log`" INFRA_APP_TOKEN=YOUR_INFRA_APP_TOKEN REGION=YOUR_REGION_EU_or_US LOGS_TOKEN=YOUR_LOGS_APP_TOKEN"
+      Start-Process -Wait msiexec -ArgumentList "/qn /i $($msiFileName = 'sematext-agent-latest.msi'; $msiFileName) /L*V `"$msiFileName.log`" INFRA_TOKEN=YOUR_INFRA_APP_TOKEN REGION=YOUR_REGION_EU_or_US LOGS_TOKEN=YOUR_LOGS_APP_TOKEN"
       ```
 
       Make sure to replace `YOUR_INFRA_APP_TOKEN` with your actual Infra App token, `YOUR_REGION_EU_or_US` with either `EU` or `US` depending on your Sematext Cloud region, and `YOUR_LOGS_APP_TOKEN` with your Logs App token if applicable.
@@ -293,9 +310,9 @@ After the changes, you need to restart the agent:
 st-agent windows-service restart
 ```
 
-## How to unistall Sematext Agent
+## How to uninstall Sematext Agent
 
-You can uninstall Sematext Agent using the GUI installer or from Windows Settings > Apps.
+You can uninstall Sematext Agent using the GUI installer or from Windows Settings > Apps. Uninstalling also removes AI Agent Watch from Claude Code, Codex, OpenCode and pi. For WSL distros, run `st-agent ai-agent-watch remove --wsl <distro>` before uninstalling, once for each distro you set up. See [AI Agent Watch's other commands](/docs/ai-agent-watch/macos-windows/#other-commands).
 
 To completely remove all configuration files and logs, execute the following commands to delete the specified directories:
 
@@ -312,7 +329,7 @@ To completely remove all configuration files and logs, execute the following com
 
 ## AI Agent Watch
 
-Sematext Agent **4.7 or later** supports AI Agent Watch for Claude Code and Codex. After installing the agent, follow [workstation setup](/docs/ai-agent-watch/macos-windows/) to configure telemetry and hooks. This provides visibility and governance for reported tool calls; it does not provide Linux kernel-level coverage.
+Sematext Agent **4.13 or later** supports AI Agent Watch for Claude Code, Codex, OpenCode and pi. The installer sets it up while its **Set up AI Agent Watch** box stays checked. After a command-line install, see [Set up AI Agent Watch](#set-up-ai-agent-watch). For the rest, see [AI Agent Watch on macOS, Windows and WSL](/docs/ai-agent-watch/macos-windows/).
 
 ## Limitations / Known Issues
 
