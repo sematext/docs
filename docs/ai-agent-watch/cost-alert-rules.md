@@ -38,4 +38,6 @@ Open a cost alert from the LLM Costs report's alert feed. Review the triggered v
 
 Then inspect the contributing events from the alert's analyzing window, narrowed to its filters and the group that triggered it. Use the events' agent, host, model, and token usage to distinguish a model change from increased activity.
 
+To have your AI agent investigate, click **Copy AI Prompt** in the **Troubleshoot this alert** box below the alert's summary, and paste the prompt into an AI agent connected to the [Sematext Cloud MCP Server](../mcp/index.md). The MCP Server can't read LLM usage data, so the prompt names the agents and hosts that spent the most, or made the most calls, during the alert's window, and your AI agent looks into what ran on those hosts. **Open LLM Usage** opens the LLM usage behind the alert. See [Troubleshooting with Your AI Agent](../alerts/alert-events.md#troubleshooting-with-your-ai-agent).
+
 ![Provider cost spike alert showing current spending, historical baseline windows, and excluded windows](/docs/images/aiam/llm-cost-alert.png)

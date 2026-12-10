@@ -61,3 +61,5 @@ All five default rules send notifications. **API traffic stopped** and **SSL cer
 ![API Radar back-to-normal alert for the affected service and endpoint](../../images/service-monitoring/api-radar/api-radar-alert-btn.png)
 
 Alerts appear on the API Radar **Overview** under **Needs Attention** and on the affected service's **Alerts** tab in [Services](../services/service-page.md#alerts).
+
+Open an alert to see what happened. **View Endpoint** opens the endpoint's metrics around the time of the alert, and **Copy AI Prompt** gives you a prompt that lets your AI agent find out why the alert fired. See [Troubleshooting with Your AI Agent](../../alerts/alert-events.md#troubleshooting-with-your-ai-agent).

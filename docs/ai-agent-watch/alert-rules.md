@@ -25,6 +25,10 @@ An event can match more than one rule. When that happens, the **highest-priority
 
 A rule only sends a notification if it's enabled, has notifications turned on, and has at least one recipient (email addresses and/or a notification hook) configured. Notifications can be [restricted to a schedule (specific days/time windows)](/docs/alerts/alert-scheduling/) and are throttled so a rule that keeps matching doesn't send a new alert every time - see [Alert Notification Hooks](/docs/alerts/alert-notifications/) for the supported delivery channels.
 
+## Investigate an alert
+
+An alert's page has a **Troubleshoot this alert** box below the alert's summary. Click **Copy AI Prompt** and paste the prompt into an AI agent connected to the [Sematext Cloud MCP Server](/docs/mcp/). The MCP Server can't read AI Agent Watch data, so the prompt describes what the agent did and links to its events, and your AI agent checks the host where the agent ran, such as its logs and metrics. **Open Agent Events** opens the events captured from the same agent and host. See [Troubleshooting with Your AI Agent](/docs/alerts/alert-events/#troubleshooting-with-your-ai-agent).
+
 ## Default rules
 
 When you enable AI Agent Watch, it adds default rules to your account. These include rules for:

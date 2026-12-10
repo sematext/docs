@@ -64,6 +64,6 @@ You can view all the default and custom Alerts on the [Alert Rules](https://apps
 
 ![Sematext Cloud Alerts Rules Window](https://sematext.com/docs/images/guide/alerts-and-events/alert-rules-window.png "Sematext Cloud Alerts Rules Window")
 
-You can also have your preferred AI agent review your alerts and how frequently they trigger via the [Sematext MCP Server](/docs/mcp).
+You can also have your preferred AI agent review your alerts and how frequently they trigger via the [Sematext MCP Server](/docs/mcp). To find out why one alert fired, copy the ready-made prompt from the alert's page; see [Troubleshooting with Your AI Agent](/docs/alerts/alert-events/#troubleshooting-with-your-ai-agent).
 
 More detailed instructions are provided in [Alerts Rules Overview](/docs/alerts/alert-rules).

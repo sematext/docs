@@ -7,7 +7,7 @@ Alert events are critical indicators that inform you when certain conditions wit
 
 In the **Alerts** page ([US](https://apps.sematext.com/ui/alerts/events) or [EU](https://apps.eu.sematext.com/ui/alerts/events)), you can easily observe and analyze triggered alerts. This view includes a 24/7 heatmap, histogram, and a detailed table displaying alerts triggered within the selected time period.
 
-You can also have your AI agents analyze your alert events using the [Sematext Cloud MCP Server](/docs/mcp).
+You can also have your AI agents analyze your alert events using the [Sematext Cloud MCP Server](/docs/mcp). Each alert's page has a ready-made prompt for this; see [Troubleshooting with Your AI Agent](#troubleshooting-with-your-ai-agent).
 
 ### Visualizations
 
@@ -65,13 +65,47 @@ Hovering over specific points on the chart will display detailed information, su
 
 ![Alert Event Chart](/docs/images/alerts/alert-event-chart.png)
 
-### Direct Access to App Reports
+### Troubleshooting with Your AI Agent
 
-In the alert event detail view, a highly visible “Go to Troubleshooting” link is available. This link allows you to dive straight into the core of any issue. Clicking this link redirects you to the most relevant App report, automatically filtered by the alert trigger time and associated tags, such as hostname. This feature improves troubleshooting efficiency by directing you to the exact point of interest based on the alert details.
+Below the Alert Chart, the **Troubleshoot this alert** box gives you a prompt for your AI agent, such as Claude or Codex. Your AI agent uses the [Sematext Cloud MCP Server](/docs/mcp) to look through your logs, metrics, traces, and other alerts, and tells you why the alert fired, with the evidence.
 
-In the same section, you may also find the last log events that occurred immediately before the alert was triggered, offering immediate and relevant context for quick troubleshooting.
+![Troubleshoot this alert box on a Logs alert, with the latest logs that match the alert](/docs/images/alerts/alert-event-troubleshooting.png)
 
-![Alert Event Troubleshooting](/docs/images/alerts/alert-event-troubleshooting.png)
+To troubleshoot an alert with your AI agent:
+
+1. Connect your AI agent to the MCP Server, if you haven't already. Click **Set Up Sematext MCP** for links to the setup steps, or see [Getting Started](/docs/mcp/getting-started/).
+2. Click **Copy AI Prompt**.
+3. Paste the prompt into your AI agent.
+
+The prompt says which alert fired, when, and what triggered it, and links to the alert event. It holds only what your AI agent can't look up through the MCP Server by itself, so it stays short. A prompt for a Logs alert looks like this:
+
+```
+Use Sematext Cloud MCP (US) to find out why this alert fired, and show me the evidence.
+
+Application errors above threshold in Checkout Production
+Fired 2026-12-01 09:35 UTC, value 84 (count() > 30 during 10m)
+Query: +(level:ERROR AND service:checkout) +environment:"production"
+https://apps.sematext.com/ui/alerts/events/24117/24117-3f9a1c2e7b5d4f60a8e2c1b9d7f3a6e4
+```
+
+Click **Preview Prompt** to read the prompt before you copy it. There you can also choose to:
+
+- **Include related alerts**: adds the other alerts that fired around the same time, so your AI agent can check whether they are part of the same incident. This option is only on Service Monitoring alerts, and only when other alerts fired then.
+- **Hand off to Autofixer**: if you use [Autofixer](/docs/mcp/autofixer/) in a repository, paste the prompt into your coding agent there. It uses Autofixer on this alert only: if the cause is a confirmed bug in your code, it files a ticket and fixes the bug in a pull request.
+
+Next to **Copy AI Prompt**, a button opens the most relevant report, filtered to what the alert is about and set to the time of the alert, so you can look for yourself. Its name tells you where it goes, for example **Open Logs**, **Open Metrics**, or **Go to Pod**.
+
+On a Logs alert, the box also shows up to three of the latest logs that match the alert's query, from the time window the alert rule looks at.
+
+If none of your Logs Apps received logs in the last 7 days, the box reminds you that your AI agent will see what changed, but not why: error messages and stack traces live in logs. Click **Ship Logs** to find log sources or create a Logs App, or **Hide for 1 Week** to hide the reminder.
+
+Every type of alert has this box, with a few differences:
+
+- **Service Monitoring alerts**: when the alert is about one endpoint, the box is called **Troubleshoot this endpoint**, and **View Endpoint** opens the endpoint's metrics around the time of the alert. See [Thresholds and Alerts](/docs/service-monitoring/api-radar/thresholds-alerts/).
+- **Synthetics alerts**: an alert about a failed run opens that run, and an alert about an SSL certificate opens the monitor's certificate page, with the box near the top. **Open Monitor** opens the monitor, and on SLO alerts **Open SLO** opens the SLO.
+- **Experience alerts**: the MCP Server can't read Experience data, so the prompt asks your AI agent to check the backend behind your website and links to what the browsers measured.
+- **AI Agent Watch alerts**: the MCP Server can't read AI Agent Watch data either, so the prompt describes what the agent did, and your AI agent checks the host where the agent ran. **Open Agent Events** opens the events captured from the same agent and host.
+- **Cost alerts**: the prompt names the agents and hosts behind most of the spend or calls. See [Investigate a cost alert](/docs/ai-agent-watch/cost-alert-rules/#investigate-a-cost-alert).
 
 ### Built-in Correlation for Troubleshooting
 
