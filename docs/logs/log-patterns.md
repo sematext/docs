@@ -68,8 +68,6 @@ In a Logs App report or on a dashboard, drag across a chart of logs or click one
 
 ### From an Event
 
-![Log Patterns comparing the target with the period before it](/docs/images/logs/log-patterns/log-patterns-page.png)
-
 In the [Events](/docs/events/timeline/) table, click an event, such as a deployment. At the top of its details panel, click the **Log Patterns Around This Event** icon. Log Patterns opens in a new tab and compares the 15 minutes before the event with the 15 minutes after it.
 
 The icon is there only when the event belongs to a Logs App, or to an App with a [connected](/docs/guide/connected-apps/) Logs App. If several Logs Apps are connected, clicking the icon lets you pick one.
@@ -113,6 +111,8 @@ Use **Levels** to compare only some log levels, for example errors and warnings.
 Picking fewer levels also means fewer logs to read. On a busy App, Log Patterns can then compare more of each period. See [When Not All Logs Are Compared](#when-not-all-logs-are-compared).
 
 ## Reading the Patterns Table
+
+![Log Patterns comparing the target with the period before it](/docs/images/logs/log-patterns/log-patterns-page.png)
 
 Each row of the **Patterns** table is one pattern.
 
