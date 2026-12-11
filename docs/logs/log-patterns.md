@@ -33,7 +33,13 @@ When something breaks, it usually breaks right after something changed: a deploy
 - Which messages are behind this spike in log volume?
 - Is this error new, or did it happen yesterday as well?
 
-To compare the time before a deployment or another event with the time after it, see [Around an Event](#around-an-event). To check that a change is not just part of a daily or weekly cycle, compare with **1 day earlier** or **7 days earlier**.
+Deployments are the most common change to check. There are three ways to compare a service's logs before and after a deployment:
+
+- **From Deployment Analysis.** On a service's [Changes & deploys](/docs/service-monitoring/services/service-page/#changes-deploys) tab, click **Analyze** on a deploy. [Deployment Analysis](/docs/service-monitoring/services/deployments/#deployment-analysis) shows the patterns that are new, increased, gone or decreased after the deploy, next to the service's latency, error rate and alerts. Click **Full Comparison** to open Log Patterns around the deploy, with only that service's logs.
+- **From the deployment event.** Click the deployment in the [Events](/docs/events/timeline/) table, then the **Log Patterns Around This Event** icon. See [From an Event](#from-an-event).
+- **In Log Patterns.** Pick the deployment in **Around an event...**. See [Around an Event](#around-an-event).
+
+The [Deployments screen](/docs/service-monitoring/services/deployments/#deployments-screen) shows when each service was deployed, which helps you find the deployment that came right before a problem. To check that a change is not just part of a daily or weekly cycle, compare with **1 day earlier** or **7 days earlier**.
 
 ### Finding Noisy Logs
 
@@ -62,11 +68,13 @@ In a Logs App report or on a dashboard, drag across a chart of logs or click one
 
 ### From an Event
 
+![Log Patterns comparing the target with the period before it](/docs/images/logs/log-patterns/log-patterns-page.png)
+
 In the [Events](/docs/events/timeline/) table, click an event, such as a deployment. At the top of its details panel, click the **Log Patterns Around This Event** icon. Log Patterns opens in a new tab and compares the 15 minutes before the event with the 15 minutes after it.
 
 The icon is there only when the event belongs to a Logs App, or to an App with a [connected](/docs/guide/connected-apps/) Logs App. If several Logs Apps are connected, clicking the icon lets you pick one.
 
-![The Log Patterns Around This Event icon in the event details panel](/docs/images/logs/log-patterns/log-patterns-event-details.png)
+![The Log Patterns Around This Event icon in the details panel of a deployment event on the Events screen](/docs/images/logs/log-patterns/log-patterns-event-details.png)
 
 ## Choosing What to Compare
 
@@ -88,7 +96,9 @@ A choice is grayed out when its baseline would overlap the target, or has not en
 
 ### Around an Event
 
-To compare the time before an event with the time after it, pick the event in **Around an event...** above the chart. The list shows deployments first, then other [events](/docs/events/). Type to search the list, or click its filter icon to narrow it down by event type, App and time.
+To compare the time before an event with the time after it, pick the event in **Around an event...** above the chart. The list shows [deployment events](/docs/events/adding/#the-deployment-event-type) first, then other [events](/docs/events/). Type to search the list, or click its filter icon to narrow it down by event type, App and time.
+
+Only deploys that your CI/CD pipeline sends as deployment events are in the list. Deploys that Sematext Agent detects on its own are not events, so they show up only on the service's [Changes & deploys](/docs/service-monitoring/services/service-page/#changes-deploys) tab. To compare the logs around one of them, click **Analyze** on it there, then **Full Comparison** in the **Log Patterns, Before vs After** panel of [Deployment Analysis](/docs/service-monitoring/services/deployments/#deployment-analysis). See [Changes and Deployments](/docs/service-monitoring/services/deployments/) for both kinds of deploys.
 
 When you pick an event, the target becomes the time right after it, and the baseline the same amount of time right before it. **Each side** sets how long both periods are: 15 minutes (the default), 30 or 60 minutes. A dashed vertical line on the **Log volume** chart marks the event. To go back to **Compare with**, clear the event.
 

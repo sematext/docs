@@ -83,7 +83,7 @@ Deployment Analysis compares the window before the deploy with the window after 
 - Charts of p95 latency and error rate around the deploy.
 - **Endpoints (p95):** the service's endpoints with their p95 before and after, regressed endpoints first.
 - **Downstream Services:** the services this service calls, before and after, to tell a regression in the service from one in its dependencies.
-- **Log Patterns, Before vs After:** log patterns that are new, increased, decreased, or gone after the deploy.
+- **Log Patterns, Before vs After:** log patterns that are new, increased, decreased, or gone after the deploy. **Full Comparison** opens the same comparison in [Log Patterns](/docs/logs/log-patterns/#around-an-event).
 - **Alerts in the 60 Min After the Deploy.**
 - **Other Changes in These Windows:** other events for the service in the same windows, so you can tell when two changes overlap.
 
