@@ -59,7 +59,7 @@ Open any trace in the [Traces Explorer](/docs/tracing/reports/explorer/), then c
 
 **See Service Details** and **See in Logs** rely on Service Monitoring, which requires an Infra App with the [Sematext Agent](/docs/agents/sematext-agent/), to know where the service runs. If either menu item is disabled, its subtext says why, for example no Infra App with an agent, no service with that name in Service Monitoring, or no Logs App that holds the service's logs. If the same service name runs in several Kubernetes namespaces, **See Service Details** lists each namespace so you can pick the right one.
 
-The recording below goes from the Traces Explorer to a `checkout-api` span, opens the **Service Name** menu, and picks **See in Logs** to land on that service's logs for the same time window.
+The recording below starts at a `checkout-api` span, opens the **Service Name** menu, and picks **See in Logs** to land on that service's logs for the same time window.
 
 ![From a span to the service's logs with See in Logs](/docs/images/integrations/otel-traces-service-name-pivot.gif)
 
