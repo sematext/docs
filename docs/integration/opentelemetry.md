@@ -1,5 +1,5 @@
-title: Setup OpenTelemetry with Sematext Cloud for Metrics and Logs
-description: Complete guide for integrating OpenTelemetry metrics and logs with Sematext Cloud. Learn how to set up the Sematext Agent as an OpenTelemetry collector, configure SDK-specific instrumentation for Python, Go, Node.js, .NET, Java, Ruby, and PHP applications, and explore built-in dashboards, visualizations, and alert rules.
+title: Setup OpenTelemetry with Sematext Cloud for Metrics, Logs, and Traces
+description: Complete guide for integrating OpenTelemetry metrics, logs, and traces with Sematext Cloud. Learn how to set up the Sematext Agent as an OpenTelemetry collector, configure SDK-specific instrumentation for Python, Go, Node.js, .NET, Java, Ruby, and PHP applications, and explore built-in dashboards, visualizations, and alert rules.
 
 OpenTelemetry is an observability framework that helps you collect data from your applications and servers. It can gather logs, metrics, and traces in one place. Sematext Cloud works with OpenTelemetry to store and display this data.
 
@@ -28,4 +28,4 @@ Below, you’ll find step-by-step instructions for setting up OpenTelemetry and 
 
 OpenTelemetry metrics and logging is supported in `Python`, `Node.js`, `.NET`, `Java`. The SDK setup instructions for these languages **are shown after you create an OpenTelemetry Logs or Monitoring App**.
 
-After completing the SDK-specific setup, logs and metrics will begin flowing into your App. The following sections describe the available OpenTelemetry [metrics](/docs/integration/opentelemetry-monitoring) and [logs](/docs/integration/opentelemetry-logs) in Sematext Cloud, including built-in dashboards, visualizations, and alert rules.
+After completing the SDK-specific setup, logs and metrics will begin flowing into your App. The following sections describe the available OpenTelemetry [metrics](/docs/integration/opentelemetry-monitoring) and [logs](/docs/integration/opentelemetry-logs) in Sematext Cloud, including built-in dashboards, visualizations, and alert rules. For traces, and for how the `service.name` attribute ties a service's traces, logs, metrics, and deployments together, see [OpenTelemetry Traces](/docs/integration/opentelemetry-traces).

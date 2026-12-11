@@ -68,7 +68,7 @@ The wizard guides you through each step and provides your tokens and OTLP endpoi
 **Configuration Includes**:
 
 - OpenTelemetry SDK setup with automatic instrumentation (zero code changes required)
-- Service name configuration and multi-service support
+- Service name configuration and multi-service support (see [Set service.name](/docs/integration/opentelemetry-traces/#set-servicename))
 - OTLP endpoint configuration (gRPC port 4337, HTTP port 4338)
 - Agent authentication and secure trace forwarding
 
@@ -148,6 +148,7 @@ After setting up your first Tracing App:
 3. [Add Custom Instrumentation](/docs/tracing/sdks/): Enhance trace details with manual instrumentation
 4. [Configure Sampling](/docs/tracing/sampling/): Optimize costs and performance
 5. [Cost Optimization](/docs/tracing/cost-optimization/): Advanced strategies to reduce tracing costs
+6. [Connect Traces to Logs, Metrics, and Deployments](/docs/integration/opentelemetry-traces/#servicename-one-name-every-signal): Use one `service.name` across signals and pivot from a span to the rest of the service's telemetry
 
 ## Common Configuration
 

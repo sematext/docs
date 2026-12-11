@@ -10,7 +10,7 @@ Events can be correlated with other data in Sematext using our [Split Screen](/d
 Use the same `service.name` value everywhere a service shows up:
 
 - **Events.** Add `service.name` to every event you send about a service, especially [deployment events](/docs/events/adding/#the-deployment-event-type). A service's page in [Service Monitoring](/docs/service-monitoring/services/service-page/) lists a deployment event under **Changes & deploys** only when the event's `service.name` matches the service.
-- **Traces.** A service's page links to the Tracing Apps whose spans carry the same `service.name`, so you can go from a slow endpoint to the traces behind it.
+- **Traces.** A service's page links to the Tracing Apps whose spans carry the same `service.name`, so you can go from a slow endpoint to the traces behind it. In the other direction, the **Service Name** in a span's details opens the service's page and its logs. See [OpenTelemetry Traces](/docs/integration/opentelemetry-traces/#pivot-from-a-span).
 - **Logs.** Logs sent with an OpenTelemetry SDK or Collector carry `service.name` as a resource attribute. Filter on it to see the logs of the service you're investigating.
 - **Service Monitoring.** On Kubernetes, Service Monitoring names a service after its Kubernetes Service, or after the Deployment, StatefulSet, or DaemonSet that manages its pods. Outside Kubernetes, it uses the process's `OTEL_SERVICE_NAME` environment variable when it's set. Make the OpenTelemetry `service.name` match the name Service Monitoring shows.
 

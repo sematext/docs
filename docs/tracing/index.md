@@ -84,6 +84,7 @@ Ready to start tracing your applications?
 
 ## Related Documentation
 
+- [OpenTelemetry Traces](/docs/integration/opentelemetry-traces/): how `service.name` connects a trace to the service's logs, metrics, and deployments
 - [OpenTelemetry Configuration](/docs/agents/sematext-agent/opentelemetry/)
 - [Tracing SDKs](/docs/tracing/sdks/)
 - [Service Map](/docs/service-map/)
