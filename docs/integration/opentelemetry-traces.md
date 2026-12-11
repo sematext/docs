@@ -53,10 +53,11 @@ Open any trace in the [Traces Explorer](/docs/tracing/reports/explorer/), then c
 | **Copy** | Copies the service name. | Paste it into a log search, an alert rule, or an incident ticket. |
 | **See Service Details** | The service's page in [Service Monitoring](/docs/service-monitoring/services/service-page/), for the time around the span. | Request rate, error rate, and latency for the whole service, its endpoints, callers and dependencies, open alerts, recent **Changes & deploys**, running instances, owners, and the **Logs Apps** that hold the service's logs. One click from a single slow span to "is the whole service unhealthy, and what changed?". |
 | **See in Trace Explorer** | The [Traces Explorer](/docs/tracing/reports/explorer/), filtered to `service.name`. | Is this span an outlier, or are all of this service's requests slow right now? |
+| **See in Logs** | The Logs App that holds the service's logs, filtered to the service's pods or hosts, for the same time range. If several Logs Apps hold them, pick one from the submenu. | Read what the service was logging while the slow or failing request ran, without rebuilding the filter by hand. |
 | **See in Service Map** | The [Service Map](/docs/service-map/), focused on the service. | Who calls this service and what does it call? Which edge is red? |
 | **See on Network Map** | The [Network Map](/docs/network-map/), focused on the service. | Network-level traffic between the service and its peers, including connections that are not instrumented with OpenTelemetry. |
 
-**See Service Details** needs Service Monitoring, which requires an Infra App with the [Sematext Agent](/docs/agents/sematext-agent/). If the menu item is disabled, its subtext says why: no Infra App with an agent, or no service with that name in Service Monitoring. If the same service name runs in several Kubernetes namespaces, the menu item lists each namespace so you can pick the right one.
+**See Service Details** and **See in Logs** rely on Service Monitoring, which requires an Infra App with the [Sematext Agent](/docs/agents/sematext-agent/), to know where the service runs. If either menu item is disabled, its subtext says why, for example no Infra App with an agent, no service with that name in Service Monitoring, or no Logs App that holds the service's logs. If the same service name runs in several Kubernetes namespaces, **See Service Details** lists each namespace so you can pick the right one.
 
 The span's other attributes work the same way. In the **Attributes** tab, click the `os.host` value to go to that host's **Metrics**, **Logs**, **Processes**, and **Events**: if the slow span ran on a host with a full disk or a CPU-hungry neighbour, you see it right away.
 
@@ -66,7 +67,7 @@ Here's how it plays out when an alert fires because `checkout` p95 latency doubl
 
 1. **Engineers** open a slow trace and find the span where the time went. **See in Trace Explorer** shows whether every `checkout` request is slow or just a handful.
 2. **SREs and on-call** click **See Service Details**. The error rate jumped at 14:02 and **Changes & deploys** shows `checkout` 2.4.1 deployed at 14:00. That's your lead, found without leaving the service.
-3. From the same page, the **Logs Apps** link opens the Logs App that holds `checkout`'s logs. Filter on `service.name:checkout` and the new `NullPointerException` is right there.
+3. Back in the span flyout, **See in Logs** opens `checkout`'s logs for the same time window, already filtered to its pods, where the new `NullPointerException` is waiting.
 4. **DevOps and platform** teams click **See in Service Map** or **See on Network Map** to check the blast radius: which upstream services are now failing because `checkout` is.
 
 Every hop lands on the same service and the same time window, because every signal agrees on what the service is called. Without a shared `service.name`, each of those steps becomes a manual search for "is `checkout-svc` in the logs the same as `checkout` in the traces?".
