@@ -44,7 +44,7 @@ Clicking on any span in the waterfall opens a detailed panel with multiple tabs:
 Shows key information about the selected span:
 
 - Status: Error or OK
-- Service Name: Which service executed this span
+- Service Name: Which service executed this span. Click it to pivot to the service's details in Service Monitoring, its traces in the Traces Explorer, its logs, the Service Map, or the Network Map. See [Pivot from a Span](/docs/integration/opentelemetry-traces/#pivot-from-a-span).
 - Start Time: When the span began
 - Duration: How long the span took
 - Dropped Entities: Number of dropped entities (if any)
@@ -201,6 +201,7 @@ Full stack trace showing:
 
 ## Related Documentation
 
+- [OpenTelemetry Traces](/docs/integration/opentelemetry-traces/)
 - [Getting Started with Tracing](/docs/tracing/getting-started/)
 - [OpenTelemetry SDK Configuration](/docs/tracing/sdks/)
 - [Troubleshooting Guide](/docs/tracing/troubleshooting/)

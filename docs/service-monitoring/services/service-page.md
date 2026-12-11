@@ -128,3 +128,4 @@ The people responsible for the service and its source repository. See [Ownership
 - [Changes and deployments](deployments.md)
 - [Network Map Services View](../../network-map/services-view.md)
 - [Tracing](/docs/tracing/) for request-level detail inside the service
+- [OpenTelemetry Traces](/docs/integration/opentelemetry-traces/#pivot-from-a-span) to get from a span back to this page
