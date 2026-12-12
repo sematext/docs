@@ -31,16 +31,16 @@ The Sematext Agent provides:
 
 ## OpenTelemetry Ports for Tracing
 
-The agent exposes these default ports for OpenTelemetry traces:
+The agent exposes these default OTLP receiver ports, one pair per signal:
 
 | Protocol | Port | Endpoint | Purpose |
 |----------|------|----------|---------|
 | **HTTP** (Recommended) | 4338 | `http://localhost:4338` | Trace collection |
 | **gRPC** | 4337 | `http://localhost:4337` | Trace collection |
-| **HTTP** (Recommended) | 4318 | `http://localhost:4338` | Metrics collection |
-| **gRPC** | 4317 | `http://localhost:4337` | Metrics collection |
-| **HTTP** (Recommended) | 4328 | `http://localhost:4338` | Logs collection |
-| **gRPC** | 4327 | `http://localhost:4337` | Logs collection |
+| **HTTP** (Recommended) | 4318 | `http://localhost:4318` | Metrics collection |
+| **gRPC** | 4317 | `http://localhost:4317` | Metrics collection |
+| **HTTP** (Recommended) | 4328 | `http://localhost:4328` | Logs collection |
+| **gRPC** | 4327 | `http://localhost:4327` | Logs collection |
 
 > **Note**: The agent supports OpenTelemetry metrics, logs, and traces, but this guide focuses on tracing configuration.
 
@@ -108,6 +108,8 @@ Use the `st-agent otel` command to manage OpenTelemetry settings. On Windows, ru
     ```bash
     sudo st-agent otel enable --type traces
     ```
+
+To receive metrics or logs as well, run the same command with `--type metrics` or `--type logs`, or use `--type all` to enable every signal.
 
 ##### 2. Configure Token Groups
 
@@ -182,6 +184,8 @@ Map your application service names to token groups:
     sudo systemctl restart sematext-agent
     ```
 
+    `sematext-agent` is the service wrapper that starts and stops the agent. The agent process itself logs to the journald unit `spm-monitor-st-agent` (see [View Agent Logs](#view-agent-logs)).
+
 === "Windows"
 
     ```cmd
@@ -219,6 +223,8 @@ You can configure custom receiver ports if needed:
     sudo st-agent otel receivers set --type traces --protocol http --port 4338
     ```
 
+`--type` also accepts `metrics` and `logs` to change those receivers' ports.
+
 ### Docker
 
 Configure OpenTelemetry tracing by setting environment variables in your Docker container.
@@ -235,6 +241,7 @@ For token groups, use this pattern:
 docker run -d \
   --name sematext-agent \
   -e INFRA_TOKEN=your-infra-token \
+  -e REGION=US \
   -e OTEL_ENABLED=true \
   -e OTEL_TRACES_ENABLED=true \
   -e OTEL_WEB_SERVICES_TOKEN_GROUP_TRACES_TOKEN=your-traces-token \
@@ -245,7 +252,9 @@ docker run -d \
   sematext/agent:latest-4
 ```
 
-For metrics and logs support, also add:
+Set `REGION=EU` if your Sematext account is in the EU region.
+
+For metrics and logs support, also add these flags before the image name:
 ```bash
   -e OTEL_METRICS_ENABLED=true \
   -e OTEL_LOGS_ENABLED=true \
@@ -254,7 +263,7 @@ For metrics and logs support, also add:
   -p 4317:4317 \
   -p 4318:4318 \
   -p 4327:4327 \
-  -p 4328:4328 \
+  -p 4328:4328
 ```
 
 ##### Docker Compose Example
@@ -267,6 +276,7 @@ services:
     container_name: sematext-agent
     environment:
       - INFRA_TOKEN=your-infra-token
+      - REGION=US
       - OTEL_ENABLED=true
       - OTEL_TRACES_ENABLED=true
       - OTEL_WEB_SERVICES_TOKEN_GROUP_TRACES_TOKEN=your-traces-token
@@ -400,7 +410,7 @@ helm install sematext-agent sematext/sematext-agent \
 
 ##### Custom Receiver Endpoints
 
-For testing or development environments:
+`tracesReceiverUrl` changes where the agent sends traces. By default the agent sends them to the Sematext Cloud traces receiver for the configured `region`. This setting does not change the local OTLP receiver ports, which are set under `otel.traces.receiver`. Use it for testing, for example to send traces to a local OTLP backend such as Jaeger on its OTLP/HTTP port 4318. If the URL has no path, the agent appends `/api/v1/traces`.
 
 ```bash
 helm install sematext-agent sematext/sematext-agent \
@@ -416,6 +426,13 @@ helm install sematext-agent sematext/sematext-agent \
 ### Kubernetes (kubectl)
 
 For kubectl deployments, set environment variables in your deployment manifests.
+
+Create the namespace and the Secret that holds your Infra App token:
+
+```bash
+kubectl create namespace sematext
+kubectl create secret generic sematext-agent -n sematext --from-literal=infra-token=your-infra-token
+```
 
 ##### Deployment Example
 
@@ -444,6 +461,8 @@ spec:
             secretKeyRef:
               name: sematext-agent
               key: infra-token
+        - name: REGION
+          value: "US"  # or "EU"
         - name: OTEL_ENABLED
           value: "true"
         - name: OTEL_TRACES_ENABLED
@@ -669,12 +688,15 @@ View OpenTelemetry configuration and status:
 Test if the agent is accepting OTLP traces:
 
 ```bash
-# Test HTTP endpoint (recommended)
-curl -v http://localhost:4338/v1/traces
+# Test HTTP endpoint (recommended): POST an empty OTLP/JSON request
+curl -i -X POST http://localhost:4338/v1/traces \
+  -H "Content-Type: application/json" -d '{}'
 
-# Test gRPC endpoint (requires grpcurl)
-grpcurl -plaintext localhost:4337 list
+# Test that the gRPC port is open
+nc -zv localhost 4337
 ```
+
+The HTTP receiver accepts only `POST`. A plain `GET` returns `405 Method Not Allowed`, which still shows the port is open.
 
 ### View Agent Logs
 
