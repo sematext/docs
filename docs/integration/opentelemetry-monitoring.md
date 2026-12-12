@@ -1,73 +1,153 @@
-title: OpenTelemetry Monitoring
-description: Complete guide for integrating OpenTelemetry metrics with Sematext Cloud. Explore built-in dashboards, visualizations, and alert rules derived from OpenTelemetry metrics for end-to-end observability.
+title: OpenTelemetry Metrics
+description: Ship OpenTelemetry metrics to Sematext Cloud and get built-in reports and alert rules for HTTP, database connection pools, JVM, .NET, and Python runtimes. Covers setup, metric naming, required attributes, and the full list of metrics the reports use.
 
-OpenTelemetry metrics can be collected in two main ways: **zero-code** instrumentation and **manual** instrumentation. Zero-code instrumentation automatically collects common metrics such as request rate, latency, and error counts from supported frameworks and libraries without requiring any changes to your application code. It is quick to set up and ideal for gaining standard visibility out of the box. Manual instrumentation, on the other hand, gives developers full control over what metrics to collect and how to label them. It involves adding OpenTelemetry API calls directly in the code to emit custom metrics that reflect specific business or application logic. In short, zero code instrumentation provides convenience and standardization, while manual instrumentation offers flexibility and precision.
+Sematext Cloud stores OpenTelemetry metrics in an OpenTelemetry Monitoring App and gives you [built-in reports](#reports) and [default alert rules](#default-metric-alerts) for them. This page explains how to ship the metrics, how their names and attributes appear in Sematext, and which metrics each report needs.
 
-## Zero-Code (Automatic) Instrumentation - **Recommended**
-- **What it is**: Automatic metric collection with no code changes required
-- **What you get**: Pre-built dashboards, alerts, and reports that work out-of-the-box
-- **Maintenance**: Fully supported and maintained by our platform team
+## Send Metrics to Sematext
 
-## Manual Instrumentation - **Custom Implementation Required**
-- **What it is**: Hand-coded metric collection and custom business logic metrics
-- **What you get**: Complete control over what metrics are collected
-- **Important**: **You need to ensure that manually shipped OpenTelemetry metric names match the ones expected by zero-code instrumentation to take full advantage of built-in reports and default alert rules. Otherwise, you will need to create custom reports and alerts based on your custom metrics.**
+The built-in reports and alert rules read metrics in the format the [Sematext Agent](/docs/agents/sematext-agent/opentelemetry/) writes (see [Metric Naming](#metric-naming)). To get them:
 
-Metrics collected through zero-code instrumentation and used in out-of-the-box reports and alerts are listed below. If your SDK doesn’t support OpenTelemetry zero-code instrumentation, or if you choose to use manual instrumentation for full control over your metrics, we recommend that the metrics you ship from your application code match those in the list below to take advantage of out-of-the-box reports and alerts. However, if you prefer to ship additional metrics and create custom reports you can always use the [Chart Builder](/docs/dashboards/chart-builder/) or define your own [alert rules](/alerts/creating-metrics-alerts/).
+1. Create an OpenTelemetry Monitoring [App](/docs/guide/app-guide). The App creation flow shows the SDK setup for your language and the agent install command, with your App token filled in.
+2. Install the [Sematext Agent](/docs/agents/sematext-agent/opentelemetry/) with OpenTelemetry metrics enabled. It receives OTLP metrics on port `4318` (HTTP) and `4317` (gRPC).
+3. Point your application's OpenTelemetry SDK at the agent and turn on the metrics exporter:
 
-| Metric Name<br> Key *(Type)* *(Unit)* | Description |
-|---------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------|
-| HTTP Server Request Duration Count<br>**otel.http_server_request_duration.count** <br>*(long counter)* | Count of HTTP server request durations |
-| HTTP Server Request Duration Sum<br>**otel.http_server_request_duration.sum** <br>*(double counter)* *(milliseconds)* | Sum of HTTP server request durations |
-| HTTP Server Request Duration Max<br>**otel.http_server_request_duration.max** <br>*(double gauge)* *(milliseconds)* | Maximum HTTP server request duration |
-| HTTP Server Request Duration Bucket<br>**otel.http_server_request_duration.bucket** <br>*(long counter)* | Histogram bucket for HTTP server request durations |
-| HTTP Client Request Duration Max<br>**otel.http_client_request_duration.max** <br>*(double gauge)* *(milliseconds)* | Maximum HTTP client request duration |
-| HTTP Client Request Duration Sum<br>**otel.http_client_request_duration.sum** <br>*(double counter)* *(milliseconds)* | Sum of HTTP client request durations |
-| HTTP Client Request Duration Count<br>**otel.http_client_request_duration.count** <br>*(long counter)* | Count of HTTP client request durations |
-| HTTP Client Request Duration Bucket<br>**otel.http_client_request_duration.bucket** <br>*(long counter)* | Histogram bucket for HTTP client request durations |
-| Database Client Connection Count<br>**otel.db_client_connection_count** <br>*(long counter)* | Count of database client connections |
-| Database Client Connection Timeouts<br>**otel.db_client_connection_timeouts** <br>*(long counter)* | Count of database client connection timeouts |
-| Database Client Connection Wait Time Sum<br>**otel.db_client_connection_wait_time.sum** <br>*(double counter)* *(milliseconds)* | Sum of database client connection wait times |
-| Database Client Connection Wait Time Count<br>**otel.db_client_connection_wait_time.count** <br>*(long counter)* | Count of database client connection wait time measurements |
-| Database Client Connection Max<br>**otel.db_client_connection_max** <br>*(long gauge)* | Maximum database client connections |
-| Database Client Connection Pending Requests<br>**otel.db_client_connection_pending_requests** <br>*(long gauge)* | Number of pending database client connection requests |
-| Database Client Connection Create Time Sum<br>**otel.db_client_connection_create_time.sum** <br>*(double counter)* *(milliseconds)* | Sum of database client connection creation times |
-| Database Client Connection Create Time Count<br>**otel.db_client_connection_create_time.count** <br>*(long counter)* | Count of database client connection creation time measurements |
-| Database Client Connection Use Time Sum<br>**otel.db_client_connection_use_time.sum** <br>*(double counter)* *(milliseconds)* | Sum of database client connection use times |
-| Database Client Connection Use Time Count<br>**otel.db_client_connection_use_time.count** <br>*(long counter)* | Count of database client connection use time measurements |
-| JVM Memory Used<br>**otel.jvm_memory_used** <br>*(long gauge)* *(bytes)* | JVM memory currently used |
-| JVM Memory Committed<br>**otel.jvm_memory_committed** <br>*(long gauge)* *(bytes)* | JVM memory committed |
-| JVM Thread Count<br>**otel.jvm_thread_count** <br>*(long gauge)* | Number of JVM threads |
-| JVM Class Loaded<br>**otel.jvm_class_loaded** <br>*(long counter)* | Number of JVM classes loaded |
-| JVM Class Count<br>**otel.jvm_class_count** <br>*(long gauge)* | Current number of JVM classes |
-| JVM GC Duration Sum<br>**otel.jvm_gc_duration.sum** <br>*(double counter)* *(milliseconds)* | Sum of JVM garbage collection durations |
-| JVM GC Duration Max<br>**otel.jvm_gc_duration.max** <br>*(double gauge)* *(milliseconds)* | Maximum JVM garbage collection duration |
-| JVM Memory Used After Last GC<br>**otel.jvm_memory_used_after_last_gc** <br>*(long gauge)* *(bytes)* | JVM memory used after last garbage collection |
-| JVM CPU Recent Utilization<br>**otel.jvm_cpu_recent_utilization** <br>*(double gauge)* *(ratio)* | Recent JVM CPU utilization |
-| Process CPU Count<br>**otel.process_cpu_count** <br>*(long gauge)* | Number of process CPUs |
-| Process CPU Time<br>**otel.process_cpu_time** <br>*(double counter)* *(seconds)* | Process CPU time |
-| Process Memory Usage<br>**otel.process_memory_usage** <br>*(long gauge)* *(bytes)* | Process memory usage |
-| Process Thread Count<br>**otel.process_thread_count** <br>*(long gauge)* | Number of process threads |
-| Process Runtime .NET GC Collections Count<br>**otel.process_runtime_dotnet_gc_collections_count** <br>*(long counter)* | .NET garbage collection count |
-| Process Runtime .NET GC Objects Size<br>**otel.process_runtime_dotnet_gc_objects_size** <br>*(long gauge)* *(bytes)* | .NET garbage collection objects size |
-| Process Runtime .NET Assemblies Count<br>**otel.process_runtime_dotnet_assemblies_count** <br>*(long gauge)* | Number of .NET assemblies loaded |
-| Process Runtime .NET Exceptions Count<br>**otel.process_runtime_dotnet_exceptions_count** <br>*(long counter)* | .NET exceptions count |
-| Process Runtime CPython CPU Utilization<br>**otel.process_runtime_cpython_cpu_utilization** <br>*(double gauge)* *(ratio)* | CPython CPU utilization |
-| Process Runtime CPython CPU Time<br>**otel.process_runtime_cpython_cpu_time** <br>*(double counter)* *(seconds)* | CPython CPU time |
-| Process Runtime CPython Thread Count<br>**otel.process_runtime_cpython_thread_count** <br>*(long gauge)* | Number of CPython threads |
-| Process Runtime CPython Context Switches<br>**otel.process_runtime_cpython_context_switches** <br>*(long counter)* | CPython context switches count |
-| Process Runtime CPython Memory<br>**otel.process_runtime_cpython_memory** <br>*(long gauge)* *(bytes)* | CPython memory usage |
-| System Memory Usage<br>**otel.system_memory_usage** <br>*(long gauge)* *(bytes)* | System memory usage |
-| System Memory Utilization<br>**otel.system_memory_utilization** <br>*(double gauge)* *(ratio)* | System memory utilization |
-| System CPU Utilization<br>**otel.system_cpu_utilization** <br>*(double gauge)* *(ratio)* | System CPU utilization |
-| System Disk IO<br>**otel.system_disk_io** <br>*(long counter)* *(bytes)* | System disk I/O |
-| System Disk Operations<br>**otel.system_disk_operations** <br>*(long counter)* | System disk operations count |
-| System Network IO<br>**otel.system_network_io** <br>*(long counter)* *(bytes)* | System network I/O |
-| System Network Packets<br>**otel.system_network_packets** <br>*(long counter)* | System network packets count |
-| System Network Errors<br>**otel.system_network_errors** <br>*(long counter)* | System network errors count |
-| System Network Dropped Packets<br>**otel.system_network_dropped_packets** <br>*(long counter)* | System network dropped packets count |
-| System Network Connections<br>**otel.system_network_connections** <br>*(long gauge)* | Number of system network connections |
-| System Thread Count<br>**otel.system_thread_count** <br>*(long gauge)* | Number of system threads |
+```bash
+export OTEL_SERVICE_NAME=my-service
+export OTEL_METRICS_EXPORTER=otlp
+export OTEL_EXPORTER_OTLP_METRICS_ENDPOINT=http://localhost:4318/v1/metrics
+export OTEL_EXPORTER_OTLP_METRICS_PROTOCOL=http/protobuf
+```
+
+Some SDKs export traces by default but need `OTEL_METRICS_EXPORTER=otlp` before they export metrics. Per-language setup is in [OpenTelemetry SDKs](/docs/tracing/sdks/), and runnable examples are in the [sematext-otel-onboarding](https://github.com/sematext/sematext-otel-onboarding) repository.
+
+!!! note "Managed OTLP endpoint"
+    You can also send metrics straight to the [managed OTLP endpoint](/docs/guide/managed-otlp-endpoint/) with no agent. Those metrics keep their OpenTelemetry names (for example `http.server.request.duration.count`), so the built-in reports and default alert rules on this page do not show them. Chart them with the [Chart Builder](/docs/dashboards/chart-builder/) and alert on them with your own [alert rules](/docs/alerts/creating-metrics-alerts/).
+
+## Zero-Code or Manual Instrumentation
+
+**Zero-code instrumentation (recommended).** The OpenTelemetry agent or auto-instrumentation package for your language records HTTP, database client, and runtime metrics with no code changes. These are the metrics the built-in reports and alert rules use.
+
+**Manual instrumentation.** You call the OpenTelemetry metrics API from your code. Use it for business metrics, or when your language has no zero-code instrumentation. To make manually recorded metrics show up in the built-in reports, record them under the [OpenTelemetry metric names](#metrics-used-by-reports-and-alerts) listed below, with the [attributes](#attributes) the reports group by, and in the units given. Any other metric is stored as well, and you can chart it with the [Chart Builder](/docs/dashboards/chart-builder/) and alert on it with [alert rules](/docs/alerts/creating-metrics-alerts/).
+
+## Metric Naming
+
+The Sematext Agent stores each OpenTelemetry metric under a key built from its name:
+
+1. The prefix `otel.` is added.
+2. Dots, spaces, commas, and `=` in the name become underscores.
+3. Histograms are split into one key per field: `.count`, `.sum`, `.min` and `.max` (when the SDK reports them), and `.bucket`.
+
+For example, the histogram `http.server.request.duration` becomes `otel.http_server_request_duration.count`, `otel.http_server_request_duration.sum`, `otel.http_server_request_duration.max`, and `otel.http_server_request_duration.bucket`. The gauge `jvm.memory.used` becomes `otel.jvm_memory_used`.
+
+`.bucket` holds cumulative bucket counts, one series per upper bound in the `le` tag (rounded to two decimals, plus `le=+Inf`). The response time distribution charts use the default OpenTelemetry HTTP duration buckets (0.005 to 10 seconds). If you configure custom bucket boundaries, those charts can come out empty.
+
+Summary and exponential histogram metrics are not converted by the agent. Configure your SDK to export explicit-bucket histograms, which is the default in every OpenTelemetry SDK.
+
+### Attributes
+
+Data point attributes become tags, with dots replaced by underscores. For example, `http.response.status_code` becomes the `http_response_status_code` tag. The tags the built-in reports and alert rules use are:
+
+| Tag | OpenTelemetry attribute | Used for |
+|:--|:--|:--|
+| `service.name` | `service.name` resource attribute | Grouping every report and alert rule by service |
+| `os.host` | Set by the agent to the host it runs on | Filtering by host |
+| `http_response_status_code` | `http.response.status_code` | Status code breakdowns and error rates |
+| `http_request_method` | `http.request.method` | Client requests by method |
+| `http_route` | `http.route` | Grouping the HTTP latency alerts by route |
+| `le` | Histogram bucket upper bound | Response time distribution |
+| `db_client_connection_pool_name` | `db.client.connection.pool.name` | Connection pool charts |
+| `db_client_connection_state` | `db.client.connection.state` (`used`, `idle`) | Used vs idle connections |
+| `state`, `type`, `direction`, `generation`, `process_cpu_state` | Attributes of the runtime and system metrics | CPU state, memory type, disk and network direction, .NET GC generation |
+
+Of the resource attributes, the agent keeps `service.name`, and turns `process.runtime.name` and `process.runtime.version` into `runtime` and `runtime.version` tags. Set `service.name` (for example with `OTEL_SERVICE_NAME`) in every service: without it, the reports cannot tell services apart. See [OpenTelemetry Traces](/docs/integration/opentelemetry-traces/#servicename-one-name-every-signal) for why the same `service.name` should be used in traces, logs, and metrics.
+
+## Metrics Used by Reports and Alerts
+
+These are the metrics the built-in reports and default alert rules read. Zero-code instrumentation produces them. Which ones you get depends on your language and instrumentation library: HTTP metrics come from any language, database connection pool metrics from instrumented pools (for example HikariCP in Java), and the runtime metrics from the Java agent, the .NET runtime instrumentation, and the Python system metrics instrumentation.
+
+Units follow the OpenTelemetry semantic conventions: durations are in seconds, and the reports convert them to milliseconds for display.
+
+#### HTTP
+
+| Sematext key | OpenTelemetry metric | Unit | Description |
+|:--|:--|:--|:--|
+| `otel.http_server_request_duration.count`<br>`otel.http_server_request_duration.sum`<br>`otel.http_server_request_duration.max`<br>`otel.http_server_request_duration.bucket` | `http.server.request.duration` (histogram) | s | Duration of inbound HTTP requests. `.count` is the number of requests. |
+| `otel.http_client_request_duration.count`<br>`otel.http_client_request_duration.sum`<br>`otel.http_client_request_duration.max`<br>`otel.http_client_request_duration.bucket` | `http.client.request.duration` (histogram) | s | Duration of outbound HTTP requests. `.count` is the number of requests. |
+
+#### Database Connection Pools
+
+| Sematext key | OpenTelemetry metric | Unit | Description |
+|:--|:--|:--|:--|
+| `otel.db_client_connection_count` | `db.client.connection.count` | connections | Connections in the pool, by `db_client_connection_state` (`used`, `idle`) |
+| `otel.db_client_connection_max` | `db.client.connection.max` | connections | Maximum connections the pool allows |
+| `otel.db_client_connection_pending_requests` | `db.client.connection.pending_requests` | requests | Requests waiting for a connection |
+| `otel.db_client_connection_timeouts` | `db.client.connection.timeouts` | timeouts | Connection requests that timed out |
+| `otel.db_client_connection_wait_time.sum`<br>`otel.db_client_connection_wait_time.count` | `db.client.connection.wait_time` (histogram) | s | Time spent waiting for a connection from the pool |
+| `otel.db_client_connection_create_time.sum`<br>`otel.db_client_connection_create_time.count` | `db.client.connection.create_time` (histogram) | s | Time to open a new connection |
+| `otel.db_client_connection_use_time.sum`<br>`otel.db_client_connection_use_time.count` | `db.client.connection.use_time` (histogram) | s | Time between taking a connection from the pool and returning it |
+
+#### JVM
+
+| Sematext key | OpenTelemetry metric | Unit | Description |
+|:--|:--|:--|:--|
+| `otel.jvm_memory_used` | `jvm.memory.used` | bytes | Memory in use |
+| `otel.jvm_memory_committed` | `jvm.memory.committed` | bytes | Memory committed by the JVM |
+| `otel.jvm_memory_used_after_last_gc` | `jvm.memory.used_after_last_gc` | bytes | Memory in use after the most recent garbage collection |
+| `otel.jvm_gc_duration.sum`<br>`otel.jvm_gc_duration.max` | `jvm.gc.duration` (histogram) | s | Garbage collection pause duration |
+| `otel.jvm_thread_count` | `jvm.thread.count` | threads | Live threads |
+| `otel.jvm_class_loaded` | `jvm.class.loaded` | classes | Classes loaded since the JVM started |
+| `otel.jvm_class_count` | `jvm.class.count` | classes | Classes currently loaded |
+| `otel.jvm_cpu_recent_utilization` | `jvm.cpu.recent_utilization` | ratio | Recent CPU utilization of the JVM process |
+
+#### Process
+
+| Sematext key | OpenTelemetry metric | Unit | Description |
+|:--|:--|:--|:--|
+| `otel.process_cpu_count` | `process.cpu.count` | CPUs | CPUs available to the process |
+| `otel.process_cpu_time` | `process.cpu.time` | s | CPU time used by the process, by `process_cpu_state` |
+| `otel.process_memory_usage` | `process.memory.usage` | bytes | Physical memory (RSS) used by the process |
+| `otel.process_thread_count` | `process.thread.count` | threads | Threads in the process |
+
+#### .NET
+
+| Sematext key | OpenTelemetry metric | Unit | Description |
+|:--|:--|:--|:--|
+| `otel.process_runtime_dotnet_gc_collections_count` | `process.runtime.dotnet.gc.collections.count` | collections | Garbage collections, by `generation` |
+| `otel.process_runtime_dotnet_gc_objects_size` | `process.runtime.dotnet.gc.objects.size` | bytes | Size of objects on the managed heap |
+| `otel.process_runtime_dotnet_assemblies_count` | `process.runtime.dotnet.assemblies.count` | assemblies | Loaded assemblies |
+| `otel.process_runtime_dotnet_exceptions_count` | `process.runtime.dotnet.exceptions.count` | exceptions | Exceptions thrown |
+
+These names come from the `OpenTelemetry.Instrumentation.Runtime` package. The metrics built into .NET 9 and later use different names (`dotnet.*`) and do not appear in the .NET reports.
+
+#### Python (CPython)
+
+| Sematext key | OpenTelemetry metric | Unit | Description |
+|:--|:--|:--|:--|
+| `otel.process_runtime_cpython_cpu_utilization` | `process.runtime.cpython.cpu.utilization` | ratio | CPU utilization of the Python process |
+| `otel.process_runtime_cpython_cpu_time` | `process.runtime.cpython.cpu_time` | s | CPU time used by the Python process |
+| `otel.process_runtime_cpython_thread_count` | `process.runtime.cpython.thread_count` | threads | Python threads |
+| `otel.process_runtime_cpython_context_switches` | `process.runtime.cpython.context_switches` | switches | Voluntary and involuntary context switches |
+| `otel.process_runtime_cpython_memory` | `process.runtime.cpython.memory` | bytes | Python process memory, RSS and VMS |
+
+These names come from the `opentelemetry-instrumentation-system-metrics` package.
+
+#### System
+
+| Sematext key | OpenTelemetry metric | Unit | Description |
+|:--|:--|:--|:--|
+| `otel.system_cpu_utilization` | `system.cpu.utilization` | ratio | Host CPU utilization, by `state` |
+| `otel.system_memory_usage` | `system.memory.usage` | bytes | Host memory in use, by `state` |
+| `otel.system_memory_utilization` | `system.memory.utilization` | ratio | Host memory utilization |
+| `otel.system_disk_io` | `system.disk.io` | bytes | Disk bytes read and written, by `direction` |
+| `otel.system_disk_operations` | `system.disk.operations` | operations | Disk read and write operations, by `direction` |
+| `otel.system_network_io` | `system.network.io` | bytes | Network bytes received and transmitted, by `direction` |
+| `otel.system_network_packets` | `system.network.packets` | packets | Network packets, by `direction` |
+| `otel.system_network_errors` | `system.network.errors` | errors | Network errors |
+| `otel.system_network_dropped_packets` | `system.network.dropped_packets` | packets | Dropped network packets |
+| `otel.system_network_connections` | `system.network.connections` | connections | Network connections, by `state` |
+| `otel.system_thread_count` | `system.thread_count` | threads | Threads on the host |
+
+Node.js, Go, PHP, and Ruby services get the HTTP and database reports, but there are no runtime-specific reports for them yet.
 
 ## Reports
 
@@ -91,7 +171,7 @@ Provides HTTP service monitoring focused on request performance, reliability, an
 
 ##### Response Time Distribution
 
-- Categorizes requests into **fast** (<750ms), **moderate** (1-7.5s), and **slow** (>7.5s) buckets
+- Categorizes requests into **fast** (up to 750 ms), **moderate** (750 ms to 7.5 s), and **slow** (over 7.5 s) buckets
 - Helps identify if slowdowns affect all requests or specific segments
 - Enables capacity planning by understanding response time patterns
 
@@ -113,9 +193,9 @@ Request duration and latency analysis across all services
 
 ##### Response Time Distribution Analysis
 - **Response Time Comparison (server vs client requests)** - Categorizes both server and client requests into three performance tiers:
-  - **Fast** (<750ms) - Optimal performance range displayed in green tones
-  - **Moderate** (1-7.5s) - Acceptable performance range in orange tones
-  - **Slow** (>7.5s) - Concerning performance requiring attention in red/brown tones
+  - **Fast** (up to 750 ms) - Optimal performance range displayed in green tones
+  - **Moderate** (750 ms to 7.5 s) - Acceptable performance range in orange tones
+  - **Slow** (over 7.5 s) - Concerning performance requiring attention in red/brown tones
 - Enables identification of whether latency originates from server processing or client-side calls
 
 ##### Error Analysis
@@ -147,7 +227,7 @@ Monitor outbound HTTP requests made by your services
 
 #### Request Duration by Method
 - **HTTP Client Request Duration** - Tracks average response time for each HTTP method
-- Calculated as (sum/count) × 1000 for millisecond precision
+- Calculated as (sum/count) × 1000 to convert seconds to milliseconds
 
 #### Request Volume Analysis
 - **Client Request** bar chart - Shows request count distribution across HTTP methods
@@ -169,7 +249,7 @@ Monitor database connection pool health and query performance
 #### Connection Pool Overview
 - **Total Active Connections** - Current number of active database connections
 - **Connection Timeouts** - Count of connection timeout events
-- **Avg Response Time** - Average wait time for connection acquisition in milliseconds
+- **Avg Response Time** - Average time spent waiting for a connection from the pool, in milliseconds. This is connection wait time, not query execution time
 
 #### Pool Efficiency Metrics
 - **Pool Efficiency** - Displays used, idle, and total connections
@@ -209,7 +289,7 @@ Complete JVM runtime monitoring
 - **Loaded Classes** - Current count of loaded classes in JVM
 
 #### Detailed Charts
-- **Memory Utilization** - Stacked area chart showing used vs commited memory
+- **Memory Utilization** - Stacked area chart showing used vs committed memory
 - **GC Duration** - Bar chart displaying maximum garbage collection pause times
 - **Thread Count** - Line chart tracking thread count over time
 - **Class Count** - Line chart monitoring total loaded classes
@@ -244,8 +324,8 @@ System-level resource consumption tracking
 - **System CPU Utilization** - Area chart with gradient showing average CPU usage trends
 
 #### Memory Tracking
-- **Memory Usage** - Dual metric displaying memory usage vs memory utilization as percentage of commited memory
-- **System CPU Utilization** (Memory view) - Stacked area chart showing used vs free memory
+- **Memory Usage** - Dual metric displaying memory usage vs memory utilization as percentage of committed memory
+- **System Memory** - Stacked area chart showing used vs free memory (titled System CPU Utilization in the report)
 
 ![OTEL Monitoring Java System Resource](/docs/images/integrations/otel-monitoring-java-system-resource.png)
 
@@ -269,9 +349,9 @@ Track process CPU and memory utilization for .NET applications
 Monitor .NET garbage collection patterns and heap management
 
 #### Generation Collection Rates
-- **Gen 0 Collections** - Frequent, fast collections for short-lived objects (example: 15.9/min)
-- **Gen 1 Collections** - Medium-lived objects (example: 5.4/min)
-- **Gen 2 Collections** - Expensive collections for long-lived objects (example: 1.0/min)
+- **Gen 0 Collections** - Frequent, fast collections for short-lived objects
+- **Gen 1 Collections** - Medium-lived objects
+- **Gen 2 Collections** - Expensive collections for long-lived objects
   - High Gen2 rates indicate potential memory issues or large object heap problems
 - **Total Heap Occupied** - Current heap size in bytes
 
@@ -284,7 +364,7 @@ Monitor .NET garbage collection patterns and heap management
 
 ![OTEL Monitoring Dotnet Garbage Collection](/docs/images/integrations/otel-monitoring-dotnet-garbage-collection.png)
 
-### .Net-specific Asembly & Exceptions Report
+### .Net-specific Assembly & Exceptions Report
 
 Monitor assembly loading and exception patterns
 
@@ -320,7 +400,7 @@ CPython runtime performance monitoring
 Python process memory usage patterns
 
 #### Memory Overview
-- **Memory Usage** - Dual display showing pyhsical RAM usage vs virtual memory size
+- **Memory Usage** - Dual display showing physical RAM usage vs virtual memory size
 
 #### System Memory Analysis
 - **System Memory** - Stacked area chart with gradient showing used memory vs free memory
@@ -341,7 +421,7 @@ System-level performance and context switching
 - **System CPU Utilization by State** - Area chart breaking down CPU usage by state (user, system, idle, etc.)
 
 #### Disk Performance
-- **Disk** - Tracks I/O operations: Write vs Receive
+- **Disk** - Tracks disk I/O: Read vs Write
 - **Disk Operations** - Stacked area chart with gradient for write/read operations
 
 #### Network Monitoring
@@ -384,7 +464,7 @@ Process thread management and CPU analysis
 
 ## Default Metric Alerts
 
-Pre-configured [alert rules](/docs/guide/alerts-guide) will notify you about:
+Pre-configured [alert rules](/docs/guide/alerts-guide) will notify you about the conditions below. They are regular alert rules: you can change their thresholds, disable them, or add notification hooks in the App's alert rules.
 
 - **HTTP Server Error Rate Anomaly Alert**: Alerts when services exhibit abnormal spikes in 4xx/5xx HTTP response codes, indicating application issues, bad requests, or service degradation. 
 - **HTTP Client Error Rate Anomaly Alert**: Alerts when services experience abnormal spikes in 4xx/5xx errors from outbound HTTP calls to dependencies. Indicates issues with downstream services, API misconfigurations, or authentication problems affecting external integrations.
@@ -395,5 +475,5 @@ Pre-configured [alert rules](/docs/guide/alerts-guide) will notify you about:
 - **JVM Memory Pressure Alert**: Alerts when JVM memory utilization exceeds 85% of committed memory for 5 minutes, indicating potential memory exhaustion. Warns of approaching out-of-memory conditions that could cause application crashes or severe performance degradation.
 - **JVM Long Garbage Collection Pauses Alert**: Alerts when JVM garbage collection pauses exceed 1 second within a 5-minute window. Long GC pauses cause application freezes, request timeouts, and degraded user experience, often indicating memory pressure or inefficient memory usage patterns.
 - **High CPU Usage Alert**: Alerts when process CPU utilization exceeds 70% over a 10-minute period. Indicates compute resource saturation that can lead to request queueing, increased latency, and potential service instability.
-- **Database Query Performance Degradation Alert**: Alerts on anomalous increases in average database query execution time over a 10-minute window. Detects performance degradation from inefficient queries, missing indexes, lock contention, or database resource constraints before they cause widespread application slowdowns.
+- **Database Query Performance Degradation Alert**: Alerts on anomalous increases in average connection use time (`otel.db_client_connection_use_time`) over a 10-minute window. Use time is how long the application holds a connection taken from the pool, so it grows with slow queries, long transactions, lock contention, or database resource constraints.
 
