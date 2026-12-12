@@ -52,8 +52,8 @@ Date: December 12, 2026
 
 - **AI Agent Session and Prompt IDs**: Every AI Agent Watch event now carries the ID of the prompt that caused it, on every OS. A session's ID is now the AI agent's own, such as Claude Code's session ID or Codex's thread ID, so it no longer depends on the OS, and a resumed session keeps it.
 - **AI Agent Tool Call Timing on macOS and Windows**: A tool call is now timestamped when the tool starts instead of when it returns, as on Linux. A 3-second command spans 3 seconds and comes before the events it caused.
-- **Service Versions and Deploys**: Sematext Agent now reports what each process runs: the container image as the pod spec names it, the image ID, the Deployment revision, `service.version` from the OpenTelemetry environment variables, and the executable's build IDs. On Kubernetes the image used to come from the container runtime, which can name a different tag of the same image. Sematext Cloud uses these values to show each service instance's image and to detect deploys.
-- **API Radar Service Names Outside Kubernetes**: Outside Kubernetes, Sematext Agent now sends a process's `OTEL_SERVICE_NAME` with its API Radar data, so a service running on many hosts shows up as one service.
+- **Service Versions and Deploys**: Sematext Agent now reports what each process runs: the container image as the pod spec names it, the image ID, the Deployment revision, `service.version` from the OpenTelemetry environment variables, and the executable's build IDs. On Kubernetes the image used to come from the container runtime, which can name a different tag of the same image. Sematext Cloud uses these values to show each service instance's image and to [detect deploys](/docs/service-monitoring/services/deployments/#detected-deploys).
+- **API Radar Service Names Outside Kubernetes**: Outside Kubernetes, Sematext Agent now sends a process's `OTEL_SERVICE_NAME` with its API Radar data, so a service running on many hosts shows up as [one service](/docs/service-monitoring/services/#what-counts-as-a-service).
 
 ### Bug Fixes
 
