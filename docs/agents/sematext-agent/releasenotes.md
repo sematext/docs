@@ -39,6 +39,38 @@ NULL
 
 -->
 
+## Version 4.13.0
+
+Date: December 12, 2026
+
+### New Features
+
+- **OpenCode and pi on macOS, Windows, and WSL**: [AI Agent Watch](/docs/ai-agent-watch/) now supports the OpenCode (1.x and 2.x) and pi (1.6 or later) CLIs alongside Claude Code and Codex. Review their sessions, tool calls, file reads and writes, token usage, costs, and PII findings, and use [governance policies](/docs/ai-agent-watch/governance/policies/) to block their tool calls before they run. The same one-time setup covers all four; see [Setup instructions](/docs/ai-agent-watch/macos-windows/).
+- **Monitored LLM Accounts**: AI Agent Watch can now limit what it reports to your company's own Claude organizations and ChatGPT workspaces. Account owners and admins list them under **AI Agent Watch > Settings > LLM Accounts**. A session signed in to an unlisted account of the same vendor, such as a personal Claude login on a work laptop, is not sent to Sematext Cloud. A vendor with no accounts listed is not filtered, so nothing changes until you add one.
+
+### Improvements
+
+- **AI Agent Session and Prompt IDs**: Every AI Agent Watch event now carries the ID of the prompt that caused it, on every OS. A session's ID is now the AI agent's own, such as Claude Code's session ID or Codex's thread ID, so it no longer depends on the OS, and a resumed session keeps it.
+- **AI Agent Tool Call Timing on macOS and Windows**: A tool call is now timestamped when the tool starts instead of when it returns, as on Linux. A 3-second command spans 3 seconds and comes before the events it caused.
+- **Service Versions and Deploys**: Sematext Agent now reports what each process runs: the container image as the pod spec names it, the image ID, the Deployment revision, `service.version` from the OpenTelemetry environment variables, and the executable's build IDs. On Kubernetes the image used to come from the container runtime, which can name a different tag of the same image. Sematext Cloud uses these values to show each service instance's image and to [detect deploys](/docs/service-monitoring/services/deployments/#detected-deploys).
+- **API Radar Service Names Outside Kubernetes**: Outside Kubernetes, Sematext Agent now sends a process's `OTEL_SERVICE_NAME` with its API Radar data, so a service running on many hosts shows up as [one service](/docs/service-monitoring/services/#what-counts-as-a-service).
+
+### Bug Fixes
+
+- AI Agent Watch no longer shows a session as in progress forever after Sematext Agent stops or crashes under it. A stop now ends every open session, and after a crash the next start sends the ends the previous run saved.
+- Sematext Agent's eBPF programs now load on Fedora 44 and other distributions running kernel 7.1 or newer built with pahole 1.31. None loaded there, so Network Map and AI Agent Watch sent nothing and governance policies were not enforced.
+- Fixed Claude Code calls on Linux with a reply over 128 KB showing no model, the status `MODEL_NOT_FOUND`, and a cost of $0. Their model, service tier, and 1-hour cache writes are now reported.
+- On Linux, pi installed from npm now reports its own version instead of the version of `env`.
+- Resolved an issue where Kubernetes events were stored more than once, when an event repeated or expired or its batch was resent, and some were dropped in bursts.
+- Sematext Agent now keeps sending infra metrics to a service's Monitoring App when the service restarts with a new PID on a host outside Kubernetes, for example when needrestart restarts it after an unattended upgrade. They used to stop until Sematext Agent itself restarted, and since the Monitoring Agent's own metrics kept arriving, only the OS charts, such as CPU and memory, had a gap.
+
+### Packaging and Installation
+
+- On macOS and Windows, `st-agent ai-agent-watch install`, `check`, and `remove` now take all four AI CLIs when none is named. `install` used to set up only Claude Code and Codex.
+- The Windows MSI has a new **Set up AI Agent Watch** page, checked by default, that runs `install`. Uninstalling runs `remove`, which takes out what `install` wrote and keeps the user's own settings. It does not touch WSL distros, you need to run WSL install command yourself.
+- Windows MSI now also offers to keep the current settings or change them.
+- On macOS, `brew uninstall --zap sematext/tap/sematext-agent` now also takes AI Agent Watch out of the AI Agents. A plain `brew uninstall` leaves it in place, so run `sudo st-agent ai-agent-watch remove` before it.
+
 ## Version 4.7.0
 
 Date: November 20, 2026
@@ -93,10 +125,6 @@ Date: October 12, 2026
 ### Bug Fixes
 
 - An AI agent no longer shows up twice in AI Agent Watch, once with its version and once with an empty one. The version is now resolved before the session starts, so the first events of a session carry it too.
-
-### Action Required Changes
-
-- Governance enforcement is on by default. `st-agent.yml` is a package config file, so a host where `aiagent.enforcement.enabled: false` was set explicitly keeps that value after the upgrade and will not enforce policies until the line is removed.
 
 ### Packaging and Installation
 

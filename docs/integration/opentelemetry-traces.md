@@ -111,7 +111,6 @@ Pick names that hold up across signals:
 
 When your application logs through an OpenTelemetry SDK, log records written inside a span carry its `trace.id` and `span.id`. See [OpenTelemetry Logs](/docs/integration/opentelemetry-logs/). With those fields in place you can go from a log line to the full request it was part of, or search a service's logs for one `trace.id` to see everything that happened during a slow request.
 
-Use [Connected Apps](/docs/guide/connected-apps/) to link a Tracing App with the Logs and Monitoring Apps of the same service.
 
 ## Explore Your Traces
 
