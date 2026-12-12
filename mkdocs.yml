@@ -263,6 +263,11 @@ nav:
     - Integrations:
       - Overview: integration/index.md
       - AI Agents: integration/ai-agents.md
+      - OpenTelemetry:
+        - Overview: integration/opentelemetry.md
+        - Metrics: integration/opentelemetry-monitoring.md
+        - Logs: integration/opentelemetry-logs.md
+        - Traces: integration/opentelemetry-traces.md
       - Servers, Containers & Orchestration:
         - Infra: integration/infra.md
         - Kubernetes: integration/kubernetes.md
@@ -305,11 +310,6 @@ nav:
         - Express.js: integration/express.js.md
         - JVM: integration/jvm-integration.md
         - Node.js: integration/node.js.md
-        - OpenTelemetry: 
-          - Overview: integration/opentelemetry.md
-          - Metrics: integration/opentelemetry-monitoring.md
-          - Logs: integration/opentelemetry-logs.md
-          - Traces: integration/opentelemetry-traces.md
         - PHP: integration/php.md
       - CI/CD Tools:
         - GitHub Actions: integration/github-actions.md
