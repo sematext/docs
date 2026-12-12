@@ -1,5 +1,5 @@
 title: Sending Log Events to Sematext
-description: Send new log events to Sematext using Sematext Agent, Sematext API -compatible with Elasticsearch and OpenSearch- or syslog, and log shippers such as  Logstash, Fluentd, rsyslog, syslog-ng, Fluentbit and more
+description: Send new log events to Sematext using Sematext Agent, OpenTelemetry (OTLP), Sematext API -compatible with Elasticsearch and OpenSearch- or syslog, and log shippers such as  Logstash, Fluentd, rsyslog, syslog-ng, Fluentbit and more
 
 ## Logs Discovery
 
@@ -59,6 +59,33 @@ If you want to ship logs from additional hosts and containers to the same Logs A
 Furthermore, at any time, you can navigate to the Discovery screen to view the log sources and services identified across your infrastructure, from all the containers and hosts where the [Sematext Agent](/docs/agents/sematext-agent/) is installed. From this screen, you have the option to configure automatic log shipping or metrics without the need for any additional installations.
 
 ![Sematext Discovery](/docs/images/logs/sematext-discovery.png)
+
+## OpenTelemetry (OTLP)
+
+If your applications are instrumented with an OpenTelemetry SDK, ship their logs to Sematext over OTLP. Create an **OpenTelemetry Logs App** for them: like other typed Logs Apps, it comes with built-in reports and default alert rules. See [OpenTelemetry Logs](/docs/integration/opentelemetry-logs/) for what you get once logs arrive.
+
+There are two ways to get OTLP logs to Sematext:
+
+- **Managed OTLP endpoint**: your application sends OTLP directly to Sematext's hosted receiver. There is nothing to install on your hosts. See [Managed OTLP Endpoint](/docs/guide/managed-otlp-endpoint/).
+- **Sematext Agent as a local OTLP receiver**: your application sends OTLP to the [Sematext Agent](/docs/agents/sematext-agent/opentelemetry/), which forwards it to Sematext. Pick this if you also want host, container, and eBPF-based infrastructure monitoring.
+
+For the managed OTLP endpoint, this is the minimal configuration for logs:
+
+```bash
+export OTEL_EXPORTER_OTLP_ENDPOINT=https://otlp-receiver.sematext.com   # EU: https://otlp-receiver.eu.sematext.com
+export OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
+export OTEL_EXPORTER_OTLP_LOGS_HEADERS=X-API-TOKEN=<logs-app-token>
+export OTEL_SERVICE_NAME=my-service
+```
+
+The [Managed OTLP Endpoint](/docs/guide/managed-otlp-endpoint/) page covers gRPC, compression, and the `Authorization: Bearer` header form.
+
+Two things to get right:
+
+- **Use the endpoint for your account's region.** Tokens are region-bound, and a US token sent to the EU endpoint (or the other way around) drops data without returning an error.
+- **Use your Logs App's token.** Tracing, Logs, and Monitoring Apps each have their own token, and a Tracing App token will not authenticate logs.
+
+In most language SDKs, logs are not exported by auto-instrumentation alone: you connect your logging library to the OpenTelemetry SDK yourself. See the per-language pages under [OpenTelemetry SDKs](/docs/tracing/sdks/). Logs emitted inside a traced request carry `trace.id` and `span.id`, which let you jump between a trace and its logs. See [Connect Traces and Logs](/docs/integration/opentelemetry-traces/#connect-traces-and-logs).
 
 ## Custom Integration Options
 
