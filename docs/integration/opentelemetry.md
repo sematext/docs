@@ -5,10 +5,8 @@ OpenTelemetry is an observability framework that helps you collect data from you
 
 This page explains how to get your application's metrics, logs, and traces by using OpenTelemetry and [Sematext Agent](/docs/agents/sematext-agent) to ship these signals to Sematext Cloud. With support for [OpenTelemetry Tracing](/docs/tracing/), you can collect metrics, logs, and traces in a single platform, making it easy to correlate data across your applications. This unified view helps you monitor performance, troubleshoot issues, detect anomalies, and connect telemetry to [events](/docs/events) such as deployments or restarts. [Connected Apps](/docs/guide/connected-apps) link your Tracing, Logs, and Monitoring Apps so you can move between a service's traces, logs, and metrics for faster root-cause investigation.
 
-!!! tip "Already using OpenTelemetry? Migrate by changing the endpoint"
-    Sematext runs [managed OTLP endpoints](/docs/guide/managed-otlp-endpoint/) in the US and EU regions that accept traces, metrics, and logs over OTLP (HTTP or gRPC). If your applications are already instrumented with OpenTelemetry, whether they ship to another vendor, to Jaeger, or to your own Collector, you can move to Sematext Cloud without touching your instrumentation code: point `OTEL_EXPORTER_OTLP_ENDPOINT` at the Sematext endpoint and add your App token as a header. No local agent is required. See the [tracing migration guides](/docs/tracing/migration/) for vendor-specific steps.
-
-    The Sematext Agent flow described on this page additionally enables eBPF metrics, Network Map, and infrastructure monitoring on top of OTel shipping. You can mix both flows across services; pick whichever fits each part of your setup.
+!!! info "Don't want to run the agent? Already using OpenTelemetry?"
+    You can also ship OpenTelemetry telemetry directly to Sematext's [managed OTLP endpoint](/docs/guide/managed-otlp-endpoint/), no local agent required. The agent flow described on this page additionally enables eBPF metrics, Network Map, and infrastructure monitoring on top of OTel shipping; pick whichever fits your setup. If your applications already ship OpenTelemetry data elsewhere, you can migrate to Sematext Cloud without changing your instrumentation: point `OTEL_EXPORTER_OTLP_ENDPOINT` at the managed endpoint and add your App token as a header (see the [migration guides](/docs/tracing/migration/)).
 
 ## Why use OpenTelemetry with Sematext Cloud?
 
