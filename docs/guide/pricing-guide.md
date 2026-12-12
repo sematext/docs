@@ -1,7 +1,7 @@
 title: Pricing Guide
 description: This guide explains how Sematext Cloud's flexible and transparent pricing works, helping you manage costs effectively based on your needs.
 
-We offer flexible and transparent pricing for all of our four solutions: [Monitoring](/docs/monitoring/), [Logs](/docs/logs/), [Experience](/docs/experience/), and [Synthetics](/docs/synthetics/). This guide explains how our pricing works, helping you manage costs effectively based on your needs.
+We offer flexible and transparent pricing for all of our solutions: [Monitoring](/docs/monitoring/), [Logs](/docs/logs/), [Tracing](/docs/tracing/), [Experience](/docs/experience/), and [Synthetics](/docs/synthetics/), plus the [Service Monitoring](/docs/service-monitoring/), [AI Agent Watch](/docs/ai-agent-watch/), and [Audit Trail](/docs/guide/audit-trail/) add-ons. This guide explains how our pricing works, helping you manage costs effectively based on your needs.
 
 **Useful Links:**
 
@@ -12,7 +12,7 @@ We offer flexible and transparent pricing for all of our four solutions: [Monito
 
 ## Apps and Plans
 
-For each of the four solutions, you can create multiple [Apps](/docs/guide/app-guide/). Apps act as containers for your data. Every App is isolated and standalone, each App can have a different plan and other attributes that affect cost. This allows you to customize costs for each App individually and control the overall spend. For each App you can change the following:
+For each solution, you can create multiple [Apps](/docs/guide/app-guide/). Apps act as containers for your data. Every App is isolated and standalone, each App can have a different plan and other attributes that affect cost. This allows you to customize costs for each App individually and control the overall spend. For each App you can change the following:
 
 - [Logs](https://sematext.com/pricing/#logs) Apps: 
     - Plan
@@ -25,6 +25,10 @@ For each of the four solutions, you can create multiple [Apps](/docs/guide/app-g
 - [Monitoring Apps](https://sematext.com/pricing/) for service-specific integrations:
     - Plan
     - Number of agents
+    - Data retention duration
+- [Tracing](https://sematext.com/pricing/#tracing) Apps:
+    - Plan
+    - Daily span volume
     - Data retention duration
 - [Experience](https://sematext.com/pricing/#experience) Apps:
     - Plan
@@ -43,7 +47,11 @@ Refer to our [cost calculator](https://sematext.com/cost-calculator/) to estimat
 
 Custom plans and pricing is available. Contact our [Customer Success Manager](https://calendly.com/sean-monahan-sematext/meeting) to discuss anything Sematext related and for custom plans.
 
-All of our plans include support via live chat and email. For Standard and Pro Plans, we also provide phone support and a dedicated account manager for any questions about Sematext, such as pricing, best practices, and demos.
+All of our plans include support via live chat and email. Standard and Pro plans also include a dedicated account manager for any questions about Sematext, such as pricing, best practices, and demos. Pro plans also include phone support.
+
+### Service Monitoring and AI Agent Watch Pricing
+
+[Service Monitoring](/docs/service-monitoring/) and [AI Agent Watch](/docs/ai-agent-watch/) are add-ons to [Infrastructure Monitoring](https://sematext.com/pricing/). Each one, when enabled, adds 60% of your Infrastructure Monitoring plan price. Both can be enabled or disabled at any time from your account settings.
 
 ### Audit Trail Pricing
 
