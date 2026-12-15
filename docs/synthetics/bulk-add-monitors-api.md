@@ -151,6 +151,7 @@ for (var i = 2; i <= sheet.getLastRow(); i++) {
       "monitorSSLExpiry": true,
       "monitorSSLChange": true,
       "allowInsecureSSL": false,
+      "ipVersion": "DUAL_STACK",
        "alertRule": {
         "schedule": [
             {

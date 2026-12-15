@@ -119,6 +119,8 @@ The HTTP monitor measures how long it takes to execute a single HTTP request and
 | **Ireland** (eu-west-1)        | 2a05:d018:156a:7606::/64                                     |
 | **Sao Paulo** (sa-east-1)      | 2600:1f1e:3c8:a701::/64                                      |
 
+HTTP monitors set to **IPv4 only** connect from the IPv4 addresses, **IPv6 only** monitors from the IPv6 subnets, and **Dual-stack** monitors from either, depending on the target's addresses. See [IP Version](/docs/synthetics/http-monitor/#ip-version).
+
 ### Where can I see if a certain device is supported for Browser monitors?
 You can simply type the name of your desired device into the _Device type_ dropdown while creating a monitor and see if a matching option will be displayed. You can also find the list of devices we support, as well as their specific properties, in the [Playwright code](https://github.com/microsoft/playwright/blob/main/packages/playwright-core/src/server/deviceDescriptorsSource.json).
 
