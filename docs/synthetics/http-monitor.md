@@ -9,7 +9,7 @@ The HTTP monitor sends a single HTTP request with its configured request setting
 
 * **Name** - Name of the monitor. Max length is 255 characters.
 * **HTTP Method** - HTTP Method.
-* **URL** - URL of the HTTP monitor of format `<http(s)>://hostname:port/path`.
+* **URL** - URL of the HTTP monitor of format `<http(s)>://hostname:port/path`. The hostname can also be an IP address. Write IPv6 addresses in square brackets, for example `https://[2001:db8::1]/health`.
 * **Interval** - Monitor execution interval. Supported intervals are 1m, 5m, 10m, 15m.
 * **Consecutive Runs** - Reruns the monitor immediately after a failure, with the option to retry up to five times before marking the run as failed, thus preventing intermittent issues from producing false positive alerts or affecting monitor availability.
 * **Locations** - List of locations to run the monitor.
@@ -36,6 +36,25 @@ By default, the HTTP monitor adds the headers below for all requests sent from t
 | `x-sematext-origin` | `synthetics` | Origin of the request. Can be used to identify Synthetics requests in the back end or filter the requests in a firewall. |
 | `x-sematext-synthetics-id` | `<run-id>` | Uniquely identifies this request. Can be used for tracing and correlation in the back end. |
 
+#### IP Version
+
+Choose which IP version the monitor connects over:
+
+* **Dual-stack** (default) - Connects the way a browser does: over IPv6 when the host has an IPv6 address, falling back to IPv4 when the IPv6 connection fails or does not answer quickly.
+* **IPv4 only** - Connects over IPv4 only. If the host has no IPv4 address (DNS `A` record), the run fails.
+* **IPv6 only** - Connects over IPv6 only. If the host has no IPv6 address (DNS `AAAA` record), the run fails.
+
+Every connection of a run uses the monitor's IP version, including redirects and the token request of [Bearer authentication](#bearer-access-token). Each run connects once and reports one result, so to track the IPv4 and IPv6 availability of a site separately, create two monitors, one set to **IPv4 only** and one set to **IPv6 only**.
+
+If the URL's hostname is an IP address, it has to match the IP version: an IPv4 address can't be used with **IPv6 only**, and an IPv6 address can't be used with **IPv4 only**.
+
+When a **Dual-stack** run falls back from IPv6 to IPv4, its connect time includes the failed IPv6 attempt. If a Dual-stack monitor shows high connect times, check whether the host is reachable over IPv6, or switch the monitor to **IPv4 only**.
+
+If your firewall only lets in requests from Sematext's addresses, allow the [IPv6 subnets](/docs/synthetics/faq/#what-are-the-ip-addresses-from-which-monitors-are-run) as well for **Dual-stack** and **IPv6 only** monitors.
+
+On [private locations](/docs/synthetics/private-locations/), the agent connects from its own network, so **IPv6 only** monitors need IPv6 connectivity in the agent's Docker container. Docker doesn't enable IPv6 on its networks by default, see [Docker's IPv6 guide](https://docs.docker.com/engine/daemon/ipv6/). Private agents released before this setting always connect as **Dual-stack**, so upgrade them to the latest version for **IPv4 only** and **IPv6 only** to take effect.
+
+Monitors created before this setting was introduced use **IPv4 only**, except monitors that run only from private locations, which use **Dual-stack**.
 
 #### Response Settings
 

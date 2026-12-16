@@ -117,7 +117,8 @@ curl -L -X POST 'https://apps.sematext.com/synthetics-api/api/apps/17174/monitor
     },
     "monitorSSLExpiry": true,
     "monitorSSLChange": true,
-    "allowInsecureSSL": false
+    "allowInsecureSSL": false,
+    "ipVersion": "DUAL_STACK"
 }'
 ```
 
@@ -497,6 +498,10 @@ curl -L -X PUT 'https://apps.eu.sematext.com/synthetics-api/api/apps/17174/monit
 | allowInsecureSSL | BOOLEAN | -- | SSL Certificate validation | YES |
 | | | true | Skip SSL Certificate validation | |
 | | | false | Validate SSL Certificates | |
+| ipVersion | STRING | -- | IP version the monitor connects over, see [IP Version](/docs/synthetics/http-monitor/#ip-version). Defaults to `DUAL_STACK` when creating a monitor. An update without it keeps the monitor's current value | NO - Optional |
+| | | DUAL_STACK | Connect over IPv6 or IPv4, the way a browser does | |
+| | | IPV4 | Connect over IPv4 only | |
+| | | IPV6 | Connect over IPv6 only | |
 
 ### API Reference: Browser Monitor
 
