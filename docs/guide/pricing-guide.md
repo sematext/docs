@@ -7,7 +7,7 @@ We offer flexible and transparent pricing for all of our solutions: [Monitoring]
 
 - [Cost Calculator](https://sematext.com/cost-calculator/)
 - [Plans and Prices](https://sematext.com/pricing/)
-- Reach out to our [Customer Success Manager](https://calendly.com/sean-monahan-sematext/meeting) to discuss pricing, custom plans, volume discounts, cost optimizations, or anything else.
+- Reach out to our [Customer Success Manager](https://calendar.app.google/R6JQdkqWq6J8qiXr7) to discuss pricing, custom plans, volume discounts, cost optimizations, or anything else.
 
 
 ## Apps and Plans
@@ -18,11 +18,11 @@ For each solution, you can create multiple [Apps](/docs/guide/app-guide/). Apps 
     - Plan
     - Daily log volume
     - Data retention duration
-- [Infrastructure Monitoring](https://sematext.com/pricing/) Apps:
+- [Infrastructure Monitoring](https://sematext.com/pricing/#infrastructure) Apps:
     - Plan
     - Number of hosts and containers
     - Data retention duration
-- [Monitoring Apps](https://sematext.com/pricing/) for service-specific integrations:
+- [Monitoring Apps](https://sematext.com/pricing/#integrations) for service-specific integrations:
     - Plan
     - Number of agents
     - Data retention duration
@@ -45,13 +45,13 @@ All App attributes, like plan, data retention, etc. can be changed up or down at
 
 Refer to our [cost calculator](https://sematext.com/cost-calculator/) to estimate costs for each solution based on your needs. The calculator sums up the total based on your selections and shows your estimated monthly charge. You can also explore detailed plans on the [pricing page](https://sematext.com/pricing/).
 
-Custom plans and pricing is available. Contact our [Customer Success Manager](https://calendly.com/sean-monahan-sematext/meeting) to discuss anything Sematext related and for custom plans.
+Custom plans and pricing is available. Contact our [Customer Success Manager](https://calendar.app.google/R6JQdkqWq6J8qiXr7) to discuss anything Sematext related and for custom plans.
 
 All of our plans include support via live chat and email. Standard and Pro plans also include a dedicated account manager for any questions about Sematext, such as pricing, best practices, and demos. Pro plans also include phone support.
 
 ### Service Monitoring and AI Agent Watch Pricing
 
-[Service Monitoring](/docs/service-monitoring/) and [AI Agent Watch](/docs/ai-agent-watch/) are add-ons to [Infrastructure Monitoring](https://sematext.com/pricing/). Each one, when enabled, adds 60% of your Infrastructure Monitoring plan price. Both can be enabled or disabled at any time from your account settings.
+[Service Monitoring](/docs/service-monitoring/) and [AI Agent Watch](/docs/ai-agent-watch/) are add-ons to [Infrastructure Monitoring](https://sematext.com/pricing/#infrastructure). Each one, when enabled, adds 60% of your Infrastructure Monitoring plan price. Both can be enabled or disabled at any time from your account settings.
 
 ### Audit Trail Pricing
 
