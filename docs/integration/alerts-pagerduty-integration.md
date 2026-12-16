@@ -27,7 +27,6 @@ If you are adding your integration to an existing service, click the name of the
 
 If you want to edit your integration, click on your service. Then in Integrations tab you can specify Incident Behavior of your service. In Settings tab you can specify the Escalation Policy, Notification Urgency and Alert Grouping settings for your service.
 
-Please refer to [PagerDuty's guide](https://www.pagerduty.com/docs/guides/sematext-spm-integration-guide/) on Sematext's integration of on-call schedules and escalation policies so that the right people are notified when events are triggered from our platform.
 
 ## **In Sematext**
 
