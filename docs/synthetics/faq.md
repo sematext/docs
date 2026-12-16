@@ -121,6 +121,19 @@ The HTTP monitor measures how long it takes to execute a single HTTP request and
 
 HTTP monitors set to **IPv4 only** connect from the IPv4 addresses, **IPv6 only** monitors from the IPv6 subnets, and **Dual-stack** monitors from either, depending on the target's addresses. See [IP Version](/docs/synthetics/http-monitor/#ip-version).
 
+### Do monitors support IPv6?
+Yes, HTTP monitors can connect over IPv6. Each HTTP monitor has an [IP Version](/docs/synthetics/http-monitor/#ip-version) setting:
+
+* **Dual-stack** (default for new monitors) - connects over IPv6 when the host has an IPv6 address, and falls back to IPv4 when the IPv6 connection fails or does not answer quickly.
+* **IPv4 only** - connects over IPv4 only.
+* **IPv6 only** - connects over IPv6 only. Use it to monitor hosts that are reachable only over IPv6, or to check that a host's IPv6 setup works.
+
+To track a site's IPv4 and IPv6 availability separately, create two HTTP monitors for the same URL, one set to **IPv4 only** and one set to **IPv6 only**. IPv6 addresses can be used in the URL directly, in square brackets, for example `https://[2001:db8::1]/health`.
+
+If your firewall only lets in requests from Sematext, allow the [IPv6 subnets](#what-are-the-ip-addresses-from-which-monitors-are-run) as well as the IPv4 addresses for **Dual-stack** and **IPv6 only** monitors. On [private locations](/docs/synthetics/private-locations/), **IPv6 only** monitors need IPv6 connectivity in the agent's Docker container.
+
+The IP Version setting is available for HTTP monitors only. Browser monitors don't have it.
+
 ### Where can I see if a certain device is supported for Browser monitors?
 You can simply type the name of your desired device into the _Device type_ dropdown while creating a monitor and see if a matching option will be displayed. You can also find the list of devices we support, as well as their specific properties, in the [Playwright code](https://github.com/microsoft/playwright/blob/main/packages/playwright-core/src/server/deviceDescriptorsSource.json).
 
