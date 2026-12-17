@@ -5,8 +5,6 @@ Sematext Cloud stores OpenTelemetry metrics in an OpenTelemetry Monitoring App a
 
 ## Send Metrics to Sematext
 
-The built-in reports and alert rules read metrics in the format the [Sematext Agent](/docs/agents/sematext-agent/opentelemetry/) writes (see [Metric Naming](#metric-naming)). To get them:
-
 1. Create an OpenTelemetry Monitoring [App](/docs/guide/app-guide). The App creation flow shows the SDK setup for your language and the agent install command, with your App token filled in.
 2. Install the [Sematext Agent](/docs/agents/sematext-agent/opentelemetry/) with OpenTelemetry metrics enabled. It receives OTLP metrics on port `4318` (HTTP) and `4317` (gRPC).
 3. Point your application's OpenTelemetry SDK at the agent and turn on the metrics exporter:
@@ -21,7 +19,7 @@ export OTEL_EXPORTER_OTLP_METRICS_PROTOCOL=http/protobuf
 Some SDKs export traces by default but need `OTEL_METRICS_EXPORTER=otlp` before they export metrics. Per-language setup is in [OpenTelemetry SDKs](/docs/tracing/sdks/), and runnable examples are in the [sematext-otel-onboarding](https://github.com/sematext/sematext-otel-onboarding) repository.
 
 !!! note "Managed OTLP endpoint"
-    You can also send metrics straight to the [managed OTLP endpoint](/docs/guide/managed-otlp-endpoint/) with no agent. Those metrics keep their OpenTelemetry names (for example `http.server.request.duration.count`), so the built-in reports and default alert rules on this page do not show them. Chart them with the [Chart Builder](/docs/dashboards/chart-builder/) and alert on them with your own [alert rules](/docs/alerts/creating-metrics-alerts/).
+    You can also send metrics straight to the [managed OTLP endpoint](/docs/guide/managed-otlp-endpoint/) with no agent.
 
 ## Zero-Code or Manual Instrumentation
 
@@ -476,4 +474,3 @@ Pre-configured [alert rules](/docs/guide/alerts-guide) will notify you about the
 - **JVM Long Garbage Collection Pauses Alert**: Alerts when JVM garbage collection pauses exceed 1 second within a 5-minute window. Long GC pauses cause application freezes, request timeouts, and degraded user experience, often indicating memory pressure or inefficient memory usage patterns.
 - **High CPU Usage Alert**: Alerts when process CPU utilization exceeds 70% over a 10-minute period. Indicates compute resource saturation that can lead to request queueing, increased latency, and potential service instability.
 - **Database Query Performance Degradation Alert**: Alerts on anomalous increases in average connection use time (`otel.db_client_connection_use_time`) over a 10-minute window. Use time is how long the application holds a connection taken from the pool, so it grows with slow queries, long transactions, lock contention, or database resource constraints.
-
