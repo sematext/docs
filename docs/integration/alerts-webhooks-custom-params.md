@@ -10,6 +10,7 @@ The following variables are supported:
  * **$applicationToken** - App token **IMPORTANT**: Anyone with access to your App token can access data in your App. Use $applicationToken only if you are sure there is no risk of the token getting compromised.
  * **$appName** - the name of the App the alert rule belongs to
  * **$alertRuleId** - the ID of the Alert Rule. It is the same in the alert notification and in its back-to-normal notification
+ * **$dedupKey** - a key that is the same in the alert notification, in its repeated notifications and in its back-to-normal notification. Each Group by value of an Alert Rule has its own key. See [Matching a back-to-normal notification to its alert](#matching-a-back-to-normal-notification-to-its-alert)
  * **$ruleType** - the type of the Alert Rule
  * **$title** - the name of the Alert Rule
  * **$priority** - the priority of the Alert Rule: `INFO`, `WARN`, `ERROR` or `CRITICAL`
@@ -53,14 +54,16 @@ For example, if you create a Heartbeat alert, grouped by `os.host`
 
 a parameter with the value `$params` is sent as `{'os.host':'web-1'}`, where `web-1` is the host that stopped sending heartbeats.
 
+The webhook payload also has the same values in the `filters` field, without adding a parameter for it. There they are written as `{os.host=web-1}`, and as `{}` when the alert rule has no Group by.
+
 ### Matching a back-to-normal notification to its alert
 
-Sematext does not send a separate ID for each alert occurrence. To recognize that a back-to-normal notification belongs to an earlier alert, for example to update one ticket per alert instead of opening a new one each time, build a key from **$alertRuleId** and, if the alert rule uses Group by, **$params**:
+Sematext does not send a separate ID for each alert occurrence. To recognize that a back-to-normal notification belongs to an earlier alert, for example to update one ticket per alert instead of opening a new one each time, use the `dedupKey` field of the webhook payload. It is sent without adding a parameter for it, and **$dedupKey** puts the same value into a parameter of your own. The key is the same in the alert notification, in its repeated notifications and in its back-to-normal notification, and each Group by value of an alert rule has its own key, for example `12345-678-353964d51e245e64`. Treat it as an opaque string:
 
  * When **$backToNormal** is **false**, look for an open ticket with that key. If there is none, create one and store the key on it.
  * When **$backToNormal** is **true**, find the open ticket with that key and update or close it.
 
-The same alert rule firing again after it went back to normal produces the same key, so match only open tickets. Do not use **$url** as the key, because it is different in each notification.
+The same alert rule firing again after it went back to normal sends the same key, so match only open tickets. Do not use **$url** as the key, because it is different in each notification.
 
 Not every alert is followed by a back-to-normal notification, so do not rely on it alone to close tickets:
 
