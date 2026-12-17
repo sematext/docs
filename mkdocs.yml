@@ -338,10 +338,10 @@ nav:
       - Mobile Apps:
         - Mobile Apps Logs: integration/mobile-apps-logs.md
       - Notification Hooks:
-        - AlertOps: integration/alerts-alertops-integration.md
-        - Big Panda: integration/alerts-bigpanda-integration.md
         - Custom Webhooks: integration/alerts-webhooks-integration.md
         - Custom Params: integration/alerts-webhooks-custom-params.md
+        - AlertOps: integration/alerts-alertops-integration.md
+        - Big Panda: integration/alerts-bigpanda-integration.md
         - Email: integration/alerts-email-integration.md
         - Google Chat: integration/alerts-googlechat-integration.md
         - Nagios: integration/alerts-nagios-integration.md
