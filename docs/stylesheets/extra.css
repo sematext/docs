@@ -891,6 +891,13 @@ pre {
   color: white !important;
 }
 
+/* Keep the active item's text white on hover/focus: the dark-mode hover rules
+   above turn it #00A3EF, the same color as its background */
+[data-md-color-scheme="slate"] .md-nav__item .md-nav__link--active:hover,
+[data-md-color-scheme="slate"] .md-nav__item .md-nav__link--active:focus {
+  color: white !important;
+}
+
 
 
 /* Custom header buttons */
