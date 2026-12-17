@@ -34,7 +34,8 @@ The $ruleType values are:
 * SYNTHETICS_RESULT_VALUE for Synthetic monitors
 * TRACES_VALUE for Tracing threshold alerts
 * TRACES_ANOMALY_VALUE for Tracing anomaly alerts
-* API_RADAR for Service Monitoring baseline threshold alerts
+* API_RADAR for Service Monitoring threshold alerts
+* API_RADAR_BASELINE for Service Monitoring baseline threshold alerts
 * AIAW_VALUE for AI Agent Watch threshold alerts
 * AIAW_BASELINE_VALUE for AI Agent Watch baseline threshold alerts
 
@@ -60,3 +61,9 @@ Sematext does not send a separate ID for each alert occurrence. To recognize tha
  * When **$backToNormal** is **true**, find the open ticket with that key and update or close it.
 
 The same alert rule firing again after it went back to normal produces the same key, so match only open tickets. Do not use **$url** as the key, because it is different in each notification.
+
+Not every alert is followed by a back-to-normal notification, so do not rely on it alone to close tickets:
+
+ * It is sent only when **Back To Normal** notifications are turned on in the alert rule.
+ * Synthetics SSL certificate expiry and certificate change alerts are single notifications with no back-to-normal.
+ * It may not be sent when the Group by value that alerted stops sending data, or when the alert rule is disabled or deleted while it is alerting.
