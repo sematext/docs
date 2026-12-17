@@ -68,5 +68,6 @@ The same alert rule firing again after it went back to normal sends the same key
 Not every alert is followed by a back-to-normal notification, so do not rely on it alone to close tickets:
 
  * It is sent only when **Back To Normal** notifications are turned on in the alert rule.
+ * It is not sent, and not sent later either, when the alert goes back to normal while notifications are turned off in the alert rule or outside the alert rule's schedule.
  * Synthetics SSL certificate expiry and certificate change alerts are single notifications with no back-to-normal.
  * It may not be sent when the Group by value that alerted stops sending data, or when the alert rule is disabled or deleted while it is alerting.
