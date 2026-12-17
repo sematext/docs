@@ -19,6 +19,11 @@ As mentioned in the introduction, an issue with your Browser monitor's User Jour
 - **Randomly, without any changes taking place recently** - The website you're monitoring could have changed in the meantime. Please review the User Journey described in your script manually in your browser and check for any deviations from it. If the issue persists and pops up intermittently, consider using the *consecutive runs* feature to re-run the monitor multiple times and only mark the run as failed if all those retries fail. This helps filter out connectivity issues and similar intermittent problems.
 
 
+### Ask your AI agent
+
+Open a failed run and click **Copy AI Prompt** in the **Troubleshoot this run** box at the top of the run details, then paste the prompt into your AI agent, such as Claude or Codex. Your AI agent reads the run through the [Sematext Cloud MCP Server](/docs/mcp/), including the script error, condition results, and screenshots, and can compare it with earlier runs and with the logs and traces from your backend. If you keep your scripts in a repository, you can ask your AI agent to fix the script there. See [Troubleshooting with Your AI Agent](/docs/synthetics/root-cause-discovery/overview/#troubleshooting-with-your-ai-agent).
+
+
 ### Double-check the element selectors manually
 
 When your script fails to interact with a certain element on the page, it's possible that the selector you're using to target the element is incorrect. You should manually double-check the selectors by inspecting the element on the page and comparing it with the selector in your script. In certain cases class names are such that they change every time the website is built, so keep that in mind when deciding on what to use when defining selectors.

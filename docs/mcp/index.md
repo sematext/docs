@@ -89,6 +89,10 @@ Setting up the MCP Server with your preferred AI agent can be done in under 5 mi
 
 Every alert in Sematext Cloud comes with a ready-made prompt for your AI agent. Open the alert, click **Copy AI Prompt** in the **Troubleshoot this alert** box, and paste the prompt into your AI agent. The prompt names the alert and links to it, and your AI agent uses the MCP Server to find out why the alert fired and shows you the evidence. See [Troubleshooting with Your AI Agent](/docs/alerts/alert-events/#troubleshooting-with-your-ai-agent).
 
+## Troubleshooting a Failed Synthetics Run
+
+Failed [Synthetics](../synthetics/index.md) monitor runs come with a ready-made prompt too. Open the failed run, click **Copy AI Prompt** in the **Troubleshoot this run** box, and paste the prompt into your AI agent. The prompt names the monitor and links to the run, and your AI agent uses the MCP Server to find out why the run failed and shows you the evidence. See [Troubleshooting with Your AI Agent](/docs/synthetics/root-cause-discovery/overview/#troubleshooting-with-your-ai-agent).
+
 
 
 ## Autofixer

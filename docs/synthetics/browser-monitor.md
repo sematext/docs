@@ -56,7 +56,9 @@ The browser, which executes the Browser monitor's script, logs any errors while 
 
 However, if the errors are such that the script can't properly execute, then the **Script Error** section will be displayed instead. If possible, the line in the script where the issue occurred will be highlighted and the stack trace will be displayed to aid you in diagnosing the issue.
 
-![Browser monitor script error](/docs/images/synthetics/browser-monitor-script-error.png)
+![Browser monitor script error](/docs/images/synthetics/browser-monitor-script-error.webp)
+
+To find out why a run failed, you can also hand the run to your AI agent: click **Copy AI Prompt** in the **Troubleshoot this run** box at the top of the run details, and paste the prompt into your AI agent. Your AI agent reads the run, including the script error and the `error.png` screenshot, through the [Sematext Cloud MCP Server](/docs/mcp/). See [Troubleshooting with Your AI Agent](/docs/synthetics/root-cause-discovery/overview/#troubleshooting-with-your-ai-agent).
 
 ## Web Vitals
 
