@@ -18,6 +18,8 @@ No agent installation is required and there is no need to change your applicatio
 
 The result of each run will be evaluated against the set of conditions which are specified when the monitor is created or edited. When a condition fails, the run is considered failed. On run failure, you will be alerted based on your configured [notification hooks](/docs/alerts/alert-notifications/).
 
+To find out why a run failed, open the failed run. Its **Troubleshoot this run** box gives you a prompt that hands the run to your AI agent through the [Sematext Cloud MCP Server](/docs/mcp/), and its **Troubleshoot** tab shows the metrics, logs, and traces from your backend around the time of the failure. See [Root Cause Discovery](/docs/synthetics/root-cause-discovery/overview/).
+
 
 ## Locations
 
