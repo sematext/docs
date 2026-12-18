@@ -115,7 +115,7 @@ The next sections provide the means to correlate alert events with other relevan
 
 The **Events** heatbar shows the alert events from this alert's App over the time range shown at the top of the panel. Each tile is a slice of that range, and a colored tile means at least one alert fired in that slice. Back-to-normal events are not counted. Hover over a tile to see its time range and how many alert events it holds, and click it to open the [Events](/docs/events/) view with the alert events from that slice.
 
-![Alert Events Heatbar](/docs/images/alerts/alert-event-alerts-heatbar.png)
+![Alert Events Heatbar](/docs/images/alerts/alert-event-alerts-heatbar.webp)
 
 ### Alert Events from this App and Connected Apps
 
@@ -138,4 +138,4 @@ This section gives you insights into the parameters and configurations of the al
 
 You can configure an alert rule by clicking the three vertical dots in the top right corner and selecting **Edit Alert Rule**.
 
-![Edit Alert Rule](/docs/images/alerts/alert-event-edit-rule-menu.png)
+![Edit Alert Rule](/docs/images/alerts/alert-event-edit-rule-menu.webp)
