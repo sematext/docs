@@ -136,7 +136,11 @@ nav:
       - Troubleshooting: service-monitoring/troubleshooting.md
     - Tracing:
       - Overview: tracing/index.md
-      - Service Map: service-map/index.md
+      - Service Map:
+        - Overview: service-map/index.md
+        - Live and Replay: service-map/live-and-replay.md
+        - Details Panels: service-map/details-panels.md
+        - Filters and Thresholds: service-map/filters-and-thresholds.md
       - Getting Started: tracing/getting-started.md
       - Creating a Tracing App: tracing/create-tracing-app.md
       - OpenTelemetry SDKs:
