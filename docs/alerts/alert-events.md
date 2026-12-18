@@ -111,15 +111,15 @@ Every type of alert has this box, with a few differences:
 
 The next sections provide the means to correlate alert events with other relevant observability data.
 
-### Sematext Events
+### Alert Events Heatbar
 
-A tile map of [Sematext Events](/docs/events/) that occurred around the time the alert was triggered. This map provides a visual representation of significant events reported by the agent and other sources that may correlate with the alert, helping to identify potential issues. You can click on specific tiles to switch to the events view and access detailed information about each event.
+The **Events** heatbar shows the alert events from this alert's App over the time range shown at the top of the panel. Each tile is a slice of that range, and a colored tile means at least one alert fired in that slice. Back-to-normal events are not counted. Hover over a tile to see its time range and how many alert events it holds, and click it to open the [Events](/docs/events/) view with the alert events from that slice.
 
-![Sematext Events](/docs/images/alerts/alert-event-sematext-events.png)
+![Alert Events Heatbar](/docs/images/alerts/alert-event-alerts-heatbar.png)
 
 ### Alert Events from this App and Connected Apps
 
-Below the Sematext Events, a chart provides a stacked view of alert events from the current App and any [Connected Apps](/docs/guide/connected-apps/). This chart visually represents how multiple alerts are interacting over time, helping you understand if other Apps are experiencing similar issues.
+Below the heatbar, a chart provides a stacked view of alert events from the current App and any [Connected Apps](/docs/guide/connected-apps/). This chart visually represents how multiple alerts are interacting over time, helping you understand if other Apps are experiencing similar issues.
 
 ![Alert Events Chart From Connected Apps](/docs/images/alerts/alert-event-events-chart.png)
 
@@ -138,4 +138,4 @@ This section gives you insights into the parameters and configurations of the al
 
 You can configure an alert rule by clicking the three vertical dots in the top right corner and selecting **Edit Alert Rule**.
 
-![Edit Alert Rule](/docs/images/alerts/alert-event-edit-rule.png)
+![Edit Alert Rule](/docs/images/alerts/alert-event-edit-rule-menu.png)
