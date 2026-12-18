@@ -3,10 +3,12 @@ description: Follow the Service Map live, or replay any past hour minute by minu
 
 Service Map always shows **one minute** of traffic. The timeline above the map picks which minute: the latest one (**Live**), or any minute in the past that your Tracing App's data retention covers (**Replay**).
 
-<video style="display:block; width:100%; height:auto;" controls preload="metadata" aria-label="Replaying an hour of the Service Map at 60x">
+<video style="display:block; width:100%; height:auto;" controls preload="metadata" aria-label="Using the Service Map timeline: filtering to one service, the day picker, the day strip, replay at 1x, 10x, and 60x, pausing, Live, and collapsing the timeline">
   <source src="/docs/images/tracing/service-map-replay.mp4" type="video/mp4" />
-  <a href="/docs/images/tracing/service-map-replay.mp4">Watch an hour of the Service Map replayed at 60x</a>.
+  <a href="/docs/images/tracing/service-map-replay.mp4">Watch the Service Map timeline in use</a>.
 </video>
+
+The video filters the map to one service so the bars show its error rate, then expands the timeline, hovers over a bar, moves to the previous day and back, drags the day strip to another hour, replays at 1×, 10×, and 60×, pauses, switches to Live, and collapses the timeline.
 
 ## The Timeline
 
@@ -22,7 +24,7 @@ Expanded, it adds:
 - **Time marks**: Every 10 minutes under the hour strip
 - **Playback speed**: 1×, 10×, or 60×
 
-Each bar's **height** is the number of spans in that slice of time, and its **color** is their error rate: blue with no errors, turning red as the error rate approaches your [critical error threshold](/docs/service-map/filters-and-thresholds/#customizing-thresholds). Hover over a bar to see its time range, span count, and error rate. The hatched part of a strip is time that hasn't happened yet.
+Each bar's **height** is the number of spans in that slice of time, and its **color** is their error rate: blue with no errors, purple at your healthy error threshold, and red at or above your [critical error threshold](/docs/service-map/thresholds/#service-error-rate). With every service counted, the bars show the error rate of all of them together, so a few failing services can turn the whole strip red: [filter](/docs/service-map/filters/) to the services you care about, or click a service to [focus](#focus-a-service) it, to see their own errors. Hover over a bar to see its time range, span count, and error rate. The hatched part of a strip is time that hasn't happened yet.
 
 Because the map follows only where the window rests, you can drag across the whole day without the map loading every minute along the way.
 
@@ -60,7 +62,7 @@ Clicking an edge focuses its two services the same way. Click an empty part of t
 
 ## Filters and the Timeline
 
-The **Service Name**, **os.host**, and **Resource Attributes** [filters](/docs/service-map/filters-and-thresholds/#filtering-the-map) also narrow what the strips count. The **Health Status**, **Performance Metrics**, and **Topology** filters judge a single minute's numbers, so they don't affect the strips. When one of them is active, an info icon next to the time says so.
+The **Service Name**, **os.host**, and **Resource Attributes** [filters](/docs/service-map/filters/) also narrow what the strips count. The **Health Status**, **Performance Metrics**, and **Topology** filters judge a single minute's numbers, so they don't affect the strips. When one of them is active, an info icon next to the time says so.
 
 ## Sharing a Point in Time
 
@@ -71,5 +73,6 @@ The minute the map shows is part of the page URL. Copy the URL to share exactly 
 - [Service Map Overview](/docs/service-map/)
 - [Live and Replay](/docs/service-map/live-and-replay/)
 - [Details Panels](/docs/service-map/details-panels/)
-- [Filters and Thresholds](/docs/service-map/filters-and-thresholds/)
+- [Filters](/docs/service-map/filters/)
+- [Thresholds](/docs/service-map/thresholds/)
 - [Traces Explorer](/docs/tracing/reports/explorer/)

@@ -20,17 +20,15 @@ Click the service name in the panel header for more actions on that service.
 
 ### Overview
 
-Expanded metrics for the selected service:
+The service's numbers for the minute, including two that the node on the map doesn't show (Request Count and Avg Latency):
 
-- Request Count
-- Error Rate
-- Avg Latency
-- P95 Latency
-- P99 Latency
+- **Request Count**: The approximate number of requests in the minute, where the node shows requests per second. Use it to judge how much an error rate means: 50% of 4 requests is 2 failed requests
+- **Error Rate**: Colored by your [service error rate thresholds](/docs/service-map/thresholds/#service-error-rate)
+- **Avg Latency**, **P95 Latency**, **P99 Latency**: Colored orange when at or above your [latency threshold](/docs/service-map/thresholds/#latency-threshold). Compare the average with P95 and P99: an average close to P99 means the whole service is slow, while an average far below P99 means most requests are fast and a few slow ones pull the tail up
 
 ### Latency Distribution
 
-Shows how request latencies are distributed (0-100 ms, 100-500 ms, 500-1000 ms, > 1000 ms), helping you understand whether latency issues affect all requests or just a tail. **See latency by endpoint** opens the service's endpoints in Service Monitoring.
+Shows how request latencies are distributed (0-100 ms, 100-500 ms, 500-1000 ms, > 1000 ms), helping you understand whether latency issues affect all requests or just a tail. **See latency by endpoint** opens the [service's endpoints in Service Monitoring](/docs/service-monitoring/services/service-page/#endpoints).
 
 ### Dependencies
 
@@ -92,5 +90,6 @@ Lists the most frequently called endpoints in this service-to-service communicat
 - [Service Map Overview](/docs/service-map/)
 - [Live and Replay](/docs/service-map/live-and-replay/)
 - [Details Panels](/docs/service-map/details-panels/)
-- [Filters and Thresholds](/docs/service-map/filters-and-thresholds/)
+- [Filters](/docs/service-map/filters/)
+- [Thresholds](/docs/service-map/thresholds/)
 - [Traces Explorer](/docs/tracing/reports/explorer/)

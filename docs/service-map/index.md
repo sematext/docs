@@ -73,7 +73,7 @@ Lines connecting nodes represent service-to-service dependencies discovered from
 | High Latency | Orange solid line | >= 500ms latency |
 | Errors Present | Red animated dashed line | Errors detected |
 
-The **Quick Guide** button in the header shows these indicators with your current thresholds.
+The **Quick Guide** button in the top-right corner of the page shows these indicators with your current [thresholds](/docs/service-map/thresholds/).
 
 ![Quick Guide](../images/tracing/service-map-quick-guide.webp)
 
@@ -86,15 +86,21 @@ Use the **Hierarchical** / **Organic** switch in the toolbar to choose how the m
 
 ### Navigating the Map
 
-- **Zoom and pan** with the mouse or trackpad, or use the **+**, **−**, and **fit view** buttons in the bottom-left corner
-- **Minimap**: The bottom-right corner shows the whole map. Click a service in the minimap to center and focus it
-- **Lock**: The lock button in the bottom-left corner unlocks the map so you can drag services around to rearrange them
+![Service Map navigation controls](../images/tracing/service-map-navigation.webp)
+
+Zoom and pan with the mouse or trackpad, or use the controls in the corners of the map:
+
+1. **Zoom in and out**: The **+** and **−** buttons in the bottom-left corner
+2. **Fit view**: Zooms and centers the map so every service fits on screen
+3. **Lock**: Unlocks the map so you can drag services around to rearrange them
+4. **Minimap**: The bottom-right corner shows the whole map. Click a service in the minimap to center and focus it
 
 ## Explore Service Map
 
 - [Live and Replay](/docs/service-map/live-and-replay/): Follow the latest minute, or scrub and replay any past hour at 1×, 10×, or 60×
 - [Details Panels](/docs/service-map/details-panels/): Click a service or dependency for quick actions, latency, dependencies, endpoints, errors, and instances
-- [Filters and Thresholds](/docs/service-map/filters-and-thresholds/): Focus the map on the services you care about and tune its health colors
+- [Filters](/docs/service-map/filters/): Focus the map on the services you care about
+- [Thresholds](/docs/service-map/thresholds/): Tune when services and dependencies turn orange or red
 
 ## Service Map vs. Network Map
 
@@ -127,4 +133,5 @@ Use **Service Map** when you need to understand how your application services in
 - [Service Monitoring](/docs/service-monitoring/)
 - [Service Map Live and Replay](/docs/service-map/live-and-replay/)
 - [Service Map Details Panels](/docs/service-map/details-panels/)
-- [Service Map Filters and Thresholds](/docs/service-map/filters-and-thresholds/)
+- [Service Map Filters](/docs/service-map/filters/)
+- [Service Map Thresholds](/docs/service-map/thresholds/)
