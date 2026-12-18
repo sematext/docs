@@ -111,19 +111,19 @@ Every type of alert has this box, with a few differences:
 
 The next sections provide the means to correlate alert events with other relevant observability data.
 
-#### Sematext Events
+### Sematext Events
 
 A tile map of [Sematext Events](/docs/events/) that occurred around the time the alert was triggered. This map provides a visual representation of significant events reported by the agent and other sources that may correlate with the alert, helping to identify potential issues. You can click on specific tiles to switch to the events view and access detailed information about each event.
 
 ![Sematext Events](/docs/images/alerts/alert-event-sematext-events.png)
 
-#### Alert Events from this App and Connected Apps
+### Alert Events from this App and Connected Apps
 
 Below the Sematext Events, a chart provides a stacked view of alert events from the current App and any [Connected Apps](/docs/guide/connected-apps/). This chart visually represents how multiple alerts are interacting over time, helping you understand if other Apps are experiencing similar issues.
 
 ![Alert Events Chart From Connected Apps](/docs/images/alerts/alert-event-events-chart.png)
 
-##### Alert Events Table
+### Alert Events Table
 
 A table follows the stacked view chart, listing alert events for both the current App and any connected Apps. Each row displays key details such as the alert type, alert rule name, triggered time, and priority. Two actions are available on each row:
 
