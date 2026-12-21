@@ -232,9 +232,9 @@ The repository includes:
 # Required
 export OTEL_SERVICE_NAME=your-service-name
 
-# Optional but recommended
-export OTEL_SERVICE_VERSION=1.0.0
-export OTEL_RESOURCE_ATTRIBUTES=environment=production,team=backend
+# Optional but recommended. There is no OTEL_SERVICE_VERSION variable:
+# set service.version here.
+export OTEL_RESOURCE_ATTRIBUTES=service.version=1.0.0,deployment.environment.name=production,team=backend
 ```
 
 ### Sampling Configuration
@@ -275,9 +275,8 @@ export OTEL_TRACES_SAMPLER_ARG=0.1
 Always include:
 ```bash
 export OTEL_RESOURCE_ATTRIBUTES=\
-environment=${ENV},\
 service.version=${VERSION},\
-deployment.environment=${ENVIRONMENT}
+deployment.environment.name=${ENVIRONMENT}
 ```
 
 ### Error Handling

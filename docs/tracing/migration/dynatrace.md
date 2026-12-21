@@ -111,7 +111,7 @@ wget https://github.com/open-telemetry/opentelemetry-java-instrumentation/releas
 # Explicit instrumentation configuration
 java -javaagent:opentelemetry-javaagent.jar \
   -Dotel.service.name=my-java-service \
-  -Dotel.resource.attributes=environment=production,team=backend \
+  -Dotel.resource.attributes=deployment.environment.name=production,team=backend \
   -Dotel.exporter.otlp.endpoint=http://localhost:4338 \
   -Dotel.exporter.otlp.protocol=http/protobuf \
   -jar my-application.jar
@@ -283,7 +283,7 @@ opentelemetry-bootstrap -a install
 
 # Environment configuration
 export OTEL_SERVICE_NAME=my-python-service
-export OTEL_RESOURCE_ATTRIBUTES=environment=production,team=data-science
+export OTEL_RESOURCE_ATTRIBUTES=deployment.environment.name=production,team=data-science
 export OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318
 export OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
 
@@ -457,7 +457,7 @@ Since Dynatrace OneAgent and OpenTelemetry instrumentation work differently, you
 # Configure OpenTelemetry to send to Sematext Agent
 export OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4338  # Sematext Agent HTTP endpoint for traces
 export OTEL_SERVICE_NAME=my-service
-export OTEL_RESOURCE_ATTRIBUTES=environment=production
+export OTEL_RESOURCE_ATTRIBUTES=deployment.environment.name=production
 
 # Keep OneAgent running (it operates independently)
 # OneAgent will continue sending to Dynatrace

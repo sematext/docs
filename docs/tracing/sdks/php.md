@@ -40,7 +40,7 @@ export OTEL_EXPORTER_OTLP_METRICS_HEADERS=X-API-TOKEN=<monitoring-app-token>
 export OTEL_EXPORTER_OTLP_LOGS_HEADERS=X-API-TOKEN=<logs-app-token>
 ```
 
-Tokens are region-bound: a US token sent to the EU endpoint is silently dropped.
+Tokens are region-bound: the other region's endpoint rejects a US token with HTTP `400` (and the reverse), which the exporter logs as a failed export.
 
 ### Sematext Agent
 
@@ -354,7 +354,7 @@ export OTEL_EXPORTER_OTLP_PROTOCOL=grpc
 # Sematext Agent
 export OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=http://localhost:4337
 # or managed endpoint, US region
-# export OTEL_EXPORTER_OTLP_ENDPOINT=https://otlp-receiver-grpc.sematext.com:443
+# export OTEL_EXPORTER_OTLP_ENDPOINT=https://otlp-grpc-receiver.sematext.com:443
 ```
 
 ## Troubleshooting

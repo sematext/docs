@@ -39,7 +39,7 @@ export OTEL_EXPORTER_OTLP_METRICS_HEADERS=X-API-TOKEN=<monitoring-app-token>
 export OTEL_EXPORTER_OTLP_LOGS_HEADERS=X-API-TOKEN=<logs-app-token>
 ```
 
-Tokens are region-bound: a US token sent to the EU endpoint is silently dropped.
+Tokens are region-bound: the other region's endpoint rejects a US token with HTTP `400` (and the reverse), which the exporter logs as a failed export.
 
 ### Sematext Agent
 
@@ -72,7 +72,7 @@ Set these for both flows:
 # service.name is what you see in Sematext
 export OTEL_SERVICE_NAME=my-dotnet-service
 # There is no OTEL_SERVICE_VERSION variable: set service.version here
-export OTEL_RESOURCE_ATTRIBUTES=service.version=1.0.0,deployment.environment=production
+export OTEL_RESOURCE_ATTRIBUTES=service.version=1.0.0,deployment.environment.name=production
 
 # Sematext stores counters and histograms as sent, so export deltas
 export OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE=delta
@@ -373,7 +373,7 @@ Use message templates (`{OrderId}`) rather than string interpolation: each place
 | Variable | Example | Purpose |
 |---|---|---|
 | `OTEL_SERVICE_NAME` | `checkout` | Service name shown in Sematext |
-| `OTEL_RESOURCE_ATTRIBUTES` | `service.version=1.2.3,deployment.environment=prod` | Extra resource attributes |
+| `OTEL_RESOURCE_ATTRIBUTES` | `service.version=1.2.3,deployment.environment.name=prod` | Extra resource attributes |
 | `OTEL_EXPORTER_OTLP_PROTOCOL` | `http/protobuf` or `grpc` | Wire protocol. Always set it, see above |
 | `OTEL_EXPORTER_OTLP_COMPRESSION` | `gzip` | Payload compression (`gzip` is the only option in .NET) |
 | `OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE` | `delta` | Required for correct counter and histogram charts |
@@ -402,7 +402,7 @@ export OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=http://localhost:4337
 export OTEL_EXPORTER_OTLP_METRICS_ENDPOINT=http://localhost:4317
 export OTEL_EXPORTER_OTLP_LOGS_ENDPOINT=http://localhost:4327
 # or managed endpoint, US region
-# export OTEL_EXPORTER_OTLP_ENDPOINT=https://otlp-receiver-grpc.sematext.com:443
+# export OTEL_EXPORTER_OTLP_ENDPOINT=https://otlp-grpc-receiver.sematext.com:443
 ```
 
 gRPC endpoints take no `/v1/<signal>` path.

@@ -114,7 +114,7 @@ wget https://github.com/open-telemetry/opentelemetry-java-instrumentation/releas
 # Replace DataDog agent
 java -javaagent:opentelemetry-javaagent.jar \
   -Dotel.service.name=my-service \
-  -Dotel.resource.attributes=environment=production,service.version=1.2.3 \
+  -Dotel.resource.attributes=deployment.environment.name=production,service.version=1.2.3 \
   -Dotel.exporter.otlp.endpoint=http://localhost:4338 \
   -Dotel.exporter.otlp.protocol=http/protobuf \
   -jar my-application.jar
@@ -182,7 +182,7 @@ opentelemetry-bootstrap -a install
 export OTEL_SERVICE_NAME=my-python-service
 export OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4338
 export OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
-export OTEL_RESOURCE_ATTRIBUTES=environment=production,service.version=1.2.3
+export OTEL_RESOURCE_ATTRIBUTES=deployment.environment.name=production,service.version=1.2.3
 
 # Run with auto-instrumentation
 opentelemetry-instrument python my_app.py
@@ -330,7 +330,7 @@ DD_TAGS=team:backend,owner:john
 **OpenTelemetry Equivalents:**
 ```bash
 OTEL_SERVICE_NAME=my-service
-OTEL_RESOURCE_ATTRIBUTES=environment=production,service.version=1.2.3,team=backend,owner=john
+OTEL_RESOURCE_ATTRIBUTES=deployment.environment.name=production,service.version=1.2.3,team=backend,owner=john
 OTEL_TRACES_SAMPLER=traceidratio
 OTEL_TRACES_SAMPLER_ARG=0.1
 ```

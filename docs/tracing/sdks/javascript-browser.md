@@ -335,7 +335,7 @@ export class TracingService {
 
 ### Attributes
 
-- Use the standard [OpenTelemetry attribute names](https://opentelemetry.io/docs/specs/semconv/) where one exists: `http.response.status_code` (not `http.status_code`), `url.full` (not `http.url`), `deployment.environment.name` (not `deployment.environment`). The instrumentations already set the HTTP ones for you.
+- Use the standard [OpenTelemetry attribute names](https://opentelemetry.io/docs/specs/semconv/) where one exists: `http.response.status_code` (not `http.status_code`), `url.full` (not `http.url`), `deployment.environment.name` (not `deployment.environment.name`). The instrumentations already set the HTTP ones for you.
 - Prefix your own attributes with your app or company name (`app.user.id`, `app.cart.items`) so they cannot clash with future standard names.
 - Never put passwords, tokens, session IDs or personal data in span names or attributes. Anyone who can read your traces will see them.
 - Keep span names low-cardinality: `dashboard.load-user`, not `load user 4711`. Put the ID in an attribute.

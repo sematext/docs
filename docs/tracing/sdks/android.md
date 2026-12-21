@@ -37,7 +37,7 @@ A mobile app ships straight to the [managed OTLP endpoint](/docs/guide/managed-o
 The agent appends `/v1/traces`, `/v1/metrics`, and `/v1/logs` to the endpoint.
 
 !!! warning "Region matters"
-    Tokens are region-bound. A US-region token sent to the EU endpoint (or vice versa) silently drops data. Use the endpoint of the region your Sematext account is in.
+    Tokens are region-bound. A US-region token sent to the EU endpoint (or vice versa) is rejected with HTTP `400` and no data is stored. Use the endpoint of the region your Sematext account is in.
 
 ## Installation
 
@@ -133,7 +133,7 @@ class MyApplication : Application() {
                     }
                 }
                 resource {
-                    put("deployment.environment", if (BuildConfig.DEBUG) "development" else "production")
+                    put("deployment.environment.name", if (BuildConfig.DEBUG) "development" else "production")
                 }
             }
         }.onFailure {
@@ -158,7 +158,7 @@ Register the class in `AndroidManifest.xml` and make sure the app can reach the 
 
 `initialize()` returns an `OpenTelemetryRum`. Its `openTelemetry` property is a regular OpenTelemetry Java API object, which you use for [manual instrumentation](#manual-instrumentation), metrics, and logs.
 
-`deployment.environment` is optional. The [Service Map filters](/docs/service-map/filters/) use it to filter services by environment. Newer OpenTelemetry semantic conventions rename it to `deployment.environment.name`, which Sematext does not read yet, so set `deployment.environment`.
+`deployment.environment.name` is optional: it records where the app runs, such as `production` or `staging`.
 
 To ship only some signals, call `disableTracing()`, `disableMetrics()`, or `disableLogging()` inside the `initialize` block and leave out that signal's token. If you don't, the agent still exports the signal and the request is rejected for lack of a token.
 
