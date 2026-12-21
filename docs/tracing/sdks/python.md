@@ -103,7 +103,7 @@ tracer_provider = trace.get_tracer_provider()
 
 # Configure OTLP exporter
 otlp_exporter = OTLPSpanExporter(
-    endpoint="http://localhost:4338",
+    endpoint="http://localhost:4338/v1/traces",
     headers={}
 )
 
@@ -298,7 +298,7 @@ from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExport
 
 # HTTP with custom headers
 otlp_exporter = OTLPSpanExporter(
-    endpoint="http://localhost:4338",
+    endpoint="http://localhost:4338/v1/traces",
     headers={"authorization": "Bearer token"},
     timeout=30
 )

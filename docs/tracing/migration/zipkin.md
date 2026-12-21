@@ -267,7 +267,7 @@ ctx := context.Background()
 
 // Create OTLP exporter
 exporter, err := otlptracehttp.New(ctx,
-    otlptracehttp.WithEndpoint("http://localhost:4338"),
+    otlptracehttp.WithEndpointURL("http://localhost:4338/v1/traces"),
 )
 
 // Create tracer provider

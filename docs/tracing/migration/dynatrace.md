@@ -179,7 +179,7 @@ builder.Services.AddOpenTelemetry()
         .AddSqlClientInstrumentation()
         .AddOtlpExporter(options =>
         {
-            options.Endpoint = new Uri("http://localhost:4318/v1/traces");
+            options.Endpoint = new Uri("http://localhost:4338/v1/traces");
         }));
 
 // Custom instrumentation
@@ -284,7 +284,9 @@ opentelemetry-bootstrap -a install
 # Environment configuration
 export OTEL_SERVICE_NAME=my-python-service
 export OTEL_RESOURCE_ATTRIBUTES=environment=production,team=data-science
-export OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318
+export OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=http://localhost:4338/v1/traces
+export OTEL_EXPORTER_OTLP_METRICS_ENDPOINT=http://localhost:4318/v1/metrics
+export OTEL_EXPORTER_OTLP_LOGS_ENDPOINT=http://localhost:4328/v1/logs
 export OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
 
 # Run with auto-instrumentation

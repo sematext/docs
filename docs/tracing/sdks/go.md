@@ -50,7 +50,7 @@ func initTracer() func(context.Context) error {
     // Endpoint, headers and protocol are also readable from the standard
     // OTEL_EXPORTER_OTLP_* environment variables — see Configuration below.
     exporter, err := otlptracehttp.New(ctx,
-        otlptracehttp.WithEndpointURL("http://localhost:4338"),
+        otlptracehttp.WithEndpointURL("http://localhost:4338/v1/traces"),
     )
     if err != nil {
         log.Fatalf("Failed to create exporter: %v", err)
@@ -584,7 +584,7 @@ func initMeter(res *resource.Resource) func(context.Context) error {
     // Note the port: the Sematext Agent listens for metrics on 4318,
     // separately from traces on 4338.
     exporter, err := otlpmetrichttp.New(ctx,
-        otlpmetrichttp.WithEndpointURL("http://localhost:4318"),
+        otlpmetrichttp.WithEndpointURL("http://localhost:4318/v1/metrics"),
     )
     if err != nil {
         log.Fatalf("Failed to create metric exporter: %v", err)
@@ -718,7 +718,7 @@ func initLogger(res *resource.Resource) func(context.Context) error {
 
     // Logs go to yet another Agent port: 4328.
     exporter, err := otlploghttp.New(ctx,
-        otlploghttp.WithEndpointURL("http://localhost:4328"),
+        otlploghttp.WithEndpointURL("http://localhost:4328/v1/logs"),
     )
     if err != nil {
         log.Fatalf("Failed to create log exporter: %v", err)
@@ -775,9 +775,9 @@ export OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
 
 # The Sematext Agent listens on a DIFFERENT PORT PER SIGNAL, so set each
 # endpoint rather than a single shared OTEL_EXPORTER_OTLP_ENDPOINT.
-export OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=http://localhost:4338
-export OTEL_EXPORTER_OTLP_METRICS_ENDPOINT=http://localhost:4318
-export OTEL_EXPORTER_OTLP_LOGS_ENDPOINT=http://localhost:4328
+export OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=http://localhost:4338/v1/traces
+export OTEL_EXPORTER_OTLP_METRICS_ENDPOINT=http://localhost:4318/v1/metrics
+export OTEL_EXPORTER_OTLP_LOGS_ENDPOINT=http://localhost:4328/v1/logs
 ```
 
 | Signal | Agent HTTP port | Agent gRPC port |

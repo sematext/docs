@@ -215,7 +215,7 @@ import (
 
 // Initialize tracer
 exporter, _ := otlptracehttp.New(context.Background(),
-    otlptracehttp.WithEndpoint("http://localhost:4338"))
+    otlptracehttp.WithEndpointURL("http://localhost:4338/v1/traces"))
 
 tp := trace.NewTracerProvider(
     trace.WithBatcher(exporter),

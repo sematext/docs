@@ -116,7 +116,7 @@ builder.Services.AddOpenTelemetry()
         .AddSource("YourApplication")
         .AddOtlpExporter(options =>
         {
-            options.Endpoint = new Uri("http://localhost:4338");
+            options.Endpoint = new Uri("http://localhost:4338/v1/traces");
             options.Protocol = OtlpExportProtocol.HttpProtobuf;
         }));
 
@@ -362,7 +362,7 @@ using var tracerProvider = Sdk.CreateTracerProviderBuilder()
         .AddService("console-app", "1.0.0"))
     .AddOtlpExporter(options =>
     {
-        options.Endpoint = new Uri("http://localhost:4338");
+        options.Endpoint = new Uri("http://localhost:4338/v1/traces");
         options.Protocol = OtlpExportProtocol.HttpProtobuf;
     })
     .Build();
@@ -461,7 +461,7 @@ builder.Services.AddOpenTelemetry()
         .AddSource("WorkerService")
         .AddOtlpExporter(options =>
         {
-            options.Endpoint = new Uri("http://localhost:4338");
+            options.Endpoint = new Uri("http://localhost:4338/v1/traces");
             options.Protocol = OtlpExportProtocol.HttpProtobuf;
         }));
 
@@ -481,7 +481,7 @@ host.Run();
     "ServiceName": "my-dotnet-service",
     "ServiceVersion": "1.0.0",
     "Otlp": {
-      "Endpoint": "http://localhost:4338",
+      "Endpoint": "http://localhost:4338/v1/traces",
       "Protocol": "HttpProtobuf"
     },
     "Sampling": {
@@ -505,7 +505,7 @@ builder.Services.AddOpenTelemetry()
         .AddHttpClientInstrumentation()
         .AddOtlpExporter(options =>
         {
-            options.Endpoint = new Uri(builder.Configuration["OpenTelemetry:Otlp:Endpoint"] ?? "http://localhost:4338");
+            options.Endpoint = new Uri(builder.Configuration["OpenTelemetry:Otlp:Endpoint"] ?? "http://localhost:4338/v1/traces");
             options.Protocol = Enum.Parse<OtlpExportProtocol>(
                 builder.Configuration["OpenTelemetry:Otlp:Protocol"] ?? "HttpProtobuf");
         }));

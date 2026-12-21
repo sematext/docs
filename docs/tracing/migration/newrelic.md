@@ -220,7 +220,7 @@ builder.Services.AddOpenTelemetry()
         .AddAspNetCoreInstrumentation()
         .AddOtlpExporter(options =>
         {
-            options.Endpoint = new Uri("http://localhost:4318/v1/traces");
+            options.Endpoint = new Uri("http://localhost:4338/v1/traces");
         }));
 ```
 
@@ -253,7 +253,9 @@ opentelemetry-bootstrap -a install
 
 # Environment configuration
 export OTEL_SERVICE_NAME="My Python App"
-export OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318
+export OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=http://localhost:4338/v1/traces
+export OTEL_EXPORTER_OTLP_METRICS_ENDPOINT=http://localhost:4318/v1/metrics
+export OTEL_EXPORTER_OTLP_LOGS_ENDPOINT=http://localhost:4328/v1/logs
 export OTEL_RESOURCE_ATTRIBUTES=environment=production,service.version=1.0
 
 # Run with auto-instrumentation
@@ -391,7 +393,9 @@ NEW_RELIC_LOG_LEVEL=info
 OpenTelemetry Equivalents:
 ```bash
 OTEL_SERVICE_NAME="My Application"
-OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318
+OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=http://localhost:4338/v1/traces
+OTEL_EXPORTER_OTLP_METRICS_ENDPOINT=http://localhost:4318/v1/metrics
+OTEL_EXPORTER_OTLP_LOGS_ENDPOINT=http://localhost:4328/v1/logs
 OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
 OTEL_RESOURCE_ATTRIBUTES=environment=production,service.version=1.0
 OTEL_LOG_LEVEL=info

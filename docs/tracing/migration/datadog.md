@@ -297,7 +297,7 @@ res := resource.NewWithAttributes(
 )
 
 exporter, err := otlptracehttp.New(ctx,
-    otlptracehttp.WithEndpoint("http://localhost:4338"),
+    otlptracehttp.WithEndpointURL("http://localhost:4338/v1/traces"),
 )
 
 tp := trace.NewTracerProvider(

@@ -35,7 +35,7 @@ const { OTLPTraceExporter } = require('@opentelemetry/exporter-trace-otlp-http')
 const sdk = new NodeSDK({
   serviceName: 'your-service-name',
   traceExporter: new OTLPTraceExporter({
-    url: 'http://localhost:4338',
+    url: 'http://localhost:4338/v1/traces',
   }),
   instrumentations: [getNodeAutoInstrumentations()],
 });
@@ -106,7 +106,7 @@ const sdk = new NodeSDK({
     [SemanticResourceAttributes.DEPLOYMENT_ENVIRONMENT]: 'production',
   }),
   traceExporter: new OTLPTraceExporter({
-    url: 'http://localhost:4338',
+    url: 'http://localhost:4338/v1/traces',
   }),
 });
 
@@ -195,7 +195,7 @@ const { OTLPTraceExporter } = require('@opentelemetry/exporter-trace-otlp-http')
 const sdk = new NodeSDK({
   serviceName: 'express-api',
   traceExporter: new OTLPTraceExporter({
-    url: 'http://localhost:4338',
+    url: 'http://localhost:4338/v1/traces',
   }),
   instrumentations: [getNodeAutoInstrumentations()],
 });
@@ -311,7 +311,7 @@ const sdk = new NodeSDK({
     new MongoDBInstrumentation()
   ],
   traceExporter: new OTLPTraceExporter({
-    url: 'http://localhost:4338',
+    url: 'http://localhost:4338/v1/traces',
   }),
 });
 ```
@@ -381,7 +381,7 @@ const sdk = new NodeSDK({
   serviceName: 'advanced-service',
   sampler: new TraceIdRatioBasedSampler(0.1), // 10% sampling
   traceExporter: new OTLPTraceExporter({
-    url: 'http://localhost:4338',
+    url: 'http://localhost:4338/v1/traces',
     headers: {
       'authorization': 'Bearer your-token'
     },
@@ -434,7 +434,7 @@ import { OTLPTraceExporter } from '@opentelemetry/exporter-trace-otlp-http';
 const sdk = new NodeSDK({
   serviceName: 'typescript-service',
   traceExporter: new OTLPTraceExporter({
-    url: 'http://localhost:4338',
+    url: 'http://localhost:4338/v1/traces',
   }),
   instrumentations: [getNodeAutoInstrumentations()],
 });

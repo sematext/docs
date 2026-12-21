@@ -35,12 +35,14 @@ The agent exposes these default ports for OpenTelemetry traces:
 
 | Protocol | Port | Endpoint | Purpose |
 |----------|------|----------|---------|
-| **HTTP** (Recommended) | 4338 | `http://localhost:4338` | Trace collection |
+| **HTTP** (Recommended) | 4338 | `http://localhost:4338/v1/traces` | Trace collection |
 | **gRPC** | 4337 | `http://localhost:4337` | Trace collection |
-| **HTTP** (Recommended) | 4318 | `http://localhost:4338` | Metrics collection |
-| **gRPC** | 4317 | `http://localhost:4337` | Metrics collection |
-| **HTTP** (Recommended) | 4328 | `http://localhost:4338` | Logs collection |
-| **gRPC** | 4327 | `http://localhost:4337` | Logs collection |
+| **HTTP** (Recommended) | 4318 | `http://localhost:4318/v1/metrics` | Metrics collection |
+| **gRPC** | 4317 | `http://localhost:4317` | Metrics collection |
+| **HTTP** (Recommended) | 4328 | `http://localhost:4328/v1/logs` | Logs collection |
+| **gRPC** | 4327 | `http://localhost:4327` | Logs collection |
+
+For OTLP/HTTP, use the full URL above wherever an exporter takes an explicit endpoint, including the per-signal `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT`, `OTEL_EXPORTER_OTLP_METRICS_ENDPOINT` and `OTEL_EXPORTER_OTLP_LOGS_ENDPOINT` variables, which are used as written. Only the generic `OTEL_EXPORTER_OTLP_ENDPOINT` takes the bare `http://localhost:4338` and gets `/v1/<signal>` appended. Because it appends the path to the same host and port for every signal, it only suits an application that exports traces alone.
 
 > **Note**: The agent supports OpenTelemetry metrics, logs, and traces, but this guide focuses on tracing configuration.
 
