@@ -101,9 +101,9 @@ class MyApplication : Application() {
             ))
         
         // Ship traces directly to the Sematext managed OTLP receiver.
-        // US gRPC endpoint shown; for EU use https://otlp-receiver-grpc.eu.sematext.com:443
+        // US gRPC endpoint shown; for EU use https://otlp-grpc-receiver.eu.sematext.com:443
         val spanExporter = OtlpGrpcSpanExporter.builder()
-            .setEndpoint("https://otlp-receiver-grpc.sematext.com:443")
+            .setEndpoint("https://otlp-grpc-receiver.sematext.com:443")
             .addHeader("Authorization", "Bearer your-api-key")
             .build()
         
@@ -175,9 +175,9 @@ public class MyApplication extends Application {
             ));
         
         // Ship traces directly to the Sematext managed OTLP receiver.
-        // US gRPC endpoint shown; for EU use https://otlp-receiver-grpc.eu.sematext.com:443
+        // US gRPC endpoint shown; for EU use https://otlp-grpc-receiver.eu.sematext.com:443
         OtlpGrpcSpanExporter spanExporter = OtlpGrpcSpanExporter.builder()
-            .setEndpoint("https://otlp-receiver-grpc.sematext.com:443")
+            .setEndpoint("https://otlp-grpc-receiver.sematext.com:443")
             .addHeader("Authorization", "Bearer your-api-key")
             .build();
         
@@ -363,11 +363,11 @@ Android apps ship spans straight to the Sematext [managed OTLP endpoint](/docs/g
 
 | Region | gRPC endpoint | HTTP endpoint |
 |---|---|---|
-| US | `https://otlp-receiver-grpc.sematext.com:443` | `https://otlp-receiver.sematext.com` |
-| EU | `https://otlp-receiver-grpc.eu.sematext.com:443` | `https://otlp-receiver.eu.sematext.com` |
+| US | `https://otlp-grpc-receiver.sematext.com:443` | `https://otlp-receiver.sematext.com` |
+| EU | `https://otlp-grpc-receiver.eu.sematext.com:443` | `https://otlp-receiver.eu.sematext.com` |
 
 !!! warning "Region matters"
-    Tokens are region-bound. A US-region token sent to the EU endpoint (or vice versa) silently drops data. Match the endpoint to the region of the Sematext Cloud account that owns your App.
+    Tokens are region-bound. A US-region token sent to the EU endpoint (or vice versa) is rejected with HTTP `400` and no data is stored. Match the endpoint to the region of the Sematext Cloud account that owns your App.
 
 ## Performance Considerations
 

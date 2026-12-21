@@ -890,8 +890,8 @@ func initTracerGRPC() func(context.Context) error {
 gRPC endpoints carry no path. The URL scheme decides TLS: `https://` uses TLS, `http://` sends plaintext.
 
 ```bash
-# Managed OTLP endpoint (US; EU: https://otlp-receiver-grpc.eu.sematext.com:443)
-export OTEL_EXPORTER_OTLP_ENDPOINT=https://otlp-receiver-grpc.sematext.com:443
+# Managed OTLP endpoint (US; EU: https://otlp-grpc-receiver.eu.sematext.com:443)
+export OTEL_EXPORTER_OTLP_ENDPOINT=https://otlp-grpc-receiver.sematext.com:443
 export OTEL_EXPORTER_OTLP_TRACES_HEADERS=X-API-TOKEN=<tracing-app-token>
 
 # Sematext Agent

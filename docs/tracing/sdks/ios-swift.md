@@ -415,7 +415,7 @@ iOS apps ship spans straight to the Sematext [managed OTLP endpoint](/docs/guide
 | EU | `https://otlp-receiver.eu.sematext.com/v1/traces` |
 
 !!! warning "Region matters"
-    Tokens are region-bound. A US-region token sent to the EU endpoint (or vice versa) silently drops data. Match the endpoint to the region of the Sematext Cloud account that owns your App.
+    Tokens are region-bound. A US-region token sent to the EU endpoint (or vice versa) is rejected with HTTP `400` and no data is stored. Match the endpoint to the region of the Sematext Cloud account that owns your App.
 
 ## Performance Considerations
 

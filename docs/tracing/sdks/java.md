@@ -403,7 +403,7 @@ The `@WithSpan` and `@SpanAttribute` annotations also work with the starter.
 |---|---|---|---|
 | Managed, US | HTTP (default) | `OTEL_EXPORTER_OTLP_ENDPOINT=https://otlp-receiver.sematext.com` | Needs `X-API-TOKEN` |
 | Managed, EU | HTTP (default) | `OTEL_EXPORTER_OTLP_ENDPOINT=https://otlp-receiver.eu.sematext.com` | Needs `X-API-TOKEN` |
-| Managed, US / EU | gRPC | `https://otlp-receiver-grpc.sematext.com:443` / `https://otlp-receiver-grpc.eu.sematext.com:443` | Set `OTEL_EXPORTER_OTLP_PROTOCOL=grpc` |
+| Managed, US / EU | gRPC | `https://otlp-grpc-receiver.sematext.com:443` / `https://otlp-grpc-receiver.eu.sematext.com:443` | Set `OTEL_EXPORTER_OTLP_PROTOCOL=grpc` |
 | Sematext Agent | HTTP (default) | `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=http://localhost:4338/v1/traces` | |
 | Sematext Agent | gRPC | `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=http://localhost:4337` | Set `OTEL_EXPORTER_OTLP_PROTOCOL=grpc` |
 
@@ -450,7 +450,7 @@ OTEL_EXPORTER_OTLP_COMPRESSION=gzip
 ### No traces appearing
 
 - Check that `OTEL_SERVICE_NAME` is set and that the agent or SDK actually starts: the Java agent logs `opentelemetry-javaagent - version: ...` at startup.
-- Managed flow: check that the token belongs to a Tracing App and that the endpoint region matches your account's region. A US token sent to the EU endpoint is dropped without an error.
+- Managed flow: check that the token belongs to a Tracing App and that the endpoint region matches your account's region. A US token sent to the EU endpoint (or the reverse) is rejected: the agent logs `Failed to export ... spans. Server responded with HTTP status code 400`.
 - Agent flow: check that the Sematext Agent is running, that its traces receiver is enabled, and that the port in `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT` matches the protocol.
 
 ### Export errors for metrics or logs
