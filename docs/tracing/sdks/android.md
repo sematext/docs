@@ -14,7 +14,7 @@ The agent starts the OpenTelemetry Java SDK for you, wires up the OTLP exporters
 | Signal | Collected automatically | Sematext App |
 |---|---|---|
 | Traces | App startup, Activity and Fragment lifecycle, HTTP client calls (OkHttp, `HttpURLConnection`, with the [instrumentation modules](#http-client-instrumentation)) | Tracing App |
-| Logs | Crashes (`app.crash`), ANRs, slow and frozen frames (`app.jank`), network changes, session start and end, and `android.util.Log` calls with the [Log bridge](#logs) | Logs App |
+| Logs | Crashes (`app.crash`), ANRs (`device.anr`), slow and frozen frames (`app.jank`), network changes (`network.change`), session start and end, and `android.util.Log` calls with the [Log bridge](#logs) | Logs App |
 | Metrics | HTTP client request duration (`http.client.request.duration`) from the HTTP client instrumentation, plus any metrics you record | Monitoring App |
 
 Every span, log record, and metric carries the app's `service.name` (the app label from the manifest unless you override it) and `service.version` (the version name). Spans and log records also get device and OS attributes (`device.manufacturer`, `device.model.identifier`, `os.version`, `android.os.api_level`), `session.id`, and the current screen name.
@@ -262,7 +262,18 @@ How the metrics look in Sematext:
 
 Logs go to the Logs App whose token you set in the `logs { }` block. They come from three places.
 
-**Agent events.** Crashes, ANRs, slow and frozen frames, network changes, and session start and end are emitted as log records without any code. A crash record carries `exception.type`, `exception.message`, and `exception.stacktrace`.
+**Agent events.** Crashes, ANRs, slow and frozen frames, network changes, screen orientation changes, and session start and end are emitted as log records without any code. Each one is an OpenTelemetry event: its name is in the `eventName` field and its body is empty, so search by `eventName` rather than by message.
+
+| `eventName` | Emitted on |
+|---|---|
+| `app.crash` | Uncaught exception. Carries `exception.type`, `exception.message`, and `exception.stacktrace`. |
+| `device.anr` | Main thread blocked for 5 seconds or more |
+| `app.jank` | Slow or frozen frames in the last polling period |
+| `network.change` | Connectivity change (Wi-Fi, cellular, offline) |
+| `device.screen_orientation` | Rotation between portrait and landscape |
+| `session.start`, `session.end` | Session boundaries |
+
+For example, `eventName:"app.crash"` lists crashes, and `eventName:"app.crash" AND resource.service.version:"2.4.0"` narrows them to one release.
 
 **`android.util.Log` calls.** With the `android-log-library` and `android-log-agent` dependencies from step 1, `Log.v` through `Log.e` calls compiled into your app (not into third-party libraries) are also sent as log records. The tag goes into `android.log.tag`, and a `Throwable` passed to `Log.e` or `Log.w` adds the `exception.*` attributes. The calls still write to logcat as before.
 
@@ -291,7 +302,8 @@ How the logs look in Sematext:
 
 - The record body is the `message` field, and log record attributes are top-level fields.
 - Resource attributes are prefixed with `resource.`, for example `resource.service.name` and `resource.device.model.identifier`.
-- The agent and the `android.util.Log` bridge set a severity number but no severity text, so records have a `severityNumber` field and no `severity` field. Filter on `severityNumber`: 5 is debug, 9 info, 13 warn, 17 error (`severityNumber:>=17` for errors).
+- Severity is in two fields. `severityNumber` is the OpenTelemetry severity number, and `severity` is its name: `trace`, `debug`, `info`, `warn`, `error`, or `fatal`. The `android.util.Log` bridge sets only the number, and Sematext fills in `severity` from it, so `severity:error` finds `Log.e` calls. A severity text you set yourself with `setSeverityText()` is kept as is. The agent's events (crashes, ANRs, and the rest of the table above) carry no severity at all: find them by `eventName`.
+- An event's name is in `eventName`. Log records that are not events, such as `android.util.Log` calls, have no `eventName`.
 
 ## Configuration Options
 
