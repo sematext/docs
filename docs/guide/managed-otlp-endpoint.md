@@ -25,14 +25,14 @@ The two flows can also be mixed — different services in your stack can use dif
 | Region | Protocol | `OTEL_EXPORTER_OTLP_ENDPOINT` | `OTEL_EXPORTER_OTLP_PROTOCOL` |
 |---|---|---|---|
 | US | HTTP (default) | `https://otlp-receiver.sematext.com` | `http/protobuf` |
-| US | gRPC | `https://otlp-receiver-grpc.sematext.com:443` | `grpc` |
+| US | gRPC | `https://otlp-grpc-receiver.sematext.com:443` | `grpc` |
 | EU | HTTP (default) | `https://otlp-receiver.eu.sematext.com` | `http/protobuf` |
-| EU | gRPC | `https://otlp-receiver-grpc.eu.sematext.com:443` | `grpc` |
+| EU | gRPC | `https://otlp-grpc-receiver.eu.sematext.com:443` | `grpc` |
 
 Default to HTTP unless you have a specific reason for gRPC (lower per-payload overhead at high volume, etc.). The OpenTelemetry SDKs support both transparently — just pair the right endpoint URL with the matching `OTEL_EXPORTER_OTLP_PROTOCOL` value.
 
 !!! warning "Region matters"
-    Tokens are region-bound. A US-region token sent to the EU endpoint (or vice versa) silently drops data — no error, no rejection at the SDK level. Pick the endpoint that matches the region of the Sematext Cloud account that owns your Apps.
+    Tokens are region-bound. The other region's endpoint does not know your token and rejects every export with HTTP `400` (`receiver rejected the payload`), which the SDK logs as a failed export. Pick the endpoint that matches the region of the Sematext Cloud account that owns your Apps.
 
 ## Authentication
 
@@ -56,7 +56,14 @@ The `Bearer ` prefix itself is required and case-sensitive: a raw token in `Auth
 
 ## One token per App
 
-A Tracing App, a Logs App, and a Monitoring App in Sematext Cloud are three separate Apps, each with its own token. The OpenTelemetry HTTP exporter uses **per-signal headers** (`TRACES_HEADERS`, `LOGS_HEADERS`, `METRICS_HEADERS`), so you map each signal to the right App's token. Omit the header for a signal you're not shipping — the SDK just won't try to export it.
+A Tracing App, a Logs App, and a Monitoring App in Sematext Cloud are three separate Apps, each with its own token. The OpenTelemetry HTTP exporter uses **per-signal headers** (`TRACES_HEADERS`, `LOGS_HEADERS`, `METRICS_HEADERS`), so you map each signal to the right App's token.
+
+Leaving out the header for a signal does **not** stop the SDK from exporting it: by default `OTEL_TRACES_EXPORTER`, `OTEL_METRICS_EXPORTER` and `OTEL_LOGS_EXPORTER` are all `otlp`, and the receiver rejects the unauthenticated exports with HTTP `401`. To skip a signal, turn its exporter off:
+
+```bash
+export OTEL_METRICS_EXPORTER=none
+export OTEL_LOGS_EXPORTER=none
+```
 
 ## Full env-var block
 
@@ -67,21 +74,23 @@ A complete, ready-to-paste configuration for an EU account shipping all three si
 export OTEL_EXPORTER_OTLP_ENDPOINT=https://otlp-receiver.eu.sematext.com
 export OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
 
-# Per-signal token headers. Omit any line for a signal you're not shipping.
+# Per-signal token headers. For a signal you're not shipping, replace its line
+# with OTEL_<SIGNAL>_EXPORTER=none (e.g. OTEL_LOGS_EXPORTER=none).
 export OTEL_EXPORTER_OTLP_TRACES_HEADERS=X-API-TOKEN=<tracing-app-token>
 export OTEL_EXPORTER_OTLP_LOGS_HEADERS=X-API-TOKEN=<logs-app-token>
 export OTEL_EXPORTER_OTLP_METRICS_HEADERS=X-API-TOKEN=<monitoring-app-token>
 
 # Service identity — service.name is what you'll see in the UI.
 export OTEL_SERVICE_NAME=my-service
-export OTEL_SERVICE_VERSION=1.0.0
+# There is no OTEL_SERVICE_VERSION variable: set service.version here
+export OTEL_RESOURCE_ATTRIBUTES=service.version=1.0.0,deployment.environment=production
 ```
 
-With auto-instrumentation, this env block plus the SDK's auto-instrumentation hook is all you need to start producing traces and metrics. Logs require manual instrumentation in most language SDKs today — see the per-language pages under [OpenTelemetry SDKs](/docs/tracing/sdks/).
+With auto-instrumentation, this env block plus the SDK's auto-instrumentation hook is all you need to start producing traces and metrics. Most language SDKs need manual setup for logs (the Java agent is an exception: it captures Logback and Log4j records automatically). See the per-language pages under [OpenTelemetry SDKs](/docs/tracing/sdks/).
 
 ## Compression
 
-The managed OTLP receiver accepts payloads compressed with `gzip` or `zstd` (HTTP path uses the `Content-Encoding` header; gRPC negotiates per-call). At low telemetry volume the savings don't matter much, but for high-volume shipping compression typically reduces payload size 5–10× — meaningful for both bandwidth and receiver throughput.
+The managed OTLP receiver accepts `gzip` and `zstd` on the HTTP endpoint (set through the `Content-Encoding` header), and only `gzip` on the gRPC endpoint: a `zstd`-compressed gRPC export fails with `Decompressor is not installed for grpc-encoding "zstd"`. At low telemetry volume the savings don't matter much, but for high-volume shipping compression typically reduces payload size 5–10× — meaningful for both bandwidth and receiver throughput.
 
 Enable via the standard OpenTelemetry env var:
 
@@ -91,7 +100,7 @@ export OTEL_EXPORTER_OTLP_COMPRESSION=gzip
 export OTEL_EXPORTER_OTLP_COMPRESSION=zstd
 ```
 
-`gzip` is universally supported across OpenTelemetry SDKs and is the safe default. `zstd` produces smaller payloads but support varies — currently the Go SDK and recent Java SDK releases support it; other languages either don't support it yet or require extra setup. Check your language SDK's documentation before picking it.
+`gzip` is supported by every OpenTelemetry SDK and is the safe default. `zstd` produces smaller payloads, but few SDKs ship it: the Go exporters support only `gzip`, and Java needs the separate `io.opentelemetry.contrib:opentelemetry-compressor-zstd` artifact on the classpath. Check your language SDK's documentation before picking it, and use it only with the HTTP endpoint.
 
 ## Where to get the token
 
@@ -111,10 +120,11 @@ See the [Browser JavaScript SDK guide](/docs/tracing/sdks/javascript-browser/) f
 
 | Symptom | Likely cause |
 |---|---|
-| No data within ~60 seconds | Token-region mismatch (US token sent to EU endpoint or vice versa), or the wrong endpoint URL paired with the wrong protocol setting |
-| `Connection refused` on the endpoint | `OTEL_EXPORTER_OTLP_PROTOCOL=grpc` with the HTTP endpoint URL, or the opposite — pair must match |
-| `401` / `403` from the receiver | No usable token reached the receiver. Check that the token belongs to the App type for that signal (a Logs token will not authenticate traces), and that the header name is `X-API-TOKEN` or `Authorization: Bearer <token>` — a raw token in `Authorization`, or a lowercase `bearer`, is ignored. Use the `OTEL_EXPORTER_OTLP_*_HEADERS` env vars rather than hand-coding the exporter. |
-| Traces ship but metrics don't (or vice versa) | The signal-specific header isn't set, or the SDK's auto-instrumentation doesn't enable that signal by default — many language SDKs require a flag to opt into metrics |
+| No data and no export errors in the application log | The SDK isn't running or isn't exporting that signal: check that auto-instrumentation is loaded and that `OTEL_<SIGNAL>_EXPORTER` isn't `none` |
+| `401` from the receiver | No token reached the receiver: the header for that signal isn't set, or it is malformed. The header name must be `X-API-TOKEN` or `Authorization: Bearer <token>`; a raw token in `Authorization`, or a lowercase `bearer`, is ignored. For a signal you don't ship, set `OTEL_<SIGNAL>_EXPORTER=none` instead of leaving its header out. |
+| `400` with `receiver rejected the payload` | The receiver doesn't accept the token for that signal: it belongs to the other region, to another App type (e.g. a Logs App token sent with traces), or it is not a valid token |
+| gRPC export fails with status `Not Found`, or `415` on HTTP | `OTEL_EXPORTER_OTLP_PROTOCOL` doesn't match the endpoint URL: `grpc` needs the `otlp-grpc-receiver` host, `http/protobuf` the `otlp-receiver` host |
+| Traces ship but metrics don't (or vice versa) | The signal-specific header isn't set, or the SDK doesn't export that signal by default; some language SDKs need a flag to turn on metrics |
 
 ## Related
 
