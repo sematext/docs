@@ -35,7 +35,7 @@ Always set `OTEL_EXPORTER_OTLP_PROTOCOL`. The Java agent defaults to `http/proto
 
     ```bash
     export OTEL_SERVICE_NAME=your-service-name
-    export OTEL_RESOURCE_ATTRIBUTES=service.version=1.0.0,deployment.environment=production
+    export OTEL_RESOURCE_ATTRIBUTES=service.version=1.0.0,deployment.environment.name=production
 
     # US region; EU: https://otlp-receiver.eu.sematext.com
     export OTEL_EXPORTER_OTLP_ENDPOINT=https://otlp-receiver.sematext.com
@@ -58,7 +58,7 @@ Always set `OTEL_EXPORTER_OTLP_PROTOCOL`. The Java agent defaults to `http/proto
 
     ```bash
     export OTEL_SERVICE_NAME=your-service-name
-    export OTEL_RESOURCE_ATTRIBUTES=service.version=1.0.0,deployment.environment=production
+    export OTEL_RESOURCE_ATTRIBUTES=service.version=1.0.0,deployment.environment.name=production
     export OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
 
     # Signal-specific endpoints are used as-is: include the /v1/<signal> path.
@@ -74,7 +74,7 @@ Always set `OTEL_EXPORTER_OTLP_PROTOCOL`. The Java agent defaults to `http/proto
 
     The Sematext Agent receives each signal on its own port (traces on 4338, metrics on 4318, logs on 4328 over HTTP), so set a per-signal endpoint rather than a single `OTEL_EXPORTER_OTLP_ENDPOINT`. Enable each receiver in the agent first; see [Sematext Agent OpenTelemetry](/docs/agents/sematext-agent/opentelemetry/).
 
-`deployment.environment` is optional. The [Service Map filters](/docs/service-map/filters/) use it to filter services by environment. The newest OpenTelemetry semantic conventions rename it to `deployment.environment.name`, which Sematext does not read yet, so set `deployment.environment`.
+`deployment.environment.name` is optional: it records where the service runs, such as `production` or `staging`.
 
 ## Auto-Instrumentation with the Java agent (Recommended)
 
@@ -416,10 +416,10 @@ Use HTTP unless you have a reason to prefer gRPC. The protocol must match the en
 OTEL_SERVICE_NAME=my-java-service
 
 # Other resource attributes, comma-separated
-OTEL_RESOURCE_ATTRIBUTES=service.version=1.0.0,service.namespace=shop,deployment.environment=production
+OTEL_RESOURCE_ATTRIBUTES=service.version=1.0.0,service.namespace=shop,deployment.environment.name=production
 ```
 
-There is no separate service version variable: set `service.version` in `OTEL_RESOURCE_ATTRIBUTES`. The [Service Map filters](/docs/service-map/filters/) include `deployment.environment`, `service.namespace` and `service.version`.
+There is no separate service version variable: set `service.version` in `OTEL_RESOURCE_ATTRIBUTES`. The [Service Map filters](/docs/service-map/filters/) include `service.namespace` and `service.version`.
 
 ### Sampling
 

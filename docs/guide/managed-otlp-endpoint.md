@@ -83,7 +83,7 @@ export OTEL_EXPORTER_OTLP_METRICS_HEADERS=X-API-TOKEN=<monitoring-app-token>
 # Service identity — service.name is what you'll see in the UI.
 export OTEL_SERVICE_NAME=my-service
 # There is no OTEL_SERVICE_VERSION variable: set service.version here
-export OTEL_RESOURCE_ATTRIBUTES=service.version=1.0.0,deployment.environment=production
+export OTEL_RESOURCE_ATTRIBUTES=service.version=1.0.0,deployment.environment.name=production
 ```
 
 With auto-instrumentation, this env block plus the SDK's auto-instrumentation hook is all you need to start producing traces and metrics. Most language SDKs need manual setup for logs (the Java agent is an exception: it captures Logback and Log4j records automatically). See the per-language pages under [OpenTelemetry SDKs](/docs/tracing/sdks/).

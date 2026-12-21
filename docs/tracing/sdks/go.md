@@ -36,7 +36,7 @@ Unlike the Java and Node.js SDKs, the Go SDK has no autoconfiguration: it export
 
     ```bash
     export OTEL_SERVICE_NAME=your-service-name
-    export OTEL_RESOURCE_ATTRIBUTES=service.version=1.0.0,deployment.environment=production
+    export OTEL_RESOURCE_ATTRIBUTES=service.version=1.0.0,deployment.environment.name=production
 
     # US region; EU: https://otlp-receiver.eu.sematext.com
     # The HTTP exporters append /v1/traces, /v1/metrics and /v1/logs.
@@ -54,7 +54,7 @@ Unlike the Java and Node.js SDKs, the Go SDK has no autoconfiguration: it export
 
     ```bash
     export OTEL_SERVICE_NAME=your-service-name
-    export OTEL_RESOURCE_ATTRIBUTES=service.version=1.0.0,deployment.environment=production
+    export OTEL_RESOURCE_ATTRIBUTES=service.version=1.0.0,deployment.environment.name=production
 
     # The agent receives each signal on its own port, so set one endpoint per
     # signal. Signal-specific endpoints are used as-is: include the path.
@@ -65,7 +65,7 @@ Unlike the Java and Node.js SDKs, the Go SDK has no autoconfiguration: it export
 
     Enable each receiver in the agent first; see [Sematext Agent OpenTelemetry](/docs/agents/sematext-agent/opentelemetry/). The agent's ports are listed under [Environment Variables](#environment-variables).
 
-`deployment.environment` is optional. The [Service Map filters](/docs/service-map/filters/) use it to filter services by environment. Newer OpenTelemetry semantic conventions rename it to `deployment.environment.name` (`semconv.DeploymentEnvironmentName` in Go), which Sematext does not read yet, so set `deployment.environment`.
+`deployment.environment.name` is optional: it records where the service runs, such as `production` or `staging` (`semconv.DeploymentEnvironmentNameKey` in Go, with constants such as `semconv.DeploymentEnvironmentNameProduction`).
 
 ## Installation
 
@@ -823,7 +823,7 @@ Every exporter reads the standard `OTEL_*` variables, so endpoints and tokens do
 | Variable | Purpose |
 |---|---|
 | `OTEL_SERVICE_NAME` | `service.name`, the name shown in Sematext |
-| `OTEL_RESOURCE_ATTRIBUTES` | Other resource attributes, e.g. `service.version=1.0.0,deployment.environment=production` |
+| `OTEL_RESOURCE_ATTRIBUTES` | Other resource attributes, e.g. `service.version=1.0.0,deployment.environment.name=production` |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | One base URL for all signals (managed endpoint) |
 | `OTEL_EXPORTER_OTLP_<SIGNAL>_ENDPOINT` | Per-signal URL (Sematext Agent) |
 | `OTEL_EXPORTER_OTLP_<SIGNAL>_HEADERS` | Per-signal headers, e.g. `X-API-TOKEN=<token>` |
@@ -953,9 +953,7 @@ func initTracer() func(context.Context) error {
         resource.WithAttributes(
             semconv.ServiceName("my-go-service"),
             semconv.ServiceVersion("1.0.0"),
-            // Sematext reads deployment.environment, not the newer
-            // deployment.environment.name that semconv.DeploymentEnvironmentName sets.
-            attribute.String("deployment.environment", "production"),
+            semconv.DeploymentEnvironmentNameProduction,
             attribute.String("service.team", "backend"),
         ),
         resource.WithProcess(),

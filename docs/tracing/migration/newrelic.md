@@ -122,7 +122,7 @@ wget https://github.com/open-telemetry/opentelemetry-java-instrumentation/releas
 # Replace New Relic agent
 java -javaagent:opentelemetry-javaagent.jar \
   -Dotel.service.name="My Java App" \
-  -Dotel.resource.attributes=deployment.environment=production,service.version=1.0 \
+  -Dotel.resource.attributes=deployment.environment.name=production,service.version=1.0 \
   -Dotel.exporter.otlp.endpoint=http://localhost:4338 \
   -Dotel.exporter.otlp.protocol=http/protobuf \
   -jar my-application.jar
@@ -254,7 +254,7 @@ opentelemetry-bootstrap -a install
 # Environment configuration
 export OTEL_SERVICE_NAME="My Python App"
 export OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318
-export OTEL_RESOURCE_ATTRIBUTES=deployment.environment=production,service.version=1.0
+export OTEL_RESOURCE_ATTRIBUTES=deployment.environment.name=production,service.version=1.0
 
 # Run with auto-instrumentation
 opentelemetry-instrument python my_app.py
@@ -393,7 +393,7 @@ OpenTelemetry Equivalents:
 OTEL_SERVICE_NAME="My Application"
 OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318
 OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
-OTEL_RESOURCE_ATTRIBUTES=deployment.environment=production,service.version=1.0
+OTEL_RESOURCE_ATTRIBUTES=deployment.environment.name=production,service.version=1.0
 OTEL_LOG_LEVEL=info
 ```
 

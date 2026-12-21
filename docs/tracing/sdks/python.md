@@ -71,8 +71,7 @@ Set these for both flows:
 # service.name is what you see in Sematext
 export OTEL_SERVICE_NAME=my-python-service
 # There is no OTEL_SERVICE_VERSION variable: set service.version here
-# Sematext reads deployment.environment, not the newer deployment.environment.name
-export OTEL_RESOURCE_ATTRIBUTES=service.version=1.0.0,deployment.environment=production
+export OTEL_RESOURCE_ATTRIBUTES=service.version=1.0.0,deployment.environment.name=production
 
 # Sematext stores counters and histograms as sent, so export deltas
 export OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE=delta
@@ -421,7 +420,7 @@ Libraries that log through the `logging` module (structlog configured with the s
 | Variable | Example | Purpose |
 |---|---|---|
 | `OTEL_SERVICE_NAME` | `checkout` | Service name shown in Sematext |
-| `OTEL_RESOURCE_ATTRIBUTES` | `service.version=1.2.3,deployment.environment=prod` | Extra resource attributes |
+| `OTEL_RESOURCE_ATTRIBUTES` | `service.version=1.2.3,deployment.environment.name=prod` | Extra resource attributes |
 | `OTEL_EXPORTER_OTLP_PROTOCOL` | `http/protobuf` or `grpc` | Wire protocol (distro default: `grpc`) |
 | `OTEL_EXPORTER_OTLP_COMPRESSION` | `gzip` | Payload compression |
 | `OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE` | `delta` | Required for correct counter and histogram charts |

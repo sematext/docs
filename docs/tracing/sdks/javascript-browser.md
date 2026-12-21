@@ -101,8 +101,7 @@ const tracerProvider = new TracerProvider({
   resource: resourceFromAttributes({
     [ATTR_SERVICE_NAME]: 'checkout-ui',
     [ATTR_SERVICE_VERSION]: '1.4.2',
-    // Sematext reads deployment.environment, not the newer deployment.environment.name
-    'deployment.environment': 'production',
+    'deployment.environment.name': 'production',
   }),
   // Keep 10% of new traces. A trace that started elsewhere keeps its own decision.
   sampler: new ParentBasedSampler({ root: new TraceIdRatioBasedSampler(0.1) }),
@@ -336,7 +335,7 @@ export class TracingService {
 
 ### Attributes
 
-- Use the standard [OpenTelemetry attribute names](https://opentelemetry.io/docs/specs/semconv/) where one exists: `http.response.status_code` (not `http.status_code`), `url.full` (not `http.url`), and `deployment.environment` (the one exception: Sematext does not read the newer `deployment.environment.name` yet). The instrumentations already set the HTTP ones for you.
+- Use the standard [OpenTelemetry attribute names](https://opentelemetry.io/docs/specs/semconv/) where one exists: `http.response.status_code` (not `http.status_code`), `url.full` (not `http.url`), `deployment.environment.name` (not `deployment.environment.name`). The instrumentations already set the HTTP ones for you.
 - Prefix your own attributes with your app or company name (`app.user.id`, `app.cart.items`) so they cannot clash with future standard names.
 - Never put passwords, tokens, session IDs or personal data in span names or attributes. Anyone who can read your traces will see them.
 - Keep span names low-cardinality: `dashboard.load-user`, not `load user 4711`. Put the ID in an attribute.
@@ -375,7 +374,7 @@ const API_ORIGINS = [/^https:\/\/api\.example\.com\//];
 startBrowserSdk({
   serviceName: 'checkout-ui',
   serviceVersion: '1.4.2',
-  resourceAttributes: { 'deployment.environment': 'production' },
+  resourceAttributes: { 'deployment.environment.name': 'production' },
   traces: {
     exportConfig: {
       url: 'https://otlp-receiver.sematext.com/v1/traces', // EU: https://otlp-receiver.eu.sematext.com/v1/traces

@@ -29,7 +29,7 @@ OpenTelemetry SDKs attach [resource attributes](https://opentelemetry.io/docs/co
 | `service.name` | Which service produced the span. The key to cross-signal correlation, see below. |
 | `service.version` | The version of the service. Compare latency and errors before and after a release. |
 | `service.namespace` | A group of related services, such as a team or a product. |
-| `deployment.environment` | Where the service runs: `production`, `staging`, and so on. The [Service Map filters](/docs/service-map/filters/) use it. Newer OpenTelemetry semantic conventions rename it to `deployment.environment.name`, which Sematext does not read yet. |
+| `deployment.environment.name` | Where the service runs: `production`, `staging`, and so on. |
 | `os.host` | The host the span came from. OpenTelemetry's `host.name` is treated as the same tag. |
 | `k8s.namespace.name`, `k8s.pod.name`, `container.id` | Where the service runs on Kubernetes or in a container. |
 | `trace.id`, `span.id` | Identifiers of the trace and the span. Logs that carry them link back to the request. |
@@ -84,7 +84,7 @@ Set it once per service, with the standard OpenTelemetry environment variable:
 
 ```bash
 export OTEL_SERVICE_NAME=checkout
-export OTEL_RESOURCE_ATTRIBUTES=service.version=2.4.1,deployment.environment=production
+export OTEL_RESOURCE_ATTRIBUTES=service.version=2.4.1,deployment.environment.name=production
 ```
 
 On Kubernetes, set the same variables in the container spec:
@@ -94,7 +94,7 @@ env:
   - name: OTEL_SERVICE_NAME
     value: checkout
   - name: OTEL_RESOURCE_ATTRIBUTES
-    value: service.version=2.4.1,deployment.environment=production
+    value: service.version=2.4.1,deployment.environment.name=production
 ```
 
 Every OpenTelemetry SDK reads these variables, so the same value lands on the service's traces, logs, and metrics. You can also set `service.name` in the SDK's resource configuration in code. See the [SDK guide](/docs/tracing/sdks/) for your language.
@@ -105,7 +105,7 @@ Pick names that hold up across signals:
 - **Match Service Monitoring.** On Kubernetes, Service Monitoring names a service after its Kubernetes Service, or after the Deployment, StatefulSet, or DaemonSet that manages its pods. Make `service.name` match that name so **See Service Details** finds it.
 - **Tag your events with it.** Add `service.name` to the [deployment events](/docs/events/adding/#the-deployment-event-type) you send, so they show up under **Changes & deploys**. See [Use a Consistent service.name](/docs/events/correlation/#use-a-consistent-servicename).
 - **Don't leave the default.** An SDK with no service name configured reports `unknown_service` (sometimes with the process name appended). Every unnamed service then collapses into one, and none of the pivots above can tell them apart.
-- **Keep version and environment out of the name.** Use `service.version` and `deployment.environment` for those, so `checkout` stays one service across releases and environments.
+- **Keep version and environment out of the name.** Use `service.version` and `deployment.environment.name` for those, so `checkout` stays one service across releases and environments.
 
 ## Connect Traces and Logs
 

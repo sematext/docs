@@ -233,9 +233,8 @@ The repository includes:
 export OTEL_SERVICE_NAME=your-service-name
 
 # Optional but recommended. There is no OTEL_SERVICE_VERSION variable:
-# set service.version here. Sematext reads deployment.environment
-# (not the newer deployment.environment.name) for Service Map filters.
-export OTEL_RESOURCE_ATTRIBUTES=service.version=1.0.0,deployment.environment=production,team=backend
+# set service.version here.
+export OTEL_RESOURCE_ATTRIBUTES=service.version=1.0.0,deployment.environment.name=production,team=backend
 ```
 
 ### Sampling Configuration
@@ -277,7 +276,7 @@ Always include:
 ```bash
 export OTEL_RESOURCE_ATTRIBUTES=\
 service.version=${VERSION},\
-deployment.environment=${ENVIRONMENT}
+deployment.environment.name=${ENVIRONMENT}
 ```
 
 ### Error Handling

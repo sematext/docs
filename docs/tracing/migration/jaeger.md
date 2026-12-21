@@ -259,7 +259,7 @@ JAEGER_TAGS=environment=production,version=1.2.3,datacenter=us-east
 
 OpenTelemetry Resource Attributes:
 ```bash
-export OTEL_RESOURCE_ATTRIBUTES=deployment.environment=production,service.version=1.2.3,datacenter=us-east
+export OTEL_RESOURCE_ATTRIBUTES=deployment.environment.name=production,service.version=1.2.3,datacenter=us-east
 ```
 
 ### Step 4: Parallel Operation Setup
