@@ -3,50 +3,63 @@ description: Complete guide to instrumenting iOS applications with OpenTelemetry
 
 ## iOS/Swift OpenTelemetry SDK
 
-This guide covers how to instrument iOS applications with OpenTelemetry to send traces to Sematext Tracing.
+This guide covers how to instrument iOS applications with [OpenTelemetry Swift](https://github.com/open-telemetry/opentelemetry-swift) and send traces to Sematext Tracing. The examples target OpenTelemetry Swift **3.0.0**.
 
 ## Instrumentation Approach
 
-iOS/Swift requires **manual instrumentation**:
+iOS has no auto-instrumentation agent, but OpenTelemetry Swift ships instrumentation libraries you turn on in code:
 
-- **Manual instrumentation required**: Unlike server-side SDKs, iOS doesn't have auto-instrumentation agents. You need to explicitly create spans in your code
-- **Library helpers available**: Some libraries provide OpenTelemetry instrumentation helpers, but these still require manual integration
-- **Full control**: Manual instrumentation gives you complete control over what to trace and which attributes to capture
-
-While this requires more initial setup than auto-instrumentation, it results in precise, application-specific tracing tailored to your needs.
+- **URLSession instrumentation**: creates a client span for every `URLSession` request, including requests made by libraries built on `URLSession` such as Alamofire, and propagates trace context to your backend
+- **Resource extension**: adds app, device and OS attributes (`service.name`, `service.version`, `device.model.identifier`, `os.version`, `app.installation.id` and more) to every span
+- **Manual spans**: for screens, user interactions and business logic, you create spans yourself with the OpenTelemetry API
 
 ## Prerequisites
 
 - A Sematext Tracing App ([create one here](/docs/tracing/create-tracing-app/)) and its token
-- iOS 13.0+ / macOS 10.15+ / tvOS 13.0+ / watchOS 6.0+
-- Xcode 13.0+
-- Swift 5.5+
+- iOS 15.0+ / macOS 12.0+ / tvOS 15.0+ / watchOS 8.0+ / visionOS 1.0+
+- Xcode 26 or later (Swift 6.2 toolchain)
 
 ## Installation
 
-### Swift Package Manager (Recommended)
+OpenTelemetry Swift is distributed through Swift Package Manager. Release 3.0.0 publishes no CocoaPods specs.
+
+### Xcode project
 
 1. In Xcode, select **File > Add Package Dependencies**
 2. Enter the package URL: `https://github.com/open-telemetry/opentelemetry-swift`
-3. Select the version and add these products to your target:
-   - `OpenTelemetryApi`
-   - `OpenTelemetrySdk`
-   - `OtlpTraceExporter`
+3. Set **Dependency Rule** to **Up to Next Major Version** from `3.0.0`
+4. Add these products to your app target:
+    - `OpenTelemetryApi`
+    - `OpenTelemetrySdk`
+    - `OpenTelemetryProtocolExporterHTTP`
+    - `URLSessionInstrumentation`
+    - `ResourceExtension`
 
-### CocoaPods
+### Package.swift
 
-Add to your `Podfile`:
-
-```ruby
-pod 'OpenTelemetryApi'
-pod 'OpenTelemetrySdk'
-pod 'OpenTelemetryProtocolExporterHTTP'
+```swift
+dependencies: [
+    .package(url: "https://github.com/open-telemetry/opentelemetry-swift.git", from: "3.0.0")
+],
+targets: [
+    .target(
+        name: "MyApp",
+        dependencies: [
+            .product(name: "OpenTelemetryApi", package: "opentelemetry-swift"),
+            .product(name: "OpenTelemetrySdk", package: "opentelemetry-swift"),
+            .product(name: "OpenTelemetryProtocolExporterHTTP", package: "opentelemetry-swift"),
+            .product(name: "URLSessionInstrumentation", package: "opentelemetry-swift"),
+            .product(name: "ResourceExtension", package: "opentelemetry-swift")
+        ]
+    )
+]
 ```
 
-Then run:
-```bash
-pod install
-```
+!!! note "Package traits"
+    Since 3.0.0, integrations that need a third-party package (the gRPC exporter, the swift-log and swift-distributed-tracing bridges, crash reporting) are behind [package traits](https://github.com/open-telemetry/opentelemetry-swift#package-traits) that are off by default. The products above need no trait. If you add one that does and the build fails with "no such module", enable the trait the error names.
+
+!!! note "Upgrading from 2.x"
+    In 2.x the API and SDK products came from the separate `opentelemetry-swift-core` package. In 3.0.0 they are back in `opentelemetry-swift`. Remove the `opentelemetry-swift-core` dependency and take every product from `opentelemetry-swift`.
 
 ## Basic Configuration
 
@@ -56,80 +69,106 @@ Create a tracing configuration class:
 
 ```swift
 import Foundation
+import UIKit
 import OpenTelemetryApi
 import OpenTelemetrySdk
-import OpenTelemetryProtocolExporterHTTP
+import OpenTelemetryProtocolExporterHttp
+import ResourceExtension
+import URLSessionInstrumentation
 
-class TracingConfiguration {
+final class TracingConfiguration: @unchecked Sendable {
     static let shared = TracingConfiguration()
-    
-    private(set) var tracer: Tracer!
-    private var tracerProvider: TracerProvider!
-    
+
+    // US region. For EU use https://otlp-receiver.eu.sematext.com/v1/traces
+    static let tracesEndpoint = URL(string: "https://otlp-receiver.sematext.com/v1/traces")!
+    static let token = "<YOUR_TRACING_APP_TOKEN>"
+
+    let tracer: Tracer
+    let tracerProvider: TracerProviderSdk
+    private let urlSessionInstrumentation: URLSessionInstrumentation
+
     private init() {
-        setupOpenTelemetry()
-    }
-    
-    private func setupOpenTelemetry() {
-        // Configure resource with service information
-        let resource = Resource(attributes: [
-            ResourceAttributes.serviceName.rawValue: .string("my-ios-app"),
-            ResourceAttributes.serviceVersion.rawValue: .string(getAppVersion()),
-            "environment": .string(isDebugBuild() ? "development" : "production"),
-            "platform": .string("iOS"),
-            "os.version": .string(UIDevice.current.systemVersion)
-        ])
-        
-        // Ship traces directly to the Sematext managed OTLP receiver over HTTPS.
-        // US endpoint shown; for EU use https://otlp-receiver.eu.sematext.com/v1/traces
-        let otlpConfiguration = OtlpConfiguration(
-            endpoint: URL(string: "https://otlp-receiver.sematext.com/v1/traces")!,
-            headers: ["Authorization": "Bearer your-api-key"]  // Add authentication
+        // DefaultResources adds service.name and service.version from the app bundle,
+        // plus device.*, os.* and app.installation.id. Attributes passed to
+        // merging(other:) override the defaults.
+        let resource = DefaultResources().get().merging(other: Resource(attributes: [
+            SemanticConventions.Service.name.rawValue: .string("my-ios-app"),
+            SemanticConventions.Deployment.environmentName.rawValue: .string(Self.environment)
+        ]))
+
+        let exporter = OtlpHttpTraceExporter(
+            endpoint: Self.tracesEndpoint,
+            config: OtlpConfiguration(headers: [("Authorization", "Bearer \(Self.token)")])
         )
-        
-        let otlpTraceExporter = OtlpHttpTraceExporter(
-            configuration: otlpConfiguration
-        )
-        
-        // Configure span processor with batching
-        let spanProcessor = BatchSpanProcessor(
-            spanExporter: otlpTraceExporter,
-            scheduleDelay: 5,  // Send every 5 seconds
-            maxQueueSize: 2048,
-            maxExportBatchSize: 512
-        )
-        
-        // Build tracer provider
+
         tracerProvider = TracerProviderBuilder()
-            .add(spanProcessor: spanProcessor)
+            .add(spanProcessor: BatchSpanProcessor(spanExporter: exporter, scheduleDelay: 5))
             .with(resource: resource)
+            .with(sampler: Self.sampler(rate: Self.defaultSamplingRate))
             .build()
-        
-        // Register as global tracer provider
+
         OpenTelemetry.registerTracerProvider(tracerProvider: tracerProvider)
-        
-        // Get tracer for application use
+
         tracer = tracerProvider.get(
             instrumentationName: "my-ios-app",
-            instrumentationVersion: getAppVersion()
+            instrumentationVersion: Self.appVersion
         )
+
+        // Create after the tracer provider is registered. Skip the exporter's own
+        // requests, otherwise every export produces a span that triggers another export.
+        urlSessionInstrumentation = URLSessionInstrumentation(
+            configuration: URLSessionInstrumentationConfiguration(
+                shouldInstrument: { request in
+                    request.url?.host != TracingConfiguration.tracesEndpoint.host
+                },
+                semanticConvention: .stable
+            )
+        )
+
+        // Export buffered spans before iOS suspends the app.
+        NotificationCenter.default.addObserver(
+            forName: UIApplication.didEnterBackgroundNotification,
+            object: nil,
+            queue: nil
+        ) { _ in
+            TracingConfiguration.shared.tracerProvider.forceFlush(timeout: 2)
+        }
     }
-    
-    private func getAppVersion() -> String {
-        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0.0"
+
+    static func sampler(rate: Double) -> Sampler {
+        Samplers.parentBased(root: Samplers.traceIdRatio(ratio: rate))
     }
-    
-    private func isDebugBuild() -> Bool {
+
+    static var defaultSamplingRate: Double {
         #if DEBUG
-        return true
+        return 1.0   // Sample everything in debug builds
         #else
-        return false
+        return 0.1   // Sample 10% in production
         #endif
+    }
+
+    private static var environment: String {
+        #if DEBUG
+        return "development"
+        #else
+        return "production"
+        #endif
+    }
+
+    private static var appVersion: String {
+        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0.0"
     }
 }
 ```
 
-### 2. Initialize in App Delegate
+The module is imported as `OpenTelemetryProtocolExporterHttp`, while the product you add in Xcode is named `OpenTelemetryProtocolExporterHTTP`.
+
+!!! note "The token ships with your app"
+    The token is compiled into the app binary, so anyone who extracts it can send data to this Tracing App. Use a Tracing App dedicated to your mobile clients.
+
+### 2. Initialize at App Launch
+
+Initialize tracing before the app makes its first network request, so `URLSession` calls made during launch are captured.
 
 **UIKit Apps:**
 ```swift
@@ -137,25 +176,12 @@ import UIKit
 
 @main
 class AppDelegate: UIResponder, UIApplicationDelegate {
-    
+
     func application(
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
     ) -> Bool {
-        // Initialize tracing
         _ = TracingConfiguration.shared
-        
-        // Start app launch span
-        let span = TracingConfiguration.shared.tracer.spanBuilder("app-launch")
-            .setStartTime(Date())
-            .startSpan()
-        
-        span.setAttribute(key: "launch.type", value: "cold")
-        
-        // Your app initialization
-        
-        span.end()
-        
         return true
     }
 }
@@ -168,45 +194,86 @@ import SwiftUI
 @main
 struct MyApp: App {
     init() {
-        // Initialize tracing
         _ = TracingConfiguration.shared
     }
-    
+
     var body: some Scene {
         WindowGroup {
             ContentView()
-                .onAppear {
-                    trackAppearance(screen: "main")
-                }
         }
     }
-    
-    private func trackAppearance(screen: String) {
-        let span = TracingConfiguration.shared.tracer
-            .spanBuilder("screen-appear")
-            .startSpan()
-        span.setAttribute(key: "screen.name", value: screen)
-        span.end()
+}
+```
+
+## Network Requests
+
+With `URLSessionInstrumentation` enabled, every `URLSession` request gets a client span with the stable HTTP attributes (`http.request.method`, `url.full`, `server.address`, `server.port`, `http.response.status_code`, `error.type`), and a `traceparent` header is added to the request so the trace continues in your backend services. No per-request code is needed:
+
+```swift
+let (data, _) = try await URLSession.shared.data(from: url)
+```
+
+Use the configuration callbacks to filter or enrich these spans:
+
+```swift
+URLSessionInstrumentationConfiguration(
+    // Only trace calls to your own API
+    shouldInstrument: { request in
+        request.url?.host == "api.example.com"
+    },
+    // Only send trace context headers to hosts you control
+    shouldInjectTracingHeaders: { request in
+        request.url?.host == "api.example.com"
+    },
+    semanticConvention: .stable
+)
+```
+
+`URLSessionInstrumentation` examines every loaded class at startup to find session delegates. In large apps this can add hundreds of milliseconds to launch. If you know your delegate classes, pass them as `delegateClassesToInstrument` to skip the search. See the [URLSession instrumentation README](https://github.com/open-telemetry/opentelemetry-swift/tree/main/Sources/Instrumentation/URLSession).
+
+For a network client that does not use `URLSession`, create the client span yourself with the same attributes:
+
+```swift
+import Foundation
+import OpenTelemetryApi
+
+func traceRequest(method: String, url: URL, send: () async throws -> Int) async throws {
+    let span = TracingConfiguration.shared.tracer
+        .spanBuilder(spanName: method)  // HTTP client spans are named after the method
+        .setSpanKind(spanKind: .client)
+        .startSpan()
+    defer { span.end() }
+
+    span.setAttribute(key: SemanticConventions.Http.requestMethod, value: method)
+    span.setAttribute(key: SemanticConventions.Url.full, value: url.absoluteString)
+    span.setAttribute(key: SemanticConventions.Server.address, value: url.host ?? "")
+    span.setAttribute(key: SemanticConventions.Server.port, value: url.port ?? (url.scheme == "http" ? 80 : 443))
+
+    do {
+        let statusCode = try await send()
+        span.setAttribute(key: SemanticConventions.Http.responseStatusCode, value: statusCode)
+        if statusCode >= 400 {
+            span.setAttribute(key: SemanticConventions.Error.type, value: String(statusCode))
+            span.status = .error(description: "HTTP \(statusCode)")
+        }
+    } catch {
+        span.setAttribute(key: SemanticConventions.Error.type, value: String(describing: type(of: error)))
+        span.recordException(error)
+        span.status = .error(description: error.localizedDescription)
+        throw error
     }
 }
 ```
 
 ## Manual Instrumentation
 
-Since iOS requires manual instrumentation, you need to explicitly create spans for all operations you want to trace. 
+Create spans yourself for the operations the instrumentation libraries do not cover:
 
-### What Needs Manual Instrumentation
-
-Everything in iOS requires manual instrumentation, including:
-
-- **Network requests** (URLSession, Alamofire, etc.)
-- **View lifecycle** (viewDidLoad, viewWillAppear, etc.)
+- **Screens** (view lifecycle, SwiftUI views)
 - **User interactions** (button taps, gestures, form submissions)
 - **Database operations** (Core Data, SQLite, Realm)
-- **Business logic** (data processing, calculations, workflows)
+- **Business logic** (data processing, workflows)
 - **Background tasks** (notifications, data sync, uploads)
-
-Here are common patterns for instrumenting these operations:
 
 ### View Controller Lifecycle Tracing
 
@@ -216,34 +283,32 @@ import OpenTelemetryApi
 
 class MainViewController: UIViewController {
     private var viewSpan: Span?
-    
+
     override func viewDidLoad() {
         super.viewDidLoad()
-        
+
         let span = TracingConfiguration.shared.tracer
-            .spanBuilder("MainViewController.viewDidLoad")
+            .spanBuilder(spanName: "MainViewController.viewDidLoad")
             .startSpan()
-        
         defer { span.end() }
-        
-        span.setAttribute(key: "screen.name", value: "main")
-        
+
+        span.setAttribute(key: SemanticConventions.App.screenName, value: "main")
+
         // Your initialization code
     }
-    
+
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
-        
+
         viewSpan = TracingConfiguration.shared.tracer
-            .spanBuilder("MainViewController.active")
+            .spanBuilder(spanName: "MainViewController.active")
             .startSpan()
-        
-        viewSpan?.setAttribute(key: "animated", value: animated)
+        viewSpan?.setAttribute(key: SemanticConventions.App.screenName, value: "main")
     }
-    
+
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
-        
+
         viewSpan?.end()
         viewSpan = nil
     }
@@ -252,21 +317,21 @@ class MainViewController: UIViewController {
 
 ### SwiftUI View Tracing
 
+`withActiveSpan` makes the span the parent of spans created inside the closure, including the `URLSession` spans for requests made there, and ends it when the closure returns.
+
 ```swift
 import SwiftUI
 import OpenTelemetryApi
 
 struct ContentView: View {
     @State private var isLoading = false
-    
+
     var body: some View {
         VStack {
             Button("Fetch Data") {
-                Task {
-                    await fetchData()
-                }
+                Task { await fetchData() }
             }
-            
+
             if isLoading {
                 ProgressView()
             }
@@ -275,80 +340,28 @@ struct ContentView: View {
             trackScreenView("content")
         }
     }
-    
+
     private func trackScreenView(_ screenName: String) {
         let span = TracingConfiguration.shared.tracer
-            .spanBuilder("screen-view")
+            .spanBuilder(spanName: "screen-view")
             .startSpan()
-        
-        span.setAttribute(key: "screen.name", value: screenName)
-        span.setAttribute(key: "timestamp", value: Date().timeIntervalSince1970)
+        span.setAttribute(key: SemanticConventions.App.screenName, value: screenName)
         span.end()
     }
-    
+
     private func fetchData() async {
-        let span = TracingConfiguration.shared.tracer
-            .spanBuilder("fetch-data")
-            .startSpan()
-        
-        defer { span.end() }
-        
         isLoading = true
         defer { isLoading = false }
-        
-        do {
-            // Perform network request
-            span.setAttribute(key: "status", value: "success")
-        } catch {
-            span.recordException(error)
-            span.setStatus(.error(description: error.localizedDescription))
-        }
-    }
-}
-```
 
-### Network Request Tracing
-
-URLSession requires manual instrumentation - wrap your network calls with spans:
-
-```swift
-import Foundation
-import OpenTelemetryApi
-
-class NetworkService {
-    
-    func fetchData(from url: URL) async throws -> Data {
-        let span = TracingConfiguration.shared.tracer
-            .spanBuilder("http-request")
-            .setSpanKind(.client)
-            .startSpan()
-        
-        defer { span.end() }
-        
-        // Add HTTP attributes
-        span.setAttribute(key: "http.method", value: "GET")
-        span.setAttribute(key: "http.url", value: url.absoluteString)
-        span.setAttribute(key: "http.scheme", value: url.scheme ?? "https")
-        span.setAttribute(key: "http.host", value: url.host ?? "")
-        
-        do {
-            let (data, response) = try await URLSession.shared.data(from: url)
-            
-            if let httpResponse = response as? HTTPURLResponse {
-                span.setAttribute(key: "http.status_code", value: httpResponse.statusCode)
-                
-                if httpResponse.statusCode >= 400 {
-                    span.setStatus(.error(description: "HTTP \(httpResponse.statusCode)"))
-                }
+        let builder = TracingConfiguration.shared.tracer.spanBuilder(spanName: "fetch-data")
+        await builder.withActiveSpan { span in
+            do {
+                let url = URL(string: "https://api.example.com/items")!
+                _ = try await URLSession.shared.data(from: url)  // child span, created automatically
+            } catch {
+                span.setAttribute(key: SemanticConventions.Error.type, value: String(describing: type(of: error)))
+                span.status = .error(description: error.localizedDescription)
             }
-            
-            span.setAttribute(key: "http.response_size", value: data.count)
-            return data
-            
-        } catch {
-            span.recordException(error)
-            span.setStatus(.error(description: error.localizedDescription))
-            throw error
         }
     }
 }
@@ -357,34 +370,27 @@ class NetworkService {
 ### User Interaction Tracing
 
 ```swift
-class UserInteractionTracker {
-    
-    static func trackButtonTap(_ buttonName: String, attributes: [String: Any] = [:]) {
+import OpenTelemetryApi
+
+enum UserInteractionTracker {
+
+    static func trackButtonTap(_ buttonName: String, attributes: [String: AttributeValue] = [:]) {
         let span = TracingConfiguration.shared.tracer
-            .spanBuilder("button-tap")
+            .spanBuilder(spanName: "button-tap")
             .startSpan()
-        
-        span.setAttribute(key: "button.name", value: buttonName)
-        span.setAttribute(key: "timestamp", value: Date().timeIntervalSince1970)
-        
-        for (key, value) in attributes {
-            if let stringValue = value as? String {
-                span.setAttribute(key: key, value: stringValue)
-            } else if let intValue = value as? Int {
-                span.setAttribute(key: key, value: intValue)
-            }
-        }
-        
+
+        span.setAttribute(key: SemanticConventions.App.widgetName, value: buttonName)
+        span.setAttributes(attributes)
         span.end()
     }
-    
-    static func trackGesture(_ gestureType: String, on view: String) {
+
+    static func trackGesture(_ gestureType: String, onScreen screenName: String) {
         let span = TracingConfiguration.shared.tracer
-            .spanBuilder("gesture")
+            .spanBuilder(spanName: "gesture")
             .startSpan()
-        
+
         span.setAttribute(key: "gesture.type", value: gestureType)
-        span.setAttribute(key: "view.name", value: view)
+        span.setAttribute(key: SemanticConventions.App.screenName, value: screenName)
         span.end()
     }
 }
@@ -392,8 +398,8 @@ class UserInteractionTracker {
 // Usage in SwiftUI
 Button("Submit") {
     UserInteractionTracker.trackButtonTap("submit", attributes: [
-        "form": "login",
-        "method": "email"
+        "form": .string("login"),
+        "method": .string("email")
     ])
     // Perform action
 }
@@ -407,7 +413,7 @@ Button("Submit") {
 
 ## Sending Traces to Sematext
 
-iOS apps ship spans straight to the Sematext [managed OTLP endpoint](/docs/guide/managed-otlp-endpoint/) over HTTPS. Authenticate with your Tracing App token (shown in the exporter config above), and pick the endpoint for your account region:
+iOS apps ship spans straight to the Sematext [managed OTLP endpoint](/docs/guide/managed-otlp-endpoint/) over HTTPS. Authenticate with your Tracing App token, sent as `Authorization: Bearer <token>` (as in the configuration above) or as `X-API-Token: <token>`, and pick the endpoint for your account region:
 
 | Region | HTTP endpoint |
 |---|---|
@@ -415,72 +421,58 @@ iOS apps ship spans straight to the Sematext [managed OTLP endpoint](/docs/guide
 | EU | `https://otlp-receiver.eu.sematext.com/v1/traces` |
 
 !!! warning "Region matters"
-    Tokens are region-bound. A US-region token sent to the EU endpoint (or vice versa) is rejected with HTTP `400` and no data is stored. Match the endpoint to the region of the Sematext Cloud account that owns your App.
+    Tokens are region-bound. A US-region token sent to the EU endpoint (or vice versa) is rejected, and the exporter drops the batch, so no traces appear in your App. Match the endpoint to the region of the Sematext Cloud account that owns your App.
 
 ## Performance Considerations
 
-### Sampling Configuration
+### Sampling
+
+The configuration above uses a parent-based ratio sampler: 100% in debug builds, 10% in release builds. Spans with a sampled parent are always kept, so a trace is never cut in half.
+
+### Battery and App State
+
+`TracerProviderSdk.updateActiveSampler` changes the sampling rate at runtime, so you can trace less when the battery is low or the app is in the background:
 
 ```swift
-// Configure sampling based on environment
-let sampler: Sampler = {
-    #if DEBUG
-    return AlwaysOnSampler()  // Sample everything in debug
-    #else
-    return TraceIdRatioBasedSampler(ratio: 0.1)  // Sample 10% in production
-    #endif
-}()
+import UIKit
+import OpenTelemetrySdk
 
-let tracerProvider = TracerProviderBuilder()
-    .add(spanProcessor: spanProcessor)
-    .with(sampler: sampler)
-    .build()
-```
+enum AdaptiveTracing {
 
-### Battery and Performance Optimization
+    static func setSamplingRate(_ rate: Double) {
+        TracingConfiguration.shared.tracerProvider
+            .updateActiveSampler(TracingConfiguration.sampler(rate: rate))
+    }
 
-```swift
-class AdaptiveTracing {
     static func updateTracingBasedOnBatteryState() {
         UIDevice.current.isBatteryMonitoringEnabled = true
-        
-        let batteryLevel = UIDevice.current.batteryLevel
-        let batteryState = UIDevice.current.batteryState
-        
-        switch batteryState {
+
+        switch UIDevice.current.batteryState {
         case .unplugged, .unknown:
-            if batteryLevel < 0.2 {
-                // Low battery - reduce tracing
-                setSamplingRate(0.01)
-            } else {
-                // Normal battery - standard tracing
-                setSamplingRate(0.1)
-            }
+            // Low battery: reduce tracing
+            setSamplingRate(UIDevice.current.batteryLevel < 0.2 ? 0.01 : 0.1)
         case .charging, .full:
-            // Charging - can use more aggressive tracing
             setSamplingRate(0.5)
         @unknown default:
             setSamplingRate(0.1)
         }
     }
-    
+
     static func updateTracingForAppState() {
         NotificationCenter.default.addObserver(
             forName: UIApplication.didEnterBackgroundNotification,
             object: nil,
             queue: .main
         ) { _ in
-            // App in background - minimal tracing
             setSamplingRate(0.01)
         }
-        
+
         NotificationCenter.default.addObserver(
             forName: UIApplication.willEnterForegroundNotification,
             object: nil,
             queue: .main
         ) { _ in
-            // App in foreground - normal tracing
-            setSamplingRate(0.1)
+            setSamplingRate(TracingConfiguration.defaultSamplingRate)
         }
     }
 }
@@ -491,65 +483,49 @@ class AdaptiveTracing {
 ### Privacy and Security
 
 ```swift
+import CryptoKit
+import Foundation
+import OpenTelemetryApi
+
 extension Span {
-    /// Add user context without exposing sensitive data
-    func setUserContext(userId: String) {
-        // Hash user ID for privacy
-        let hashedId = userId.data(using: .utf8)?.sha256() ?? ""
-        self.setAttribute(key: "user.id", value: hashedId)
+    /// Add a user identifier without exposing the raw ID
+    func setHashedUserId(_ userId: String) {
+        let digest = SHA256.hash(data: Data(userId.utf8))
+        let hashed = digest.map { String(format: "%02x", $0) }.joined()
+        setAttribute(key: SemanticConventions.User.hash, value: hashed)
     }
-    
-    /// Sanitize URLs to remove sensitive parameters
+
+    /// Record a URL without query parameters, which often carry tokens or personal data
     func setSanitizedURL(_ url: URL) {
         var components = URLComponents(url: url, resolvingAgainstBaseURL: false)
-        components?.queryItems = nil  // Remove query parameters
-        
+        components?.query = nil
+        components?.fragment = nil
+
         if let sanitizedURL = components?.url {
-            self.setAttribute(key: "http.url", value: sanitizedURL.absoluteString)
+            setAttribute(key: SemanticConventions.Url.full, value: sanitizedURL.absoluteString)
         }
     }
 }
 ```
 
-### iOS-Specific Attributes
+For `URLSession` spans, call the same `setSanitizedURL` helper from the `createdRequest` callback of `URLSessionInstrumentationConfiguration`.
 
-```swift
-extension Span {
-    func setDeviceContext() {
-        setAttribute(key: "device.model", value: UIDevice.current.model)
-        setAttribute(key: "device.name", value: UIDevice.current.name)
-        setAttribute(key: "os.name", value: UIDevice.current.systemName)
-        setAttribute(key: "os.version", value: UIDevice.current.systemVersion)
-        
-        if let identifierForVendor = UIDevice.current.identifierForVendor {
-            setAttribute(key: "device.id", value: identifierForVendor.uuidString)
-        }
-        
-        // Screen information
-        let screen = UIScreen.main
-        setAttribute(key: "screen.width", value: Int(screen.bounds.width))
-        setAttribute(key: "screen.height", value: Int(screen.bounds.height))
-        setAttribute(key: "screen.scale", value: screen.scale)
-    }
-}
-```
+### Device and App Attributes
+
+`DefaultResources()` from the `ResourceExtension` product already adds device and OS attributes to every span, including `device.model.identifier`, `device.id`, `app.installation.id`, `os.name`, `os.version` and `os.type`. You do not need to set them on each span. Add your own resource attributes in the `merging(other:)` call of the configuration.
 
 ### Error Handling
 
 ```swift
+import OpenTelemetryApi
+
 extension Span {
-    func recordError(_ error: Error, file: String = #file, line: Int = #line) {
-        self.recordException(error)
-        self.setStatus(.error(description: error.localizedDescription))
-        self.setAttribute(key: "error.file", value: file)
-        self.setAttribute(key: "error.line", value: line)
-        
-        // Add stack trace if available
-        if let nsError = error as NSError? {
-            if let stackTrace = nsError.userInfo[NSStackTraceKey] as? String {
-                self.setAttribute(key: "error.stack", value: stackTrace)
-            }
-        }
+    func recordError(_ error: Error, file: String = #fileID, line: Int = #line) {
+        recordException(error)
+        status = .error(description: error.localizedDescription)
+        setAttribute(key: SemanticConventions.Error.type, value: String(describing: type(of: error)))
+        setAttribute(key: SemanticConventions.Code.filePath, value: file)
+        setAttribute(key: SemanticConventions.Code.lineNumber, value: line)
     }
 }
 ```
@@ -562,59 +538,63 @@ No Traces Appearing:
 
 - Confirm the OTLP endpoint region matches your account (US vs EU)
 - Verify the auth header carries a valid Tracing App token
-- Check Info.plist for App Transport Security settings
-- Ensure TracingConfiguration is initialized early
+- Make sure `TracingConfiguration.shared` is initialized at launch
+- Spans are exported in batches every 5 seconds and when the app goes to the background. A span that is never ended is never exported.
+- In debug builds, enable SDK debug output (below) and look for export errors
+
+Spans Missing for Network Requests:
+
+- Create `TracingConfiguration` before the first request. Requests started earlier are not traced.
+- Check that `shouldInstrument` does not filter out the host
 
 High Battery Usage:
 
-- Reduce sampling rate
-- Increase batch delay
-- Disable tracing when on low battery
-- Use adaptive tracing based on app state
+- Reduce the sampling rate
+- Increase the batch `scheduleDelay`
+- Lower the sampling rate on low battery or in the background (see [Battery and App State](#battery-and-app-state))
 
 Memory Issues:
 
-- Ensure spans are properly ended
-- Reduce max queue size
-- Implement span lifecycle management
-- Monitor for retain cycles
+- Ensure spans are ended
+- Reduce `maxQueueSize` on the `BatchSpanProcessor`
 
 ### Debug Logging
 
-Enable debug output:
+The SDK prints export errors and other diagnostics to the console when debug output is on:
 
 ```swift
-// Add to TracingConfiguration
-private func enableDebugLogging() {
-    #if DEBUG
-    // Set up debug logging for OpenTelemetry
-    LoggingSystem.bootstrap { label in
-        var handler = StreamLogHandler.standardOutput(label: label)
-        handler.logLevel = .debug
-        return handler
-    }
-    #endif
-}
+#if DEBUG
+OpenTelemetry.setDebugEnabled(true)
+#endif
 ```
 
 ### Testing Traces
 
+Use `InMemoryExporter` (product `InMemoryExporter`) to assert on finished spans in unit tests:
+
 ```swift
 import XCTest
 import OpenTelemetryApi
+import OpenTelemetrySdk
+import InMemoryExporter
 
-class TracingTests: XCTestCase {
-    
-    func testSpanCreation() {
-        let span = TracingConfiguration.shared.tracer
-            .spanBuilder("test-span")
-            .startSpan()
-        
-        span.setAttribute(key: "test", value: true)
+final class TracingTests: XCTestCase {
+
+    func testButtonTapSpan() {
+        let exporter = InMemoryExporter()
+        let provider = TracerProviderBuilder()
+            .add(spanProcessor: SimpleSpanProcessor(spanExporter: exporter))
+            .build()
+        let tracer = provider.get(instrumentationName: "test")
+
+        let span = tracer.spanBuilder(spanName: "button-tap").startSpan()
+        span.setAttribute(key: SemanticConventions.App.widgetName, value: "submit")
         span.end()
-        
-        // Verify span was created and ended
-        XCTAssertNotNil(span)
+
+        let spans = exporter.getFinishedSpanItems()
+        XCTAssertEqual(spans.count, 1)
+        XCTAssertEqual(spans.first?.name, "button-tap")
+        XCTAssertEqual(spans.first?.attributes["app.widget.name"], .string("submit"))
     }
 }
 ```
@@ -629,5 +609,6 @@ class TracingTests: XCTestCase {
 ## Related Documentation
 
 - [OpenTelemetry Swift](https://github.com/open-telemetry/opentelemetry-swift)
-- [OpenTelemetry iOS Examples](https://github.com/open-telemetry/opentelemetry-swift/tree/main/Examples)
+- [OpenTelemetry Swift iOS example app](https://github.com/open-telemetry/opentelemetry-swift/tree/main/Examples/HackerNewsDemo)
+- [OpenTelemetry semantic conventions](https://opentelemetry.io/docs/specs/semconv/)
 - [Apple Developer Documentation](https://developer.apple.com/documentation/)

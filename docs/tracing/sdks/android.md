@@ -1,505 +1,385 @@
 title: Android OpenTelemetry SDK for Sematext Tracing
-description: Complete guide to instrumenting Android applications with OpenTelemetry for Sematext Tracing
+description: Instrument Android apps with the OpenTelemetry Android agent and send traces, metrics, and logs to Sematext Cloud through the managed OTLP endpoint.
 
 ## Android OpenTelemetry SDK
 
-This guide covers how to instrument Android applications with OpenTelemetry to send traces to Sematext Tracing.
+This guide covers how to instrument Android apps with the [OpenTelemetry Android agent](https://github.com/open-telemetry/opentelemetry-android) and send telemetry to Sematext: traces to the Tracing App, [metrics](#metrics) to the Monitoring App, and [logs](#logs) to the Logs App.
 
-## Instrumentation Approach
+The examples on this page use OpenTelemetry Android 1.9.0, which is built on the OpenTelemetry Java SDK 1.68.0 and Java instrumentation 2.34.0. The `android-agent` artifact is stable. Most instrumentation modules still carry an `-alpha` version suffix and can change between releases.
 
-Android supports **both auto and manual instrumentation**:
+## What the agent collects
 
-- **Auto-instrumentation**: The OpenTelemetry Android agent automatically instruments popular libraries like OkHttp, Retrofit, and Room database without code changes
-- **Manual instrumentation**: Add custom spans for business logic, user interactions, and specific application flows
+The agent starts the OpenTelemetry Java SDK for you, wires up the OTLP exporters, and installs a set of instrumentations. You don't need to build an `SdkTracerProvider` or exporters yourself.
 
-Most Android applications benefit from combining both approaches - auto-instrumentation for standard libraries and manual instrumentation for custom business logic.
+| Signal | Collected automatically | Sematext App |
+|---|---|---|
+| Traces | App startup, Activity and Fragment lifecycle, HTTP client calls (OkHttp, `HttpURLConnection`, with the [instrumentation modules](#http-client-instrumentation)) | Tracing App |
+| Logs | Crashes (`app.crash`), ANRs, slow and frozen frames (`app.jank`), network changes, session start and end, and `android.util.Log` calls with the [Log bridge](#logs) | Logs App |
+| Metrics | HTTP client request duration (`http.client.request.duration`) from the HTTP client instrumentation, plus any metrics you record | Monitoring App |
+
+Every span, log record, and metric carries the app's `service.name` (the app label from the manifest unless you override it) and `service.version` (the version name). Spans and log records also get device and OS attributes (`device.manufacturer`, `device.model.identifier`, `os.version`, `android.os.api_level`), `session.id`, and the current screen name.
 
 ## Prerequisites
 
-- A Sematext Tracing App ([create one here](/docs/tracing/create-tracing-app/)) and its token
-- Android API level 21+ (Android 5.0 Lollipop or higher)
-- Gradle 7.0 or higher
-- Kotlin 1.6+ or Java 8+
+- A Tracing App ([create one](/docs/tracing/create-tracing-app/)) and its token. To also send metrics and logs, a Monitoring App and a Logs App, each with its own token. See [One token per App](/docs/guide/managed-otlp-endpoint/#one-token-per-app).
+- `minSdk` 23 or higher. Below 26, enable [core library desugaring](https://developer.android.com/studio/write/java8-support#library-desugaring).
+- At build time: Kotlin 2.1 or higher, Android Gradle Plugin 8.12 or higher, Gradle 8.13 or higher, `compileSdk` 37, and JDK 17.
+
+## Endpoints
+
+A mobile app ships straight to the [managed OTLP endpoint](/docs/guide/managed-otlp-endpoint/): there is no Sematext Agent on a phone. Use HTTP, which is the agent's default export protocol.
+
+| Region | Endpoint |
+|---|---|
+| US | `https://otlp-receiver.sematext.com` |
+| EU | `https://otlp-receiver.eu.sematext.com` |
+
+The agent appends `/v1/traces`, `/v1/metrics`, and `/v1/logs` to the endpoint.
+
+!!! warning "Region matters"
+    Tokens are region-bound. A US-region token sent to the EU endpoint (or vice versa) silently drops data. Use the endpoint of the region your Sematext account is in.
 
 ## Installation
 
-### 1. Add Dependencies
+### 1. Add the Byte Buddy plugin and dependencies
 
-Add the following to your app's `build.gradle` (or `build.gradle.kts` for Kotlin DSL):
+The HTTP client and `android.util.Log` instrumentations rewrite your bytecode at build time, so they need the Byte Buddy Gradle plugin. In your app module's `build.gradle.kts`:
 
-**Groovy (build.gradle):**
-```groovy
-dependencies {
-    implementation 'io.opentelemetry:opentelemetry-api:1.32.0'
-    implementation 'io.opentelemetry:opentelemetry-sdk:1.32.0'
-    implementation 'io.opentelemetry:opentelemetry-exporter-otlp:1.32.0'
-    implementation 'io.opentelemetry.android:android-agent:0.4.0'
-    implementation 'io.opentelemetry.instrumentation:opentelemetry-okhttp-3.0:1.32.0-alpha'
-}
-```
-
-**Kotlin DSL (build.gradle.kts):**
 ```kotlin
+plugins {
+    id("com.android.application")
+    id("net.bytebuddy.byte-buddy-gradle-plugin") version "1.18.17-jdk5"
+}
+
+android {
+    defaultConfig {
+        minSdk = 23
+
+        // Sematext App tokens, read from gradle.properties or the environment.
+        // See "Tokens in a mobile app" below.
+        buildConfigField("String", "SEMATEXT_TRACING_TOKEN", "\"${providers.gradleProperty("sematextTracingToken").get()}\"")
+        buildConfigField("String", "SEMATEXT_MONITORING_TOKEN", "\"${providers.gradleProperty("sematextMonitoringToken").get()}\"")
+        buildConfigField("String", "SEMATEXT_LOGS_TOKEN", "\"${providers.gradleProperty("sematextLogsToken").get()}\"")
+    }
+
+    buildFeatures {
+        buildConfig = true
+    }
+
+    // Only needed when minSdk is below 26.
+    compileOptions {
+        isCoreLibraryDesugaringEnabled = true
+    }
+}
+
 dependencies {
-    implementation("io.opentelemetry:opentelemetry-api:1.32.0")
-    implementation("io.opentelemetry:opentelemetry-sdk:1.32.0")
-    implementation("io.opentelemetry:opentelemetry-exporter-otlp:1.32.0")
-    implementation("io.opentelemetry.android:android-agent:0.4.0")
-    implementation("io.opentelemetry.instrumentation:opentelemetry-okhttp-3.0:1.32.0-alpha")
+    implementation(platform("io.opentelemetry.android:opentelemetry-android-bom:1.9.0-alpha"))
+    byteBuddy(platform("io.opentelemetry.android:opentelemetry-android-bom:1.9.0-alpha"))
+    implementation("io.opentelemetry.android:android-agent")
+
+    // HTTP client spans and metrics for OkHttp (and Retrofit, which runs on OkHttp)
+    implementation("io.opentelemetry.android.instrumentation:okhttp3-library")
+    byteBuddy("io.opentelemetry.android.instrumentation:okhttp3-agent")
+
+    // android.util.Log calls become OpenTelemetry log records
+    implementation("io.opentelemetry.android.instrumentation:android-log-library")
+    byteBuddy("io.opentelemetry.android.instrumentation:android-log-agent")
+
+    // Only needed when minSdk is below 26.
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
 }
 ```
 
-### 2. Network Permissions
+The BOM sets the versions of the agent and of every instrumentation module, so only the BOM lines carry a version. Add it to both `implementation` and `byteBuddy`: Gradle applies a platform to one configuration only, and without the second line the `-agent` artifacts fail to resolve.
 
-Add the following permission to your `AndroidManifest.xml`:
+The `plugins` block assumes Android Gradle Plugin 9, which compiles Kotlin itself. On AGP 8, also apply `org.jetbrains.kotlin.android`.
 
-```xml
-<uses-permission android:name="android.permission.INTERNET" />
-```
+Instrumentation modules are found on the classpath and installed automatically when the agent starts. You don't register them in code.
 
-## Basic Configuration
+### 2. Initialize the agent
 
-### 1. Initialize OpenTelemetry in Your Application Class
+Call `OpenTelemetryRumInitializer.initialize()` from your `Application.onCreate()`, as early as possible after `super.onCreate()`:
 
-Create or update your Application class:
-
-**Kotlin:**
 ```kotlin
 import android.app.Application
+import android.util.Log
 import io.opentelemetry.android.OpenTelemetryRum
-import io.opentelemetry.android.config.OtelRumConfig
-import io.opentelemetry.api.common.Attributes
-import io.opentelemetry.api.trace.Tracer
-import io.opentelemetry.exporter.otlp.trace.OtlpGrpcSpanExporter
-import io.opentelemetry.sdk.OpenTelemetrySdk
-import io.opentelemetry.sdk.resources.Resource
-import io.opentelemetry.sdk.trace.SdkTracerProvider
-import io.opentelemetry.sdk.trace.export.BatchSpanProcessor
-import io.opentelemetry.semconv.resource.attributes.ResourceAttributes
+import io.opentelemetry.android.agent.OpenTelemetryRumInitializer
 
 class MyApplication : Application() {
-    
-    companion object {
-        lateinit var tracer: Tracer
-            private set
-    }
-    
+
+    var otelRum: OpenTelemetryRum? = null
+        private set
+
     override fun onCreate() {
         super.onCreate()
-        initializeOpenTelemetry()
-    }
-    
-    private fun initializeOpenTelemetry() {
-        // Configure resource with service information
-        val resource = Resource.getDefault()
-            .merge(Resource.create(
-                Attributes.builder()
-                    .put(ResourceAttributes.SERVICE_NAME, "my-android-app")
-                    .put(ResourceAttributes.SERVICE_VERSION, BuildConfig.VERSION_NAME)
-                    .put("environment", if (BuildConfig.DEBUG) "development" else "production")
-                    .build()
-            ))
-        
-        // Ship traces directly to the Sematext managed OTLP receiver.
-        // US gRPC endpoint shown; for EU use https://otlp-grpc-receiver.eu.sematext.com:443
-        val spanExporter = OtlpGrpcSpanExporter.builder()
-            .setEndpoint("https://otlp-grpc-receiver.sematext.com:443")
-            .addHeader("Authorization", "Bearer your-api-key")
-            .build()
-        
-        // Build the tracer provider
-        val tracerProvider = SdkTracerProvider.builder()
-            .setResource(resource)
-            .addSpanProcessor(BatchSpanProcessor.builder(spanExporter).build())
-            .build()
-        
-        // Initialize OpenTelemetry SDK
-        val openTelemetry = OpenTelemetrySdk.builder()
-            .setTracerProvider(tracerProvider)
-            .buildAndRegisterGlobal()
-        
-        // Get tracer for application use
-        tracer = openTelemetry.getTracer("my-android-app")
-        
-        // Optional: Initialize RUM (Real User Monitoring) features
-        val rumConfig = OtelRumConfig()
-            .setGlobalAttributes(
-                Attributes.builder()
-                    .put("app.name", "my-android-app")
-                    .put("app.version", BuildConfig.VERSION_NAME)
-                    .build()
-            )
-        
-        OpenTelemetryRum.builder(this, rumConfig)
-            .setOpenTelemetry(openTelemetry)
-            .build()
+        otelRum = runCatching {
+            OpenTelemetryRumInitializer.initialize(context = this) {
+                httpExport {
+                    // US region; EU: https://otlp-receiver.eu.sematext.com
+                    baseUrl = "https://otlp-receiver.sematext.com"
+
+                    // One token per Sematext App. Put the tokens in the per-signal
+                    // blocks, not in baseHeaders: baseHeaders apply to every signal
+                    // and override the per-signal headers.
+                    spans {
+                        headers = mapOf("X-API-TOKEN" to BuildConfig.SEMATEXT_TRACING_TOKEN)
+                    }
+                    metrics {
+                        headers = mapOf("X-API-TOKEN" to BuildConfig.SEMATEXT_MONITORING_TOKEN)
+                    }
+                    logs {
+                        headers = mapOf("X-API-TOKEN" to BuildConfig.SEMATEXT_LOGS_TOKEN)
+                    }
+                }
+                resource {
+                    put("deployment.environment", if (BuildConfig.DEBUG) "development" else "production")
+                }
+            }
+        }.onFailure {
+            Log.e("MyApplication", "OpenTelemetry initialization failed", it)
+        }.getOrNull()
     }
 }
 ```
 
-**Java:**
-```java
-import android.app.Application;
-import io.opentelemetry.api.common.Attributes;
-import io.opentelemetry.api.trace.Tracer;
-import io.opentelemetry.exporter.otlp.trace.OtlpGrpcSpanExporter;
-import io.opentelemetry.sdk.OpenTelemetrySdk;
-import io.opentelemetry.sdk.resources.Resource;
-import io.opentelemetry.sdk.trace.SdkTracerProvider;
-import io.opentelemetry.sdk.trace.export.BatchSpanProcessor;
-import io.opentelemetry.semconv.resource.attributes.ResourceAttributes;
-
-public class MyApplication extends Application {
-    
-    private static Tracer tracer;
-    
-    public static Tracer getTracer() {
-        return tracer;
-    }
-    
-    @Override
-    public void onCreate() {
-        super.onCreate();
-        initializeOpenTelemetry();
-    }
-    
-    private void initializeOpenTelemetry() {
-        // Configure resource
-        Resource resource = Resource.getDefault()
-            .merge(Resource.create(
-                Attributes.builder()
-                    .put(ResourceAttributes.SERVICE_NAME, "my-android-app")
-                    .put(ResourceAttributes.SERVICE_VERSION, BuildConfig.VERSION_NAME)
-                    .put("environment", BuildConfig.DEBUG ? "development" : "production")
-                    .build()
-            ));
-        
-        // Ship traces directly to the Sematext managed OTLP receiver.
-        // US gRPC endpoint shown; for EU use https://otlp-grpc-receiver.eu.sematext.com:443
-        OtlpGrpcSpanExporter spanExporter = OtlpGrpcSpanExporter.builder()
-            .setEndpoint("https://otlp-grpc-receiver.sematext.com:443")
-            .addHeader("Authorization", "Bearer your-api-key")
-            .build();
-        
-        // Build tracer provider
-        SdkTracerProvider tracerProvider = SdkTracerProvider.builder()
-            .setResource(resource)
-            .addSpanProcessor(BatchSpanProcessor.builder(spanExporter).build())
-            .build();
-        
-        // Initialize SDK
-        OpenTelemetrySdk openTelemetry = OpenTelemetrySdk.builder()
-            .setTracerProvider(tracerProvider)
-            .buildAndRegisterGlobal();
-        
-        tracer = openTelemetry.getTracer("my-android-app");
-    }
-}
-```
-
-### 2. Update AndroidManifest.xml
-
-Register your custom Application class:
+Register the class in `AndroidManifest.xml` and make sure the app can reach the network:
 
 ```xml
-<application
-    android:name=".MyApplication"
-    android:icon="@mipmap/ic_launcher"
-    android:label="@string/app_name"
-    ...>
-    <!-- Your activities and other components -->
-</application>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <application
+        android:name=".MyApplication"
+        ...>
+    </application>
+</manifest>
 ```
 
-## What's Automatically Instrumented
+`initialize()` returns an `OpenTelemetryRum`. Its `openTelemetry` property is a regular OpenTelemetry Java API object, which you use for [manual instrumentation](#manual-instrumentation), metrics, and logs.
 
-Once configured, the OpenTelemetry Android agent automatically traces:
+`deployment.environment` is optional. The [Service Map filters](/docs/service-map/filters/) use it to filter services by environment. Newer OpenTelemetry semantic conventions rename it to `deployment.environment.name`, which Sematext does not read yet, so set `deployment.environment`.
 
-- **OkHttp**: All HTTP requests and responses
-- **Retrofit**: REST API calls built on OkHttp
-- **Room Database**: Database queries and transactions
-- **Android Activity**: Basic activity lifecycle events
-- **Android Fragment**: Fragment lifecycle events
+To ship only some signals, call `disableTracing()`, `disableMetrics()`, or `disableLogging()` inside the `initialize` block and leave out that signal's token. If you don't, the agent still exports the signal and the request is rejected for lack of a token.
 
-These automatic traces appear without any additional code. You only need manual instrumentation for custom business logic and specific user interactions.
+### Tokens in a mobile app
 
-## Manual Instrumentation Examples
+Anything compiled into an APK can be extracted from it, so treat these tokens as public. A Sematext App token only allows writing data into that App, but anyone who extracts it can send data to your Apps. To limit exposure:
 
-While auto-instrumentation handles standard libraries automatically, you'll need manual instrumentation for custom business logic, UI interactions, and specific application flows. Here are common patterns:
+- Use dedicated Apps for the mobile app, separate from your backend services.
+- Keep the tokens out of source control: pass them as Gradle properties (`-PsematextTracingToken=...`, or `~/.gradle/gradle.properties`), as in the example above.
+- To rotate tokens without shipping a new release, fetch them from your backend at startup and supply them with `headerSupplier { ... }` inside `httpExport`. The supplier runs for every export request and applies to all signals, so return the right token for each request yourself, or proxy the traffic through your backend instead.
 
-### Activity Lifecycle Tracing (Manual)
+## HTTP client instrumentation
 
-**Kotlin:**
+With the `okhttp3-library` and `okhttp3-agent` dependencies from step 1, every OkHttp client in the app is instrumented at build time, including the clients Retrofit, Coil, and other libraries create. Each request produces a client span with `http.request.method`, `url.full`, `http.response.status_code`, and `server.address`, and a W3C `traceparent` header is added to the outgoing request so the trace continues into your backend services.
+
+For `HttpURLConnection`, use `httpurlconnection-library` and `httpurlconnection-agent` the same way.
+
+To keep spans for some hosts only (for example, drop calls to a third-party analytics SDK), filter by host:
+
 ```kotlin
-import android.os.Bundle
-import androidx.appcompat.app.AppCompatActivity
-import io.opentelemetry.api.trace.Span
-import io.opentelemetry.context.Scope
+import io.opentelemetry.android.Incubating
+import io.opentelemetry.android.agent.dsl.OpenTelemetryConfiguration
 
-class MainActivity : AppCompatActivity() {
-    
-    private var activitySpan: Span? = null
-    private var scope: Scope? = null
-    
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        
-        // Start span for activity creation
-        activitySpan = MyApplication.tracer
-            .spanBuilder("MainActivity.onCreate")
-            .startSpan()
-        scope = activitySpan?.makeCurrent()
-        
-        try {
-            setContentView(R.layout.activity_main)
-            // Your initialization code
-            
-            activitySpan?.setAttribute("screen.name", "main")
-            activitySpan?.setAttribute("user.id", getUserId())
-            
-        } catch (e: Exception) {
-            activitySpan?.recordException(e)
-            throw e
+@OptIn(Incubating::class)
+fun OpenTelemetryConfiguration.httpFilters() {
+    instrumentations {
+        httpTelemetry {
+            shouldRecordSpanForHost { it != "analytics.example.net" }
         }
-    }
-    
-    override fun onResume() {
-        super.onResume()
-        
-        val span = MyApplication.tracer
-            .spanBuilder("MainActivity.onResume")
-            .startSpan()
-        
-        try {
-            // Your resume logic
-        } finally {
-            span.end()
-        }
-    }
-    
-    override fun onDestroy() {
-        super.onDestroy()
-        scope?.close()
-        activitySpan?.end()
     }
 }
 ```
 
-### Network Request Tracing
+Call `httpFilters()` from inside the `initialize` block. The filter drops spans only. HTTP client metrics and trace context propagation are unaffected.
 
-OkHttp is automatically instrumented, but you can add custom spans around network calls for additional context:
+Request and response body size metrics (`http.client.request.body.size`, `http.client.response.body.size`) are off by default.
+
+## Manual Instrumentation
+
+Get a tracer from the `OpenTelemetryRum` instance and wrap the work you want to time in a span:
 
 ```kotlin
-import okhttp3.OkHttpClient
-import io.opentelemetry.instrumentation.okhttp.v3_0.OkHttpTelemetry
+import io.opentelemetry.api.trace.StatusCode
 
-class NetworkService {
-    
-    private val client: OkHttpClient = OkHttpTelemetry.builder(
-        MyApplication.tracer.tracerProvider
-    ).build().newCallFactory(OkHttpClient())
-    
-    suspend fun fetchData(url: String): String {
-        val request = Request.Builder()
-            .url(url)
-            .build()
-        
-        val span = MyApplication.tracer
-            .spanBuilder("fetch-data")
-            .setAttribute("http.url", url)
-            .startSpan()
-        
-        return try {
-            val response = client.newCall(request).execute()
-            span.setAttribute("http.status_code", response.code.toLong())
-            response.body?.string() ?: ""
+class CheckoutViewModel(app: Application) : AndroidViewModel(app) {
+
+    private val tracer = (app as MyApplication).otelRum
+        ?.openTelemetry
+        ?.getTracer("com.example.checkout")
+
+    fun placeOrder(cart: Cart) {
+        val span = tracer?.spanBuilder("place-order")
+            ?.setAttribute("cart.items", cart.items.size.toLong())
+            ?.startSpan()
+        try {
+            span?.makeCurrent().use {
+                orderRepository.submit(cart) // OkHttp calls made here become child spans
+            }
         } catch (e: Exception) {
-            span.recordException(e)
+            span?.recordException(e)
+            span?.setStatus(StatusCode.ERROR, e.message ?: "Order failed")
             throw e
         } finally {
-            span.end()
+            span?.end()
         }
     }
 }
 ```
 
-### User Interaction Tracing (Manual)
+`makeCurrent()` makes the span the parent of anything started on the same thread inside the `use` block, including the instrumented HTTP calls. With coroutines, the current span does not follow the coroutine to other threads on its own. Add `coroutines-library` and `byteBuddy("io.opentelemetry.android.instrumentation:coroutines-agent")` to carry it across, or pass the span explicitly. The coroutines instrumentation needs Kotlin 2.3.
+
+Name spans after the operation (`place-order`, `load-feed`), not after values that change per call, and keep user identifiers out of span names and attributes.
+
+## Metrics
+
+Metrics recorded through the OpenTelemetry Meter API go to the Monitoring App whose token you set in the `metrics { }` block.
 
 ```kotlin
-class UserInteractionTracker {
-    
-    fun trackButtonClick(buttonName: String) {
-        val span = MyApplication.tracer
-            .spanBuilder("button-click")
-            .setAttribute("button.name", buttonName)
-            .setAttribute("screen.name", getCurrentScreen())
-            .startSpan()
-        
-        try {
-            // Process click
-        } finally {
-            span.end()
-        }
-    }
-    
-    fun trackUserAction(action: String, attributes: Map<String, String>) {
-        val span = MyApplication.tracer
-            .spanBuilder("user-action")
-            .setAttribute("action.type", action)
-            .startSpan()
-        
-        attributes.forEach { (key, value) ->
-            span.setAttribute(key, value)
-        }
-        
-        span.end()
-    }
+import io.opentelemetry.api.common.AttributeKey
+import io.opentelemetry.api.common.Attributes
+
+val meter = otelRum?.openTelemetry?.getMeter("com.example.checkout")
+
+val ordersPlaced = meter?.counterBuilder("checkout.orders")
+    ?.setDescription("Orders placed")
+    ?.setUnit("{order}")
+    ?.build()
+
+val paymentMethod = AttributeKey.stringKey("payment.method")
+
+ordersPlaced?.add(1, Attributes.of(paymentMethod, "card"))
+```
+
+How the metrics look in Sematext:
+
+- Metrics land in the `otel` measurement, one field per metric. Dots in the metric name become underscores, so `checkout.orders` shows up as `checkout_orders`.
+- Data point attributes become tags (`payment.method` becomes the `payment_method` tag). From the resource, only `service.name` is kept, so device and OS attributes are not on metrics. Add an attribute to the data point when you need to split by it, and keep the number of distinct values small: a tag per user or per device ID multiplies the number of series.
+- Histograms, such as `http.client.request.duration`, are stored as `.count`, `.sum`, `.min`, `.max`, and per-bucket `.bucket` fields.
+
+## Logs
+
+Logs go to the Logs App whose token you set in the `logs { }` block. They come from three places.
+
+**Agent events.** Crashes, ANRs, slow and frozen frames, network changes, and session start and end are emitted as log records without any code. A crash record carries `exception.type`, `exception.message`, and `exception.stacktrace`.
+
+**`android.util.Log` calls.** With the `android-log-library` and `android-log-agent` dependencies from step 1, `Log.v` through `Log.e` calls compiled into your app (not into third-party libraries) are also sent as log records. The tag goes into `android.log.tag`, and a `Throwable` passed to `Log.e` or `Log.w` adds the `exception.*` attributes. The calls still write to logcat as before.
+
+!!! note
+    Verbose and debug calls are shipped too. Strip them from release builds (for example with an R8 `-assumenosideeffects` rule for `android.util.Log`) or guard them with `BuildConfig.DEBUG` to avoid paying for debug output from every device.
+
+**Structured log records.** To attach your own attributes, emit a record through the Logs API:
+
+```kotlin
+import io.opentelemetry.api.common.AttributeKey
+import io.opentelemetry.api.common.Attributes
+import io.opentelemetry.api.logs.Severity
+
+val logger = otelRum?.openTelemetry?.logsBridge?.get("com.example.checkout")
+
+logger?.logRecordBuilder()
+    ?.setSeverity(Severity.WARN)
+    ?.setBody("Payment retried")
+    ?.setAllAttributes(Attributes.of(AttributeKey.longKey("payment.attempt"), 2L))
+    ?.emit()
+```
+
+Log records emitted while a span is current carry its `traceId` and `spanId`, which link the log line to the trace in Sematext.
+
+How the logs look in Sematext:
+
+- The record body is the `message` field, and log record attributes are top-level fields.
+- Resource attributes are prefixed with `resource.`, for example `resource.service.name` and `resource.device.model.identifier`.
+- The agent and the `android.util.Log` bridge set a severity number but no severity text, so records have a `severityNumber` field and no `severity` field. Filter on `severityNumber`: 5 is debug, 9 info, 13 warn, 17 error (`severityNumber:>=17` for errors).
+
+## Configuration Options
+
+All options go inside the `initialize { }` block.
+
+### Sessions
+
+The agent groups telemetry into sessions and adds `session.id` to every span and log record. A session ends after 15 minutes in the background or after 4 hours, whichever comes first. To change that:
+
+```kotlin
+import kotlin.time.Duration.Companion.days
+import kotlin.time.Duration.Companion.minutes
+
+session {
+    backgroundInactivityTimeout = 5.minutes
+    maxLifetime = 1.days
 }
 ```
 
-## Sending Traces to Sematext
+### Offline buffering
 
-Android apps ship spans straight to the Sematext [managed OTLP endpoint](/docs/guide/managed-otlp-endpoint/) over HTTPS. Authenticate with your Tracing App token (shown in the exporter config above), and pick the endpoint for your account region:
+Disk buffering is on by default: telemetry is written to the app's cache directory and exported every 10 seconds, so data recorded while the device is offline is sent when it reconnects. The cache is capped at 10 MB. To change the cap or the export period:
 
-| Region | gRPC endpoint | HTTP endpoint |
-|---|---|---|
-| US | `https://otlp-grpc-receiver.sematext.com:443` | `https://otlp-receiver.sematext.com` |
-| EU | `https://otlp-grpc-receiver.eu.sematext.com:443` | `https://otlp-receiver.eu.sematext.com` |
+```kotlin
+import kotlin.time.Duration.Companion.seconds
 
-!!! warning "Region matters"
-    Tokens are region-bound. A US-region token sent to the EU endpoint (or vice versa) is rejected with HTTP `400` and no data is stored. Match the endpoint to the region of the Sematext Cloud account that owns your App.
-
-## Performance Considerations
+diskBuffering {
+    maxCacheSize = 10 * 1024 * 1024
+    exportPeriod = 30.seconds
+}
+```
 
 ### Sampling
 
-Configure sampling to reduce overhead:
+By default every trace is kept. To keep a fraction of sessions, with all the traces of a kept session together, add `implementation("io.opentelemetry.android:core")` (the sampler class is not exposed through `android-agent`) and configure the sampler:
 
 ```kotlin
-import io.opentelemetry.sdk.trace.samplers.Sampler
+import io.opentelemetry.android.Incubating
+import io.opentelemetry.android.SessionIdRatioBasedSampler
+import io.opentelemetry.android.agent.dsl.OpenTelemetryConfiguration
 
-val tracerProvider = SdkTracerProvider.builder()
-    .setSampler(Sampler.traceIdRatioBased(0.1))  // Sample 10% of traces
-    .build()
-```
-
-### Batch Processing
-
-Configure batch processing for efficient network usage:
-
-```kotlin
-val batchProcessor = BatchSpanProcessor.builder(spanExporter)
-    .setScheduleDelay(5000, TimeUnit.MILLISECONDS)  // Send every 5 seconds
-    .setMaxQueueSize(2048)  // Maximum spans to queue
-    .setMaxExportBatchSize(512)  // Maximum batch size
-    .build()
-```
-
-### Background vs Foreground
-
-Adjust tracing based on app state:
-
-```kotlin
-class AppLifecycleObserver : DefaultLifecycleObserver {
-    
-    override fun onStart(owner: LifecycleOwner) {
-        // App in foreground - enable full tracing
-        updateSamplingRate(0.1)
-    }
-    
-    override fun onStop(owner: LifecycleOwner) {
-        // App in background - reduce tracing
-        updateSamplingRate(0.01)
+@OptIn(Incubating::class)
+fun OpenTelemetryConfiguration.sampleSessions() {
+    sampler {
+        trace { sessionProvider -> SessionIdRatioBasedSampler(0.1, sessionProvider) }
     }
 }
 ```
 
-## Best Practices
+The sampler applies to traces only. Logs and metrics are always sent.
 
-### Privacy and Security
+### Instrumentations
 
-- Never include sensitive user data in traces (passwords, tokens, PII)
-- Use HTTPS for all trace exports
-- Consider data residency requirements
-
-### Mobile-Specific Attributes
-
-Add mobile-specific context to your traces:
+Turn individual instrumentations off in the `instrumentations` block:
 
 ```kotlin
-span.setAttribute("device.manufacturer", Build.MANUFACTURER)
-span.setAttribute("device.model", Build.MODEL)
-span.setAttribute("os.version", Build.VERSION.RELEASE)
-span.setAttribute("app.version", BuildConfig.VERSION_NAME)
-span.setAttribute("network.type", getNetworkType())
-span.setAttribute("battery.level", getBatteryLevel())
-```
-
-### Error Handling
-
-```kotlin
-try {
-    // Your operation
-} catch (e: Exception) {
-    span.recordException(e)
-    span.setStatus(StatusCode.ERROR, e.message ?: "Unknown error")
-    // Handle error appropriately
-} finally {
-    span.end()
+instrumentations {
+    fragment { enabled(false) }
+    screenOrientation { enabled(false) }
 }
 ```
+
+### Compression
+
+Export requests are gzip-compressed by default, which the managed OTLP endpoint accepts.
 
 ## Troubleshooting
 
-### Common Issues
+| Symptom | Likely cause |
+|---|---|
+| No data in any App | Token-region mismatch, or the app has no `INTERNET` permission. Initialization errors go to logcat under the tag you log them with in `onFailure`. |
+| Traces arrive but logs or metrics don't | That signal's token is missing, or the token is in `baseHeaders` and overrides the per-signal header. Each signal needs the token of its own App type: a Tracing App token does not authenticate logs. |
+| No HTTP spans | The Byte Buddy plugin is not applied in the app module, or the `byteBuddy(...)` dependency is missing. Check that the plugin runs during the build. |
+| HTTP spans are not connected to your backend traces | The backend does not read the W3C `traceparent` header, or a proxy in between strips it. |
+| Data from the emulator does not show up | The emulator has no network connection, or its clock is far off. Sematext places data by its timestamp. |
 
-No Traces Appearing:
-
-- Confirm the OTLP endpoint region matches your account (US vs EU)
-- Verify the auth header carries a valid Tracing App token
-- Check network permissions in AndroidManifest.xml
-- Ensure the Application class is registered
-
-High Battery Usage:
-
-- Reduce sampling rate
-- Increase batch delay
-- Disable tracing in background
-
-Memory Issues:
-
-- Reduce max queue size
-- Implement proper span lifecycle management
-- Use try-finally blocks to ensure spans are ended
-
-### Debug Logging
-
-Enable debug logging for troubleshooting:
-
-```kotlin
-// Add to your Application class
-if (BuildConfig.DEBUG) {
-    OpenTelemetry.setGlobalLoggerProvider(
-        LoggerProvider { name ->
-            object : Logger {
-                override fun log(level: Level, message: String) {
-                    Log.d("OTel-$name", message)
-                }
-            }
-        }
-    )
-}
-```
+To check the setup, enable `adb logcat` for the app, trigger a few screens and network calls, and look for the service in the [Traces Explorer](/docs/tracing/reports/explorer/) within a minute. With disk buffering on, data appears after the next 10-second export period.
 
 ## Next Steps
 
-- [Managed OTLP Endpoint](/docs/guide/managed-otlp-endpoint/)
-- [Set up alerts](/docs/tracing/alerts/creating-alerts/)
-- [Explore traces](/docs/tracing/reports/explorer/)
+- [Managed OTLP endpoint](/docs/guide/managed-otlp-endpoint/)
+- [Explore Traces](/docs/tracing/reports/explorer/)
+- [Set Up Alerts](/docs/tracing/alerts/creating-alerts/)
 - [iOS/Swift SDK](/docs/tracing/sdks/ios-swift/)
+- [Other SDK Languages](/docs/tracing/sdks/)
 
 ## Related Documentation
 
-- [OpenTelemetry Android Documentation](https://github.com/open-telemetry/opentelemetry-android)
-- [OpenTelemetry Java Documentation](https://opentelemetry.io/docs/instrumentation/java/)
-- [Mobile Application Monitoring Best Practices](https://opentelemetry.io/docs/reference/specification/trace/semantic_conventions/http/)
+- [OpenTelemetry Android](https://github.com/open-telemetry/opentelemetry-android) — agent source, instrumentation modules, and the demo app
+- [OpenTelemetry Android documentation](https://opentelemetry.io/docs/platforms/android/)
+- [OpenTelemetry Java API](https://opentelemetry.io/docs/languages/java/api/)
