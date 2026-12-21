@@ -1,850 +1,437 @@
 title: Browser JavaScript OpenTelemetry SDK for Sematext Tracing
-description: Complete guide to instrumenting browser applications (React, Vue, Angular) with OpenTelemetry for Sematext Tracing
+description: Instrument browser applications (React, Vue, Angular, plain JavaScript) with OpenTelemetry JS 3.x and send traces directly to Sematext Tracing
 
 ## Browser JavaScript OpenTelemetry SDK
 
-This guide covers how to instrument browser-based JavaScript applications with OpenTelemetry to send traces to Sematext Tracing. This includes React, Vue.js, Angular, and vanilla JavaScript applications.
+This guide shows how to instrument a browser application with OpenTelemetry and send traces straight from the browser to Sematext Tracing. It covers React, Vue, Angular and plain JavaScript, using OpenTelemetry JS 3.x.
 
-## Overview
+Browser tracing lets you:
 
-Browser tracing helps you:
+- See how long page loads, user interactions and API calls take, as your users experience them
+- Follow a request from a click in the browser through every backend service it touches
+- Find the slow step in a user flow (checkout, search, sign-up)
 
-- Monitor frontend performance and user interactions
-- Track API calls and network requests to backend services
-- Connect frontend traces with backend traces for end-to-end visibility
-- Identify performance bottlenecks in user workflows
+## Before You Start
 
-## Instrumentation Approach
-
-Browser JavaScript applications support both auto-instrumentation and manual instrumentation:
-
-**Auto-Instrumentation (Recommended)**:
-
-- Automatically instruments fetch requests, XMLHttpRequest, and DOM interactions
-- Uses `getWebAutoInstrumentations()` for zero-code tracing of common browser APIs
-- Perfect for tracking API calls, page navigation, and user interactions
-- Minimal setup - just configuration and initialization
-
-**Manual Instrumentation**:
-
-- Create custom spans for specific business logic or user actions
-- Add detailed attributes and events to spans
-- Fine-grained control over what gets traced
-- Best for complex user workflows and custom metrics
-
-This guide covers both approaches, starting with auto-instrumentation for quick setup, then showing manual instrumentation for advanced use cases.
-
-## Prerequisites
+You need:
 
 - A Sematext Tracing App ([create one here](/docs/tracing/create-tracing-app/)) and its token
-- That's it — the managed OTLP receiver is CORS-enabled, so the browser can POST traces directly to it. No agent or reverse proxy is required.
+- A bundler that resolves `package.json` subpath imports. OpenTelemetry JS 3.x selects its browser code through `#platform` imports. Vite works as is, as does webpack 5.54 or newer. Webpack 4 fails with a "Can't resolve '#platform'" error.
+- `@opentelemetry/api` 1.10.x. Every 3.x package needs it.
 
-## Basic Browser Setup
+You do not need an agent, a collector or a reverse proxy. The [managed OTLP endpoint](/docs/guide/managed-otlp-endpoint/) accepts cross-origin requests, so the browser sends traces to it directly:
 
-### 1. Install Dependencies
+| Region | Traces endpoint |
+|--------|-----------------|
+| US | `https://otlp-receiver.sematext.com/v1/traces` |
+| EU | `https://otlp-receiver.eu.sematext.com/v1/traces` |
+
+Authenticate with your Tracing App token in the `X-API-Token` header. `Authorization: Bearer <token>` works too.
+
+!!! note "Your token is visible in the page"
+    Anyone who opens the browser's developer tools can read the token. It can only write data to your App, not read it. Still, give the browser application its own Tracing App, and rotate the token if it is abused.
+
+## Choosing a Setup
+
+OpenTelemetry offers two ways to instrument a browser application:
+
+- **Standard setup (recommended).** The OpenTelemetry JS tracing SDK with the web auto-instrumentations: fetch, XMLHttpRequest, document load and user interactions. Most of this page uses it.
+- **OpenTelemetry Browser SDK (experimental).** `@opentelemetry/browser-sdk` is newer and is developed by the OpenTelemetry Browser group. It adds Web Vitals, navigation timing, long animation frames and error capture, and setup takes one call. It is still pre-1.0, so releases can break things. See [OpenTelemetry Browser SDK (Experimental)](#opentelemetry-browser-sdk-experimental) below.
+
+Do not mix the two. Each patches `fetch` and XMLHttpRequest on its own, so every request would be recorded twice.
+
+## Standard Setup
+
+This setup was tested with `@opentelemetry/api` 1.10.0, `sdk-trace` 3.2.0, `resources` 3.2.0, `core` 3.2.0, `exporter-trace-otlp-http` 0.303.0, `instrumentation` 0.303.0 and `auto-instrumentations-web` 0.72.0.
+
+### 1. Install the Packages
 
 ```bash
-npm install @opentelemetry/sdk-web
-npm install @opentelemetry/auto-instrumentations-web
-npm install @opentelemetry/exporter-trace-otlp-http
+npm install @opentelemetry/api@^1.10.0 \
+  @opentelemetry/sdk-trace \
+  @opentelemetry/resources \
+  @opentelemetry/core \
+  @opentelemetry/semantic-conventions \
+  @opentelemetry/exporter-trace-otlp-http \
+  @opentelemetry/instrumentation \
+  @opentelemetry/auto-instrumentations-web
 ```
 
-### 2. Basic Configuration
+!!! note "Upgrading from an older setup?"
+    `@opentelemetry/sdk-trace` replaces `@opentelemetry/sdk-trace-web` and `@opentelemetry/sdk-trace-base`, which are deprecated. The 3.x API has also changed:
 
-Create a tracing initialization file:
+    - `TracerProvider` replaces `WebTracerProvider`.
+    - Span processors go in the constructor (`spanProcessors: [...]`). `addSpanProcessor()` no longer exists.
+    - `BatchSpanProcessor` takes an options object: `new BatchSpanProcessor({ exporter })`.
+    - `resourceFromAttributes({...})` replaces `new Resource({...})`.
+    - There is no `provider.register()`. Register the provider, context manager and propagator through `@opentelemetry/api`, as shown below.
+
+### 2. Create the Tracing Setup File
 
 ```javascript
 // tracing.js
-import { WebTracerProvider } from '@opentelemetry/sdk-web';
-import { Resource } from '@opentelemetry/resources';
-import { BatchSpanProcessor } from '@opentelemetry/sdk-web';
-import { getWebAutoInstrumentations } from '@opentelemetry/auto-instrumentations-web';
+import { context, propagation, trace } from '@opentelemetry/api';
+import {
+  CompositePropagator,
+  W3CBaggagePropagator,
+  W3CTraceContextPropagator,
+} from '@opentelemetry/core';
+import { resourceFromAttributes } from '@opentelemetry/resources';
+import {
+  BatchSpanProcessor,
+  ParentBasedSampler,
+  StackContextManager,
+  TraceIdRatioBasedSampler,
+  TracerProvider,
+} from '@opentelemetry/sdk-trace';
+import { ATTR_SERVICE_NAME, ATTR_SERVICE_VERSION } from '@opentelemetry/semantic-conventions';
 import { OTLPTraceExporter } from '@opentelemetry/exporter-trace-otlp-http';
 import { registerInstrumentations } from '@opentelemetry/instrumentation';
+import { getWebAutoInstrumentations } from '@opentelemetry/auto-instrumentations-web';
 
-// Managed OTLP receiver — pick US or EU based on your account region.
-// The receiver is CORS-enabled, so the browser POSTs directly (no proxy).
-const OTLP_ENDPOINT = 'https://otlp-receiver.sematext.com/v1/traces'; // EU: https://otlp-receiver.eu.sematext.com/v1/traces
+// Pick your region. EU: https://otlp-receiver.eu.sematext.com/v1/traces
+const OTLP_TRACES_URL = 'https://otlp-receiver.sematext.com/v1/traces';
 const TRACING_APP_TOKEN = '<your-tracing-app-token>';
 
-const resource = new Resource({
-  'service.name': 'your-frontend-app',
-  'service.version': process.env.REACT_APP_VERSION || '1.0.0',
-  'deployment.environment': process.env.NODE_ENV || 'development',
+// Your own API origins. Only requests to these get trace headers (see "Connecting
+// Frontend and Backend Traces"). Never use /.*/ here.
+const API_ORIGINS = [/^https:\/\/api\.example\.com\//];
+
+const tracerProvider = new TracerProvider({
+  resource: resourceFromAttributes({
+    [ATTR_SERVICE_NAME]: 'checkout-ui',
+    [ATTR_SERVICE_VERSION]: '1.4.2',
+    'deployment.environment.name': 'production',
+  }),
+  // Keep 10% of new traces. A trace that started elsewhere keeps its own decision.
+  sampler: new ParentBasedSampler({ root: new TraceIdRatioBasedSampler(0.1) }),
+  spanProcessors: [
+    new BatchSpanProcessor({
+      exporter: new OTLPTraceExporter({
+        url: OTLP_TRACES_URL,
+        headers: { 'X-API-Token': TRACING_APP_TOKEN },
+      }),
+    }),
+  ],
 });
 
-const provider = new WebTracerProvider({
-  resource: resource,
-});
-
-const exporter = new OTLPTraceExporter({
-  url: OTLP_ENDPOINT,
-  headers: { 'X-API-TOKEN': TRACING_APP_TOKEN },
-});
-
-provider.addSpanProcessor(new BatchSpanProcessor(exporter));
-provider.register();
-
-// Register auto-instrumentations
-registerInstrumentations({
-  instrumentations: [getWebAutoInstrumentations({
-    // Configure instrumentations as needed
-    '@opentelemetry/instrumentation-fetch': {
-      propagateTraceHeaderCorsUrls: [
-        /.*/  // Propagate trace headers to all URLs
-      ],
-    },
-    '@opentelemetry/instrumentation-xml-http-request': {
-      propagateTraceHeaderCorsUrls: [
-        /.*/
-      ],
-    },
-  })],
-});
-```
-
-## React Applications
-
-### Setup in React
-
-For React applications, add the tracing initialization at the very beginning of your app:
-
-```javascript
-// index.js or main.jsx
-import './tracing'; // Import tracing first - IMPORTANT!
-import React from 'react';
-import ReactDOM from 'react-dom/client';
-import App from './App';
-
-const root = ReactDOM.createRoot(document.getElementById('root'));
-root.render(
-  <React.StrictMode>
-    <App />
-  </React.StrictMode>
+trace.setGlobalTracerProvider(tracerProvider);
+context.setGlobalContextManager(new StackContextManager().enable());
+propagation.setGlobalPropagator(
+  new CompositePropagator({
+    propagators: [new W3CTraceContextPropagator(), new W3CBaggagePropagator()],
+  }),
 );
+
+registerInstrumentations({
+  instrumentations: [
+    getWebAutoInstrumentations({
+      '@opentelemetry/instrumentation-fetch': {
+        propagateTraceHeaderCorsUrls: API_ORIGINS,
+      },
+      '@opentelemetry/instrumentation-xml-http-request': {
+        propagateTraceHeaderCorsUrls: API_ORIGINS,
+      },
+    }),
+  ],
+});
 ```
 
-### Manual Instrumentation in React
+This records:
 
-For custom spans in React components:
+| Instrumentation | Spans |
+|-----------------|-------|
+| `@opentelemetry/instrumentation-document-load` | The initial page load, plus a span for each resource it loaded |
+| `@opentelemetry/instrumentation-fetch` | Each `fetch()` call |
+| `@opentelemetry/instrumentation-xml-http-request` | Each XMLHttpRequest, which includes axios |
+| `@opentelemetry/instrumentation-user-interaction` | Clicks, with the requests they trigger nested inside |
+
+To turn one off, pass `{ enabled: false }` under its name, for example `'@opentelemetry/instrumentation-user-interaction': { enabled: false }`.
+
+The service name, version and environment are hardcoded here. In a real app, inject them at build time. With Vite, for example, use `import.meta.env.VITE_APP_VERSION`.
+
+### 3. Load It First
+
+Import `tracing.js` before anything else in your entry point, so it patches `fetch` and XMLHttpRequest before your app or any library uses them.
+
+=== "React"
+
+    ```javascript
+    // main.jsx
+    import './tracing';
+    import { StrictMode } from 'react';
+    import { createRoot } from 'react-dom/client';
+    import App from './App';
+
+    createRoot(document.getElementById('root')).render(
+      <StrictMode>
+        <App />
+      </StrictMode>,
+    );
+    ```
+
+=== "Vue"
+
+    ```javascript
+    // main.js
+    import './tracing';
+    import { createApp } from 'vue';
+    import App from './App.vue';
+
+    createApp(App).mount('#app');
+    ```
+
+=== "Angular"
+
+    ```typescript
+    // main.ts
+    import './tracing';
+    import { bootstrapApplication } from '@angular/platform-browser';
+    import { appConfig } from './app/app.config';
+    import { AppComponent } from './app/app.component';
+
+    bootstrapApplication(AppComponent, appConfig).catch((err) => console.error(err));
+    ```
+
+=== "Plain JavaScript"
+
+    ```javascript
+    // app.js
+    import './tracing';
+    // ... the rest of your app
+    ```
+
+### 4. Check That Traces Arrive
+
+Load the app and open the Network tab in your browser's developer tools. Within about five seconds you should see a `POST` to `/v1/traces` that returns `200`. The traces show up in [Traces Explorer](/docs/tracing/reports/explorer/) shortly after.
+
+While you test, set the sampler ratio to `1` or remove the `sampler` line. At 10%, most page loads send nothing.
+
+## Creating Your Own Spans
+
+Automatic instrumentation shows you requests and clicks. To see the steps in a business flow, such as "load cart" or "submit order", create your own spans.
+
+### A Reusable Helper
+
+Use `startActiveSpan` rather than `startSpan`. It makes the new span the current one, so a `fetch` started inside the callback becomes its child span.
 
 ```javascript
-// components/UserDashboard.jsx
-import React, { useEffect, useState } from 'react';
-import { trace } from '@opentelemetry/api';
+// traced.js
+import { SpanStatusCode, trace } from '@opentelemetry/api';
 
-const tracer = trace.getTracer('frontend-app');
+const tracer = trace.getTracer('checkout-ui');
 
-function UserDashboard({ userId }) {
-  const [userData, setUserData] = useState(null);
-  const [loading, setLoading] = useState(true);
+export function traced(name, attributes, fn) {
+  return tracer.startActiveSpan(name, { attributes }, async (span) => {
+    try {
+      return await fn(span);
+    } catch (err) {
+      span.recordException(err);
+      span.setStatus({ code: SpanStatusCode.ERROR, message: err.message });
+      throw err;
+    } finally {
+      span.end();
+    }
+  });
+}
+```
+
+Leave the status unset when the operation succeeds. Use `SpanStatusCode.ERROR` for failures, never a bare number.
+
+!!! warning "Context is lost after `await`"
+    By default, the current span is tracked only during synchronous code (`StackContextManager`). Inside `traced()`, a request made before the first `await` is linked to your span. A request made after an `await` starts a new trace. You can fix this in either of two ways:
+
+    - Pass the span along explicitly (see `withSpan` below).
+    - Use `ZoneContextManager` from `@opentelemetry/context-zone`. It tracks context across `await`, but only if your build compiles `async`/`await` down to ES2015, because zone.js cannot follow native `async`/`await`. Angular apps that still use zone.js meet this requirement already.
+
+```javascript
+// Run fn with span as the current span, even after an await.
+import { context, trace } from '@opentelemetry/api';
+
+export const withSpan = (span, fn) => context.with(trace.setSpan(context.active(), span), fn);
+
+// Usage
+await traced('checkout.submit', { 'app.cart.items': items.length }, async (span) => {
+  const quote = await (await fetch('/api/quote')).json(); // child of checkout.submit
+  await withSpan(span, () =>                              // also a child, despite the awaits
+    fetch('/api/orders', { method: 'POST', body: JSON.stringify(quote) }),
+  );
+});
+```
+
+### React
+
+```javascript
+// UserDashboard.jsx
+import { useEffect, useState } from 'react';
+import { traced } from './traced';
+
+export default function UserDashboard({ userId }) {
+  const [user, setUser] = useState(null);
 
   useEffect(() => {
-    const loadUserData = async () => {
-      const span = tracer.startSpan('load-user-data');
-      span.setAttributes({
-        'user.id': userId,
-        'component': 'UserDashboard'
-      });
-
-      try {
-        const response = await fetch(`/api/users/${userId}`);
-        const data = await response.json();
-        
-        span.setAttributes({
-          'http.status_code': response.status,
-          'user.name': data.name
-        });
-        
-        setUserData(data);
-        span.setStatus({ code: 1 }); // OK
-      } catch (error) {
-        span.recordException(error);
-        span.setStatus({ code: 2, message: error.message }); // ERROR
-      } finally {
-        setLoading(false);
-        span.end();
-      }
-    };
-
-    loadUserData();
+    traced('dashboard.load-user', { 'app.user.id': userId }, async () => {
+      const response = await fetch(`/api/users/${userId}`);
+      setUser(await response.json());
+    }).catch(() => {});
   }, [userId]);
 
-  if (loading) return <div>Loading...</div>;
-
-  return (
-    <div>
-      {userData && <h1>Welcome, {userData.name}!</h1>}
-    </div>
-  );
-}
-
-export default UserDashboard;
-```
-
-### React Hooks for Tracing
-
-Create a custom hook for easier tracing:
-
-```javascript
-// hooks/useTracing.js
-import { useCallback } from 'react';
-import { trace } from '@opentelemetry/api';
-
-const tracer = trace.getTracer('frontend-app');
-
-export function useTracing() {
-  const traceOperation = useCallback(async (name, operation, attributes = {}) => {
-    const span = tracer.startSpan(name);
-    span.setAttributes(attributes);
-
-    try {
-      const result = await operation();
-      span.setStatus({ code: 1 }); // OK
-      return result;
-    } catch (error) {
-      span.recordException(error);
-      span.setStatus({ code: 2, message: error.message });
-      throw error;
-    } finally {
-      span.end();
-    }
-  }, []);
-
-  const traceUserAction = useCallback((actionName, attributes = {}) => {
-    const span = tracer.startSpan(`user-action.${actionName}`);
-    span.setAttributes({
-      'user.action': actionName,
-      ...attributes
-    });
-    span.end();
-  }, []);
-
-  return { traceOperation, traceUserAction };
+  return user ? <h1>Welcome, {user.name}!</h1> : <p>Loading…</p>;
 }
 ```
 
-Usage in components:
+### Vue
 
-```javascript
-// components/ProductList.jsx
-import React, { useEffect, useState } from 'react';
-import { useTracing } from '../hooks/useTracing';
-
-function ProductList() {
-  const [products, setProducts] = useState([]);
-  const { traceOperation, traceUserAction } = useTracing();
-
-  useEffect(() => {
-    traceOperation(
-      'fetch-products',
-      async () => {
-        const response = await fetch('/api/products');
-        const data = await response.json();
-        setProducts(data);
-        return data;
-      },
-      { 'component': 'ProductList' }
-    );
-  }, [traceOperation]);
-
-  const handleProductClick = (product) => {
-    traceUserAction('product-click', {
-      'product.id': product.id,
-      'product.category': product.category
-    });
-    
-    // Handle click logic
-  };
-
-  return (
-    <div>
-      {products.map(product => (
-        <div key={product.id} onClick={() => handleProductClick(product)}>
-          {product.name}
-        </div>
-      ))}
-    </div>
-  );
-}
-```
-
-## Vue.js Applications
-
-### Setup in Vue 3
-
-```javascript
-// main.js
-import './tracing'; // Import tracing first - IMPORTANT!
-import { createApp } from 'vue';
-import App from './App.vue';
-
-createApp(App).mount('#app');
-```
-
-### Vue Composition API with Tracing
-
-```javascript
-// composables/useTracing.js
-import { trace } from '@opentelemetry/api';
-
-const tracer = trace.getTracer('vue-frontend-app');
-
-export function useTracing() {
-  const traceAsync = async (spanName, asyncFn, attributes = {}) => {
-    const span = tracer.startSpan(spanName);
-    span.setAttributes(attributes);
-
-    try {
-      const result = await asyncFn();
-      span.setStatus({ code: 1 });
-      return result;
-    } catch (error) {
-      span.recordException(error);
-      span.setStatus({ code: 2, message: error.message });
-      throw error;
-    } finally {
-      span.end();
-    }
-  };
-
-  const traceUserEvent = (eventName, attributes = {}) => {
-    const span = tracer.startSpan(`user-event.${eventName}`);
-    span.setAttributes({
-      'event.type': eventName,
-      ...attributes
-    });
-    span.end();
-  };
-
-  return { traceAsync, traceUserEvent };
-}
-```
-
-Usage in Vue components:
-
-```javascript
-// components/ProductCatalog.vue
-<template>
-  <div>
-    <div v-if="loading">Loading products...</div>
-    <div v-else>
-      <product-item 
-        v-for="product in products" 
-        :key="product.id" 
-        :product="product"
-        @click="handleProductClick(product)"
-      />
-    </div>
-  </div>
-</template>
-
+```vue
+<!-- ProductCatalog.vue -->
 <script setup>
-import { ref, onMounted } from 'vue';
-import { useTracing } from '../composables/useTracing';
-import ProductItem from './ProductItem.vue';
+import { onMounted, ref } from 'vue';
+import { traced } from './traced';
 
 const products = ref([]);
-const loading = ref(true);
-const { traceAsync, traceUserEvent } = useTracing();
 
-const handleProductClick = (product) => {
-  traceUserEvent('product-view', {
-    'product.id': product.id,
-    'product.name': product.name
-  });
-};
-
-onMounted(async () => {
-  await traceAsync(
-    'load-product-catalog',
-    async () => {
-      const response = await fetch('/api/products');
-      products.value = await response.json();
-      loading.value = false;
-    },
-    { 'component': 'ProductCatalog' }
-  );
-});
+onMounted(() =>
+  traced('catalog.load', { 'app.component': 'ProductCatalog' }, async () => {
+    const response = await fetch('/api/products');
+    products.value = await response.json();
+  }),
+);
 </script>
+
+<template>
+  <ul>
+    <li v-for="p in products" :key="p.id">{{ p.name }}</li>
+  </ul>
+</template>
 ```
 
-## Angular Applications
-
-### Setup in Angular
+### Angular
 
 ```typescript
-// main.ts
-import './tracing'; // Import tracing first - IMPORTANT!
-import { platformBrowserDynamic } from '@angular/platform-browser-dynamic';
-import { AppModule } from './app/app.module';
-
-platformBrowserDynamic().bootstrapModule(AppModule)
-  .catch(err => console.error(err));
-```
-
-### Angular Service for Tracing
-
-```typescript
-// services/tracing.service.ts
+// tracing.service.ts
 import { Injectable } from '@angular/core';
-import { trace } from '@opentelemetry/api';
+import { Attributes, SpanStatusCode, trace } from '@opentelemetry/api';
 
-@Injectable({
-  providedIn: 'root'
-})
+@Injectable({ providedIn: 'root' })
 export class TracingService {
-  private tracer = trace.getTracer('angular-frontend-app');
+  private tracer = trace.getTracer('checkout-ui');
 
-  async traceOperation<T>(
-    spanName: string,
-    operation: () => Promise<T>,
-    attributes: Record<string, string | number> = {}
-  ): Promise<T> {
-    const span = this.tracer.startSpan(spanName);
-    span.setAttributes(attributes);
-
-    try {
-      const result = await operation();
-      span.setStatus({ code: 1 }); // OK
-      return result;
-    } catch (error: any) {
-      span.recordException(error);
-      span.setStatus({ code: 2, message: error.message });
-      throw error;
-    } finally {
-      span.end();
-    }
-  }
-
-  traceUserInteraction(interaction: string, attributes: Record<string, any> = {}) {
-    const span = this.tracer.startSpan(`user-interaction.${interaction}`);
-    span.setAttributes({
-      'interaction.type': interaction,
-      ...attributes
-    });
-    span.end();
-  }
-}
-```
-
-Usage in Angular components:
-
-```typescript
-// components/user-profile.component.ts
-import { Component, OnInit } from '@angular/core';
-import { TracingService } from '../services/tracing.service';
-import { UserService } from '../services/user.service';
-
-@Component({
-  selector: 'app-user-profile',
-  template: `
-    <div *ngIf="user">
-      <h2>{{ user.name }}</h2>
-      <button (click)="updateProfile()">Update Profile</button>
-    </div>
-    <div *ngIf="loading">Loading user profile...</div>
-  `
-})
-export class UserProfileComponent implements OnInit {
-  user: any = null;
-  loading = true;
-
-  constructor(
-    private tracingService: TracingService,
-    private userService: UserService
-  ) {}
-
-  async ngOnInit() {
-    await this.tracingService.traceOperation(
-      'load-user-profile',
-      async () => {
-        this.user = await this.userService.getCurrentUser();
-        this.loading = false;
-      },
-      { 'component': 'UserProfileComponent' }
-    );
-  }
-
-  async updateProfile() {
-    this.tracingService.traceUserInteraction('update-profile-click', {
-      'user.id': this.user.id
-    });
-
-    await this.tracingService.traceOperation(
-      'update-user-profile',
-      async () => {
-        await this.userService.updateUser(this.user);
-      }
-    );
-  }
-}
-```
-
-## Vanilla JavaScript
-
-For applications without frameworks:
-
-```javascript
-// app.js
-import './tracing';
-import { trace } from '@opentelemetry/api';
-
-const tracer = trace.getTracer('vanilla-js-app');
-
-class App {
-  async initialize() {
-    const span = tracer.startSpan('app-initialization');
-    
-    try {
-      await this.loadConfiguration();
-      await this.loadUserData();
-      this.setupEventListeners();
-      span.setStatus({ code: 1 });
-    } catch (error) {
-      span.recordException(error);
-      span.setStatus({ code: 2, message: error.message });
-    } finally {
-      span.end();
-    }
-  }
-
-  async loadUserData() {
-    const span = tracer.startSpan('load-user-data');
-    
-    try {
-      const response = await fetch('/api/user');
-      const userData = await response.json();
-      
-      span.setAttributes({
-        'user.id': userData.id,
-        'user.role': userData.role
-      });
-      
-      this.displayUser(userData);
-      span.setStatus({ code: 1 });
-    } catch (error) {
-      span.recordException(error);
-      span.setStatus({ code: 2, message: error.message });
-      throw error;
-    } finally {
-      span.end();
-    }
-  }
-
-  setupEventListeners() {
-    document.addEventListener('click', (event) => {
-      if (event.target.matches('.tracked-button')) {
-        const span = tracer.startSpan('button-click');
-        span.setAttributes({
-          'button.id': event.target.id,
-          'button.text': event.target.textContent,
-          'click.x': event.clientX,
-          'click.y': event.clientY
-        });
-        
-        this.handleButtonClick(event.target);
+  run<T>(name: string, attributes: Attributes, fn: () => Promise<T>): Promise<T> {
+    return this.tracer.startActiveSpan(name, { attributes }, async (span) => {
+      try {
+        return await fn();
+      } catch (err) {
+        const error = err instanceof Error ? err : new Error(String(err));
+        span.recordException(error);
+        span.setStatus({ code: SpanStatusCode.ERROR, message: error.message });
+        throw err;
+      } finally {
         span.end();
       }
     });
-
-    // Track form submissions
-    document.addEventListener('submit', (event) => {
-      const span = tracer.startSpan('form-submission');
-      span.setAttributes({
-        'form.id': event.target.id,
-        'form.action': event.target.action
-      });
-      
-      span.end();
-    });
-  }
-
-  async handleButtonClick(button) {
-    const span = tracer.startSpan('handle-button-action');
-    
-    try {
-      // Simulate some action
-      const action = button.dataset.action;
-      await this.performAction(action);
-      span.setStatus({ code: 1 });
-    } catch (error) {
-      span.recordException(error);
-      span.setStatus({ code: 2, message: error.message });
-    } finally {
-      span.end();
-    }
   }
 }
-
-const app = new App();
-app.initialize();
 ```
 
-## Browser-Specific Considerations
+### Attributes
 
-### Performance Considerations
+- Use the standard [OpenTelemetry attribute names](https://opentelemetry.io/docs/specs/semconv/) where one exists: `http.response.status_code` (not `http.status_code`), `url.full` (not `http.url`), `deployment.environment.name` (not `deployment.environment`). The instrumentations already set the HTTP ones for you.
+- Prefix your own attributes with your app or company name (`app.user.id`, `app.cart.items`) so they cannot clash with future standard names.
+- Never put passwords, tokens, session IDs or personal data in span names or attributes. Anyone who can read your traces will see them.
+- Keep span names low-cardinality: `dashboard.load-user`, not `load user 4711`. Put the ID in an attribute.
 
-Browser tracing can impact performance. Use these optimizations:
+## Connecting Frontend and Backend Traces
 
-```javascript
-// Optimized tracing configuration
-import { BatchSpanProcessor } from '@opentelemetry/sdk-web';
-import { TraceIdRatioBasedSampler, AlwaysOnSampler } from '@opentelemetry/sdk-web';
+Fetch and XMLHttpRequest instrumentation add a `traceparent` header to outgoing requests, so the backend span joins the browser's trace. Your backend must run OpenTelemetry too, for example with the [Node.js SDK](/docs/tracing/sdks/nodejs/).
 
-const isProduction = process.env.NODE_ENV === 'production';
+- **Same-origin requests** (`/api/...` on the page's own host) always get the header.
+- **Cross-origin requests** get it only when the URL matches `propagateTraceHeaderCorsUrls`. List only your own APIs. A browser sends `traceparent` to another origin only after a CORS preflight, so a third-party API that doesn't allow the header will fail.
+- **Your API must allow the headers in CORS.** Add `traceparent` and `tracestate` (and `baggage`, if you use it) to `Access-Control-Allow-Headers` on every API origin you listed. If you skip this, the browser blocks the request and your app breaks, not just the trace.
 
-const provider = new WebTracerProvider({
-  resource: resource,
-  sampler: isProduction 
-    ? new TraceIdRatioBasedSampler(0.1)  // 10% sampling in production
-    : new AlwaysOnSampler(),             // 100% in development
-});
+## Sampling and Overhead
 
-const exporter = new OTLPTraceExporter({
-  url: OTLP_ENDPOINT,
-  headers: { 'X-API-TOKEN': TRACING_APP_TOKEN },
-});
+- `ParentBasedSampler` with `TraceIdRatioBasedSampler(0.1)` keeps one trace in ten. Lower the ratio for high-traffic sites. See [Sampling](/docs/tracing/sampling/).
+- `BatchSpanProcessor` sends spans every five seconds, at most 512 per request. It also flushes when the page is hidden, for example when the user switches tabs or closes the page. The defaults suit most apps. To tune them, pass `maxExportBatchSize`, `maxQueueSize`, `scheduledDelayMillis` and `exportTimeoutMillis` next to `exporter`.
+- Turn off the instrumentations you don't need. `instrumentation-user-interaction` produces the most spans.
 
-// Optimize batch processing
-provider.addSpanProcessor(new BatchSpanProcessor(exporter, {
-  maxExportBatchSize: 512,
-  maxQueueSize: 2048,
-  scheduledDelayMillis: 5000,
-  exportTimeoutMillis: 30000,
-}));
+## OpenTelemetry Browser SDK (Experimental)
+
+`@opentelemetry/browser-sdk` and `@opentelemetry/browser-instrumentation` replace the setup above with one call. They are pre-1.0 (tested with `browser-sdk` 0.11.0 and `browser-instrumentation` 0.15.0), so releases can break things. Pin the exact versions you use.
+
+```bash
+npm install @opentelemetry/browser-sdk @opentelemetry/browser-instrumentation @opentelemetry/api@^1.10.0
 ```
 
-### Security Considerations
-
-- The Tracing App token ships in client-side code and is visible to anyone who inspects the page. It is a write-only ingestion token (it cannot read your data), but treat it as public — use a token dedicated to the browser app, and rotate it if abused.
-- Never expose sensitive data in span attributes
-- Be careful with user inputs in span names
-- Consider sampling rates for high-traffic applications
-
 ```javascript
-// Safe attribute setting
-const safeSetAttributes = (span, attributes) => {
-  const safeAttributes = {};
-  
-  for (const [key, value] of Object.entries(attributes)) {
-    // Filter out sensitive data
-    if (key.includes('password') || key.includes('token') || key.includes('secret')) {
-      safeAttributes[key] = '[REDACTED]';
-    } else if (typeof value === 'string' && value.length > 100) {
-      safeAttributes[key] = value.substring(0, 100) + '...';
-    } else {
-      safeAttributes[key] = value;
-    }
-  }
-  
-  span.setAttributes(safeAttributes);
-};
-```
+// tracing.js
+import { startBrowserSdk } from '@opentelemetry/browser-sdk';
+import { DocumentLoadInstrumentation } from '@opentelemetry/browser-instrumentation/experimental/document-load';
+import { FetchInstrumentation } from '@opentelemetry/browser-instrumentation/experimental/fetch';
+import { XhrInstrumentation } from '@opentelemetry/browser-instrumentation/experimental/xhr';
 
-### Error Handling
+const API_ORIGINS = [/^https:\/\/api\.example\.com\//];
 
-Implement proper error handling to avoid breaking your application:
-
-```javascript
-// Safe tracing wrapper
-const safeTrace = async (spanName, operation, attributes = {}) => {
-  let span;
-  
-  try {
-    span = tracer.startSpan(spanName);
-    span.setAttributes(attributes);
-    
-    const result = await operation();
-    span?.setStatus({ code: 1 });
-    return result;
-  } catch (error) {
-    // Don't let tracing errors break the application
-    try {
-      span?.recordException(error);
-      span?.setStatus({ code: 2, message: error.message });
-    } catch (tracingError) {
-      console.warn('Tracing error:', tracingError);
-    }
-    throw error;
-  } finally {
-    try {
-      span?.end();
-    } catch (tracingError) {
-      console.warn('Tracing cleanup error:', tracingError);
-    }
-  }
-};
-```
-
-### Development vs Production
-
-Use different configurations for different environments:
-
-```javascript
-// Environment-specific configuration
-const getTracingConfig = () => {
-  const isProduction = process.env.NODE_ENV === 'production';
-  const isDevelopment = process.env.NODE_ENV === 'development';
-  
-  return {
-    serviceName: process.env.REACT_APP_SERVICE_NAME || 'frontend-app',
-    serviceVersion: process.env.REACT_APP_VERSION || 'dev',
-    environment: process.env.NODE_ENV || 'development',
-    endpoint: process.env.REACT_APP_OTLP_ENDPOINT,
-    token: process.env.REACT_APP_TRACING_APP_TOKEN,
-    samplingRate: isProduction ? 0.01 : 1.0,
-    debug: isDevelopment,
-  };
-};
-
-// Apply configuration
-const config = getTracingConfig();
-
-if (config.debug) {
-  import('@opentelemetry/api').then(({ diag, DiagConsoleLogger, DiagLogLevel }) => {
-    diag.setLogger(new DiagConsoleLogger(), DiagLogLevel.DEBUG);
-  });
-}
-```
-
-## Connecting Frontend to Backend Traces
-
-To connect your frontend traces with backend traces, ensure trace context propagation works correctly:
-
-```javascript
-// Auto-instrumentation handles this automatically for fetch and XMLHttpRequest
-const fetchUserData = async (userId) => {
-  const span = tracer.startSpan('fetch-user-data');
-  span.setAttributes({ 'user.id': userId });
-
-  try {
-    // OpenTelemetry auto-instrumentation will automatically
-    // add trace context headers (traceparent, tracestate) to this request
-    const response = await fetch(`/api/users/${userId}`);
-    const data = await response.json();
-    
-    span.setAttributes({
-      'http.status_code': response.status,
-      'http.url': response.url
-    });
-    
-    return data;
-  } finally {
-    span.end();
-  }
-};
-
-// Manual header propagation (if needed)
-import { propagation, context } from '@opentelemetry/api';
-
-const fetchWithManualPropagation = async (url, options = {}) => {
-  const headers = {};
-  
-  // Inject current trace context into headers
-  propagation.inject(context.active(), headers);
-  
-  return fetch(url, {
-    ...options,
-    headers: {
-      ...options.headers,
-      ...headers,
+startBrowserSdk({
+  serviceName: 'checkout-ui',
+  serviceVersion: '1.4.2',
+  resourceAttributes: { 'deployment.environment.name': 'production' },
+  traces: {
+    exportConfig: {
+      url: 'https://otlp-receiver.sematext.com/v1/traces', // EU: https://otlp-receiver.eu.sematext.com/v1/traces
+      headers: { 'X-API-Token': '<your-tracing-app-token>' },
     },
-  });
-};
+  },
+  instrumentations: [
+    new DocumentLoadInstrumentation(),
+    new FetchInstrumentation({ propagateTraceHeaderCorsUrls: API_ORIGINS }),
+    new XhrInstrumentation({ propagateTraceHeaderCorsUrls: API_ORIGINS }),
+  ],
+});
 ```
+
+The `traced()` helper and the framework examples above work unchanged with this setup. The same `await` caveat applies.
+
+The Browser SDK's other instrumentations (Web Vitals, navigation, user actions, errors, console, long animation frames) send OpenTelemetry **logs**, not spans. To collect them, add a `logs` section next to `traces`. Point it at `/v1/logs`, with the token of a [Logs App](/docs/logs/) in its own `exportConfig.headers`, not your Tracing App token.
 
 ## Troubleshooting
 
-### Common Issues
+No `POST /v1/traces` in the Network tab:
 
-No traces appearing in Sematext:
+- Make sure `tracing.js` is imported first and runs.
+- Set the sampler ratio to `1` while testing.
+- Spans are sent only after they end. Make sure every span you start reaches `span.end()`.
 
-- Check the browser developer console / Network tab for failed requests to the OTLP endpoint
-- Confirm the endpoint region matches your account (US vs EU)
-- Check sampling rate isn't too low
+`POST /v1/traces` fails:
 
-High performance impact:
+- **401 or 403**: the token is wrong, or it belongs to an App in the other region. US tokens work only with the US endpoint, EU tokens only with the EU endpoint.
+- **CORS error on the `OPTIONS` request**: check the URL. The receiver allows any origin for `POST` to `/v1/traces`.
 
-- Reduce sampling rate in production
-- Optimize batch span processor settings
-- Disable unused auto-instrumentations
+Your own API calls start failing with CORS errors after adding tracing: your API doesn't allow the `traceparent` header. Allow it, or remove that origin from `propagateTraceHeaderCorsUrls`. See [Connecting Frontend and Backend Traces](#connecting-frontend-and-backend-traces).
 
-### Debug Mode
+The build fails with `Can't resolve '#platform'`: your bundler doesn't support subpath imports. Upgrade to webpack 5.54 or newer, or use Vite.
 
-Enable debug logging to troubleshoot issues:
+The build fails because `@opentelemetry/api` lacks an export: install `@opentelemetry/api@^1.10.0`.
 
-```javascript
-// Enable debug logging (development only)
-if (process.env.NODE_ENV === 'development') {
-  import('@opentelemetry/api').then(({ diag, DiagConsoleLogger, DiagLogLevel }) => {
-    diag.setLogger(new DiagConsoleLogger(), DiagLogLevel.DEBUG);
-  });
-}
-```
+Browser spans and backend spans are separate traces: see [Connecting Frontend and Backend Traces](#connecting-frontend-and-backend-traces). If only requests made after an `await` are unlinked, see the warning under [A Reusable Helper](#a-reusable-helper).
 
-### Testing Your Setup
-
-Create a simple test to verify tracing is working:
+To see what the SDK is doing, turn on its debug log while you develop:
 
 ```javascript
-// test-tracing.js
-import { trace } from '@opentelemetry/api';
+import { diag, DiagConsoleLogger, DiagLogLevel } from '@opentelemetry/api';
 
-const tracer = trace.getTracer('test-app');
-
-const testTracing = () => {
-  const span = tracer.startSpan('test-span');
-  
-  span.setAttributes({
-    'test.name': 'tracing-setup-test',
-    'test.timestamp': Date.now()
-  });
-  
-  console.log('Test span created:', span);
-  
-  setTimeout(() => {
-    span.end();
-    console.log('Test span ended');
-  }, 100);
-};
-
-// Run test after page load
-window.addEventListener('load', testTracing);
+diag.setLogger(new DiagConsoleLogger(), DiagLogLevel.DEBUG);
 ```
-
-## Best Practices
-
-### Span Naming
-- Use descriptive, consistent naming: `load-user-profile`, `submit-order-form`
-- Include the action and context: `user-interaction.button-click`, `api-call.fetch-products`
-
-### Attribute Guidelines
-- Add meaningful context: component name, user ID, feature flags
-- Don't include sensitive information
-- Use consistent attribute naming across your application
-
-### Performance Tips
-- Use appropriate sampling rates for your traffic volume
-- Batch span processing for better performance
-- Only instrument critical user journeys in high-traffic apps
-
-### Error Handling
-- Always wrap tracing code in try-catch blocks
-- Don't let tracing errors break your application
-- Log tracing errors for debugging
 
 ## Next Steps
 
 - [View your traces in Traces Explorer](/docs/tracing/reports/explorer/)
 - [Set up alerts for frontend performance](/docs/tracing/alerts/creating-alerts/)
 - [Configure sampling strategies](/docs/tracing/sampling/)
-- [Connect with backend services](/docs/tracing/sdks/nodejs/)
+- [Instrument your backend with the Node.js SDK](/docs/tracing/sdks/nodejs/)
 
 ## Related Documentation
 
 - [Getting Started with Tracing](/docs/tracing/getting-started/)
-- [Managed OTLP Endpoint](/docs/guide/managed-otlp-endpoint/) — the CORS-enabled direct-to-Sematext endpoint, US/EU matrix
+- [Managed OTLP Endpoint](/docs/guide/managed-otlp-endpoint/): the direct-to-Sematext endpoint, US and EU
 - [Sematext Agent OpenTelemetry Configuration](/docs/agents/sematext-agent/opentelemetry/)
-- [Node.js SDK (for backend APIs)](/docs/tracing/sdks/nodejs/)
 - [Troubleshooting Guide](/docs/tracing/troubleshooting/)
