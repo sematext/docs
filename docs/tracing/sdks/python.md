@@ -1,9 +1,9 @@
 title: Python OpenTelemetry SDK for Sematext Tracing
-description: Complete guide to instrumenting Python applications with OpenTelemetry for Sematext Tracing
+description: Instrument Python applications with OpenTelemetry and send traces, metrics, and logs to Sematext, using zero-code auto-instrumentation or a programmatic SDK setup
 
 ## Python OpenTelemetry SDK
 
-This guide covers how to instrument Python applications with OpenTelemetry to send traces to Sematext Tracing.
+This guide covers how to instrument Python applications with OpenTelemetry and send telemetry to Sematext: traces to the Tracing App, [metrics](#metrics) to the Monitoring App, and [logs](#logs) to the Logs App.
 
 <div class="mdl-tabs__panel is-active" markdown>
 
@@ -11,509 +11,548 @@ This guide covers how to instrument Python applications with OpenTelemetry to se
 
 </div>
 
-## Auto-Instrumentation (Recommended)
+### Requirements
 
-Auto-instrumentation is the easiest way to get started. It automatically instruments popular frameworks and libraries without requiring code changes.
+- **Python 3.10 or newer.** The current OpenTelemetry Python packages (`opentelemetry-sdk` 1.46.x, `opentelemetry-distro` and the instrumentation packages 0.67bx) declare `requires_python >= 3.10`.
+- A Sematext [Tracing App](/docs/tracing/create-tracing-app/), plus a Monitoring App and a Logs App if you want metrics and logs. Each App has its own token.
 
-### 1. Install the Auto-Instrumentation Package
+## Choose Where to Send Telemetry
+
+Sematext receives OTLP in two ways. The application code is the same for both. Only the endpoint and token environment variables differ.
+
+| Flow | Use it when | Details |
+|---|---|---|
+| **Managed OTLP endpoint** | You want the fastest setup with no extra software on your hosts | [Managed OTLP Endpoint](/docs/guide/managed-otlp-endpoint/) |
+| **Sematext Agent** | You also want host and container metrics, Network Map, or local buffering | [Sematext Agent OpenTelemetry](/docs/agents/sematext-agent/opentelemetry/) |
+
+### Managed OTLP endpoint
 
 ```bash
-pip install opentelemetry-distro[otlp]
-pip install opentelemetry-instrumentation
+# US region. For EU use https://otlp-receiver.eu.sematext.com
+export OTEL_EXPORTER_OTLP_ENDPOINT=https://otlp-receiver.sematext.com
+export OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
+
+# One token per App
+export OTEL_EXPORTER_OTLP_TRACES_HEADERS=X-API-TOKEN=<tracing-app-token>
+export OTEL_EXPORTER_OTLP_METRICS_HEADERS=X-API-TOKEN=<monitoring-app-token>
+export OTEL_EXPORTER_OTLP_LOGS_HEADERS=X-API-TOKEN=<logs-app-token>
 ```
 
-### 2. Auto-Discover and Install Instrumentations
+Tokens are region-bound: a US token sent to the EU endpoint is silently dropped.
+
+### Sematext Agent
+
+The Agent listens on a **different port per signal**, so set one endpoint per signal instead of a shared `OTEL_EXPORTER_OTLP_ENDPOINT`:
+
+```bash
+export OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
+export OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=http://localhost:4338/v1/traces
+export OTEL_EXPORTER_OTLP_METRICS_ENDPOINT=http://localhost:4318/v1/metrics
+export OTEL_EXPORTER_OTLP_LOGS_ENDPOINT=http://localhost:4328/v1/logs
+```
+
+| Signal | Agent HTTP port | Agent gRPC port |
+|---|---|---|
+| Traces | 4338 | 4337 |
+| Metrics | 4318 | 4317 |
+| Logs | 4328 | 4327 |
+
+!!! warning "Keep the `/v1/<signal>` path"
+    A per-signal endpoint (`OTEL_EXPORTER_OTLP_TRACES_ENDPOINT` and its metrics and logs siblings), and the `endpoint=` argument of an exporter constructor, are used exactly as written. `http://localhost:4338` without `/v1/traces` sends spans to `/`. Only the shared `OTEL_EXPORTER_OTLP_ENDPOINT` gets `/v1/traces`, `/v1/metrics` or `/v1/logs` appended automatically.
+
+!!! note "Set the protocol explicitly"
+    `opentelemetry-distro` defaults `OTEL_EXPORTER_OTLP_PROTOCOL` to `grpc`. Keep `OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf` when you use the HTTP endpoints and ports above.
+
+### Service identity and metrics temporality
+
+Set these for both flows:
+
+```bash
+# service.name is what you see in Sematext
+export OTEL_SERVICE_NAME=my-python-service
+# There is no OTEL_SERVICE_VERSION variable: set service.version here
+export OTEL_RESOURCE_ATTRIBUTES=service.version=1.0.0,deployment.environment.name=production
+
+# Sematext stores counters and histograms as sent, so export deltas
+export OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE=delta
+```
+
+### Signals you do not ship
+
+`opentelemetry-distro` turns on all three exporters (`OTEL_TRACES_EXPORTER`, `OTEL_METRICS_EXPORTER` and `OTEL_LOGS_EXPORTER` default to `otlp`). Leaving out a token or an endpoint does not stop a signal: it is still exported and rejected. Turn off a signal you do not ship:
+
+```bash
+# For example, traces only
+export OTEL_METRICS_EXPORTER=none
+export OTEL_LOGS_EXPORTER=none
+```
+
+## Zero-Code Auto-Instrumentation (Recommended)
+
+The `opentelemetry-instrument` command configures the SDK from environment variables and instruments popular libraries (Flask, Django, FastAPI, requests, httpx, aiohttp, SQLAlchemy, psycopg, Redis, Celery, the `logging` module, and more) without code changes. It ships traces, metrics, and logs.
+
+### 1. Install Dependencies
+
+```bash
+pip install "opentelemetry-distro[otlp]"
+```
+
+The `otlp` extra pulls in the OTLP exporters (HTTP and gRPC). `opentelemetry-distro` already depends on `opentelemetry-instrumentation`, which provides `opentelemetry-instrument` and `opentelemetry-bootstrap`.
+
+### 2. Install Instrumentations
 
 ```bash
 opentelemetry-bootstrap -a install
 ```
 
-This command automatically detects the packages in your environment and installs the corresponding OpenTelemetry instrumentation libraries.
+`opentelemetry-bootstrap` looks at the packages installed in the current environment and installs the matching instrumentation packages, plus a default set (`logging`, `asyncio`, `threading`, `urllib`, `wsgi`, `sqlite3`). Run it after your application's own dependencies are installed, in the same virtual environment. To pin them in `requirements.txt` instead, print the list with `opentelemetry-bootstrap -a requirements`.
 
-### 3. Run Your Application
-
-```bash
-export OTEL_SERVICE_NAME=your-service-name
-export OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4338
-export OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
-
-opentelemetry-instrument python your_app.py
-```
-
-### Framework-Specific Auto-Instrumentation
-
-**Flask**:
-```bash
-pip install opentelemetry-instrumentation-flask
-```
-
-**Django**:
-```bash
-pip install opentelemetry-instrumentation-django
-```
-
-**FastAPI**:
-```bash
-pip install opentelemetry-instrumentation-fastapi
-```
-
-**Requests**:
-```bash
-pip install opentelemetry-instrumentation-requests
-```
-
-**SQLAlchemy**:
-```bash
-pip install opentelemetry-instrumentation-sqlalchemy
-```
-
-**Redis**:
-```bash
-pip install opentelemetry-instrumentation-redis
-```
-
-## Manual Instrumentation (Advanced)
-
-For more control over instrumentation, you can manually instrument your application.
-
-### 1. Install Required Packages
+Add the process and runtime metrics used by the Sematext Python reports:
 
 ```bash
-pip install opentelemetry-api opentelemetry-sdk opentelemetry-exporter-otlp
+pip install opentelemetry-instrumentation-system-metrics
 ```
 
-### 2. Initialize Tracing
+### 3. Set the Environment Variables
+
+Export the endpoint block for your [flow](#choose-where-to-send-telemetry) and the [service identity](#service-identity-and-metrics-temporality) block.
+
+### 4. Run Your Application
+
+```bash
+opentelemetry-instrument python app.py
+```
+
+The same prefix works for any entry point: `opentelemetry-instrument gunicorn app:app`, `opentelemetry-instrument uvicorn main:app`, `opentelemetry-instrument celery -A tasks worker`.
+
+What you get out of the box:
+
+- **Traces** for incoming and outgoing HTTP requests, framework routes, database and cache calls.
+- **Metrics**: HTTP server and client duration histograms, and with `opentelemetry-instrumentation-system-metrics` the `process.*`, `system.*` and `cpython.gc.*` metrics shown in the Sematext Python reports.
+- **Logs** from the standard `logging` module, through `opentelemetry-instrumentation-logging`. Each record is exported as an OTLP log and stamped with the active `trace_id` and `span_id`.
+
+### Choosing Instrumentations
+
+Turn off individual instrumentations with their entry point names (the package name without the `opentelemetry-instrumentation-` prefix):
+
+```bash
+export OTEL_PYTHON_DISABLED_INSTRUMENTATIONS=sqlite3,urllib
+
+# Do not trace health checks (comma-separated regular expressions)
+export OTEL_PYTHON_EXCLUDED_URLS="health,metrics"
+```
+
+!!! note "Pre-fork servers"
+    With `uvicorn --reload` or `--workers`, and with `gunicorn --preload`, the application is imported in one process and served by others. Instrumentation applied before the fork may not reach the workers, and the gRPC exporter does not work across `fork()`. Without `--preload`, `opentelemetry-instrument gunicorn ...` works as is. Otherwise use the [programmatic setup](#programmatic-setup) and call it from gunicorn's `post_fork` hook, so each worker configures its own SDK.
+
+## Programmatic Setup
+
+Use a setup module when you need custom resource attributes, explicit control over exporters, or SDK initialization in a pre-fork server hook.
+
+### 1. Install Dependencies
+
+```bash
+pip install opentelemetry-api \
+  opentelemetry-sdk \
+  opentelemetry-exporter-otlp-proto-http \
+  opentelemetry-instrumentation-logging \
+  opentelemetry-instrumentation-system-metrics \
+  opentelemetry-instrumentation-flask \
+  opentelemetry-instrumentation-requests
+```
+
+Replace the Flask and requests packages with the instrumentations for your libraries.
+
+### 2. Create the Setup Module
+
+Create `otel_setup.py`:
 
 ```python
-from opentelemetry import trace
+import logging
+
+from opentelemetry import metrics, trace
+from opentelemetry.exporter.otlp.proto.http.log_exporter import OTLPLogExporter
+from opentelemetry.exporter.otlp.proto.http.metric_exporter import OTLPMetricExporter
 from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
+from opentelemetry.instrumentation.logging import LoggingInstrumentor
+from opentelemetry.instrumentation.requests import RequestsInstrumentor
+from opentelemetry.instrumentation.system_metrics import SystemMetricsInstrumentor
+from opentelemetry.logs import set_logger_provider
+from opentelemetry.sdk.logs import LoggerProvider
+from opentelemetry.sdk.logs.export import BatchLogRecordProcessor
+from opentelemetry.sdk.metrics import MeterProvider
+from opentelemetry.sdk.metrics.export import PeriodicExportingMetricReader
+from opentelemetry.sdk.resources import (
+    SERVICE_NAME,
+    SERVICE_VERSION,
+    OTELResourceDetector,
+    Resource,
+)
 from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.sdk.trace.export import BatchSpanProcessor
-from opentelemetry.sdk.resources import Resource
 
-# Configure the tracer provider
-resource = Resource.create({
-    "service.name": "your-service-name",
-    "service.version": "1.0.0",
-    "deployment.environment": "production"
-})
 
-trace.set_tracer_provider(TracerProvider(resource=resource))
-tracer_provider = trace.get_tracer_provider()
+def configure_opentelemetry():
+    # Fallback identity. OTEL_SERVICE_NAME and OTEL_RESOURCE_ATTRIBUTES win:
+    # values passed to Resource.create() would otherwise override them.
+    resource = Resource.create(
+        {SERVICE_NAME: "my-python-service", SERVICE_VERSION: "1.0.0"}
+    ).merge(OTELResourceDetector().detect())
 
-# Configure OTLP exporter
-otlp_exporter = OTLPSpanExporter(
-    endpoint="http://localhost:4338",
-    headers={}
-)
+    # Exporters read OTEL_EXPORTER_OTLP_* endpoints, headers and temporality
+    # from the environment, so nothing Sematext-specific is hardcoded here.
+    tracer_provider = TracerProvider(resource=resource)
+    tracer_provider.add_span_processor(BatchSpanProcessor(OTLPSpanExporter()))
+    trace.set_tracer_provider(tracer_provider)
 
-# Add span processor
-tracer_provider.add_span_processor(
-    BatchSpanProcessor(otlp_exporter)
-)
+    meter_provider = MeterProvider(
+        resource=resource,
+        metric_readers=[
+            PeriodicExportingMetricReader(
+                OTLPMetricExporter(), export_interval_millis=60000
+            )
+        ],
+    )
+    metrics.set_meter_provider(meter_provider)
 
-# Get tracer
-tracer = trace.get_tracer("your-service-name")
+    logger_provider = LoggerProvider(resource=resource)
+    logger_provider.add_log_record_processor(
+        BatchLogRecordProcessor(OTLPLogExporter())
+    )
+    set_logger_provider(logger_provider)
+
+    # Exports records of the standard logging module as OTLP logs
+    LoggingInstrumentor().instrument()
+    logging.getLogger().setLevel(logging.INFO)
+
+    # process.*, system.* and cpython.gc.* metrics
+    SystemMetricsInstrumentor().instrument()
+    # Outgoing HTTP calls made with requests
+    RequestsInstrumentor().instrument()
 ```
 
-### 3. Create Spans
+If you pass `endpoint=` to an exporter instead of using the environment, give the full URL including the path, for example `OTLPSpanExporter(endpoint="http://localhost:4338/v1/traces")`.
+
+The providers flush buffered spans, metrics and logs when the interpreter exits normally. A process killed with `SIGKILL` loses whatever was still buffered.
+
+### 3. Call It Before Your Application Starts
+
+Call `configure_opentelemetry()` once, before the web framework app is created:
+
+```python
+# app.py
+from otel_setup import configure_opentelemetry
+
+configure_opentelemetry()
+
+from flask import Flask
+from opentelemetry.instrumentation.flask import FlaskInstrumentor
+
+app = Flask(__name__)
+FlaskInstrumentor().instrument_app(app)
+
+
+@app.route("/users/<user_id>")
+def get_user(user_id):
+    return {"user": user_id}
+```
+
+Run it with the [endpoint and service identity variables](#choose-where-to-send-telemetry) set, as a plain `python app.py` (not with `opentelemetry-instrument`, which would configure a second SDK).
+
+For gunicorn with `--preload`, call it from the `post_fork` hook instead:
+
+```python
+# gunicorn.conf.py
+from otel_setup import configure_opentelemetry
+
+
+def post_fork(server, worker):
+    configure_opentelemetry()
+```
+
+## Custom Spans
+
+Auto-instrumentation covers the libraries you call. Add your own spans around business logic:
 
 ```python
 from opentelemetry import trace
 from opentelemetry.trace import Status, StatusCode
 
-def process_user_data(user_id):
-    tracer = trace.get_tracer(__name__)
-    
-    with tracer.start_as_current_span("process-user-data") as span:
-        # Add attributes to the span
-        span.set_attribute("user.id", user_id)
-        span.set_attribute("operation.type", "data-processing")
-        
+tracer = trace.get_tracer(__name__)
+
+
+def process_order(order_id):
+    # start_as_current_span makes the span current, so child spans and
+    # auto-instrumented calls inside the block are nested under it.
+    # The span is ended when the block exits.
+    with tracer.start_as_current_span("process-order") as span:
+        span.set_attribute("order.id", order_id)
         try:
-            # Your business logic here
-            user_data = fetch_user_data(user_id)
-            result = transform_data(user_data)
-            
-            # Add more attributes based on the result
-            span.set_attribute("data.size", len(result))
-            span.set_status(Status(StatusCode.OK))
-            
-            return result
-            
-        except Exception as e:
-            # Record the exception
-            span.record_exception(e)
-            span.set_status(Status(StatusCode.ERROR, str(e)))
+            order = load_order(order_id)
+            span.set_attribute("order.items", len(order["items"]))
+            return order
+        except Exception as exc:
+            span.record_exception(exc)
+            span.set_status(Status(StatusCode.ERROR, str(exc)))
             raise
 
-def fetch_user_data(user_id):
-    tracer = trace.get_tracer(__name__)
-    
-    with tracer.start_as_current_span("fetch-user-data") as span:
-        span.set_attribute("user.id", user_id)
-        span.set_attribute("database.operation", "SELECT")
-        
-        # Simulate database call
-        import time
-        time.sleep(0.1)
-        
-        return {"id": user_id, "name": "John Doe"}
+
+@tracer.start_as_current_span("load-order")
+def load_order(order_id):
+    return {"id": order_id, "items": [1, 2, 3]}
 ```
 
-## Framework Integration Examples
+An exception that leaves the `with` block is recorded and sets the span status to error automatically. The explicit `record_exception` and `set_status` calls are needed only when you catch the exception and do not re-raise it. Leave the status unset on success.
 
-### Flask Application
+The same code works in `async def` functions: `start_as_current_span` follows the active context across `await`.
+
+## Framework Integration
+
+With zero-code auto-instrumentation, Flask, Django and FastAPI routes are instrumented without any of the calls below. In a [programmatic setup](#programmatic-setup), call `configure_opentelemetry()` first, then instrument the framework.
+
+### Flask
 
 ```python
 from flask import Flask
 from opentelemetry.instrumentation.flask import FlaskInstrumentor
-from opentelemetry import trace
 
 app = Flask(__name__)
-
-# Initialize tracing (use the initialization code from above)
-# ... initialization code ...
-
-# Instrument Flask
 FlaskInstrumentor().instrument_app(app)
-
-@app.route("/users/<user_id>")
-def get_user(user_id):
-    tracer = trace.get_tracer(__name__)
-    
-    with tracer.start_as_current_span("get-user-handler") as span:
-        span.set_attribute("user.id", user_id)
-        
-        # Your business logic
-        user_data = fetch_user_from_db(user_id)
-        
-        return {"user": user_data}
-
-if __name__ == "__main__":
-    app.run(debug=True)
 ```
 
-### Django Application
+### Django
 
-**settings.py**:
+Instrument Django in `manage.py` (development) and in `wsgi.py` or `asgi.py` (production), after `DJANGO_SETTINGS_MODULE` is set and before the application is loaded. Not in `settings.py`, which Django can import more than once.
+
 ```python
+# wsgi.py
+import os
+
+from django.core.wsgi import get_wsgi_application
 from opentelemetry.instrumentation.django import DjangoInstrumentor
 
-# Initialize tracing (use the initialization code from above)
-# ... initialization code ...
+from otel_setup import configure_opentelemetry
 
-# Instrument Django
+os.environ.setdefault("DJANGO_SETTINGS_MODULE", "mysite.settings")
+
+configure_opentelemetry()
 DjangoInstrumentor().instrument()
 
-# Add to INSTALLED_APPS if needed
-INSTALLED_APPS = [
-    # ... your apps ...
-]
+application = get_wsgi_application()
 ```
 
-**views.py**:
-```python
-from django.http import JsonResponse
-from opentelemetry import trace
-
-def user_detail(request, user_id):
-    tracer = trace.get_tracer(__name__)
-    
-    with tracer.start_as_current_span("user-detail-view") as span:
-        span.set_attribute("user.id", user_id)
-        span.set_attribute("http.method", request.method)
-        
-        # Your business logic
-        user = get_user_by_id(user_id)
-        
-        return JsonResponse({"user": user})
-```
-
-### FastAPI Application
+### FastAPI
 
 ```python
 from fastapi import FastAPI
 from opentelemetry.instrumentation.fastapi import FastAPIInstrumentor
-from opentelemetry import trace
 
 app = FastAPI()
-
-# Initialize tracing (use the initialization code from above)
-# ... initialization code ...
-
-# Instrument FastAPI
-FastAPIInstrumentor.instrument_app(app)
-
-@app.get("/users/{user_id}")
-async def get_user(user_id: str):
-    tracer = trace.get_tracer(__name__)
-    
-    with tracer.start_as_current_span("get-user-endpoint") as span:
-        span.set_attribute("user.id", user_id)
-        
-        # Your async business logic
-        user_data = await fetch_user_async(user_id)
-        
-        return {"user": user_data}
+FastAPIInstrumentor.instrument_app(app, excluded_urls="health")
 ```
+
+## Metrics
+
+Metrics feed the Sematext Monitoring App. With either setup, HTTP server and client duration histograms are exported without extra code. `opentelemetry-instrumentation-system-metrics` adds the metrics shown in the Sematext Python reports: process CPU, memory, threads and file descriptors (`process.*`), host memory (`system.memory.*`), and garbage collection (`cpython.gc.*`).
+
+Record your own metrics through the global meter:
+
+```python
+from opentelemetry import metrics
+
+meter = metrics.get_meter("my-python-service")
+
+orders_processed = meter.create_counter(
+    "orders.processed", description="Number of processed orders"
+)
+order_value = meter.create_histogram(
+    "order.value", unit="USD", description="Order value"
+)
+
+
+def record_order(order):
+    attributes = {"payment.method": order["payment_method"]}
+    orders_processed.add(1, attributes)
+    order_value.record(order["total"], attributes)
+```
+
+> Keep attribute values bounded. Attributes such as a user ID or a raw URL create a new time series per value. Use the route pattern (`/users/<user_id>`) rather than the resolved path (`/users/12345`).
+
+Export metrics with **delta** temporality (`OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE=delta`). With the SDK default, cumulative, counter and histogram charts only ever grow.
+
+The export interval defaults to 60 seconds. Override it with `OTEL_METRIC_EXPORT_INTERVAL` (milliseconds) when using the zero-code setup.
+
+## Logs
+
+Logs exported through OpenTelemetry carry the `trace_id` and `span_id` of the active span, which is what lets you jump from a log line to its trace in Sematext.
+
+`opentelemetry-instrumentation-logging` attaches a handler to the root logger that exports records of the standard `logging` module. `opentelemetry-bootstrap` installs it by default, and the [programmatic setup](#programmatic-setup) enables it with `LoggingInstrumentor().instrument()`. Keep using `logging` as usual:
+
+```python
+import logging
+
+logger = logging.getLogger(__name__)
+
+
+@app.route("/orders/<order_id>")
+def get_order(order_id):
+    # Inside an instrumented request: exported as an OTLP log record,
+    # correlated with the request's trace
+    logger.info("loading order %s", order_id)
+    ...
+```
+
+Libraries that log through the `logging` module (structlog configured with the standard library integration, loguru with an `InterceptHandler`) are exported the same way.
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `OTEL_PYTHON_LOG_AUTO_INSTRUMENTATION` | `true` | Set to `false` to keep trace context injection but not export logs |
+| `OTEL_PYTHON_LOG_HANDLER_LEVEL` | `notset` | Minimum level of records exported, for example `warning` |
+| `OTEL_PYTHON_LOG_CORRELATION` | `false` | Also add `otelTraceID` and `otelSpanID` to your local log format |
+
+!!! note "`OTEL_PYTHON_LOGGING_AUTO_INSTRUMENTATION_ENABLED` is gone"
+    Older guides enable log export with `OTEL_PYTHON_LOGGING_AUTO_INSTRUMENTATION_ENABLED=true`. The SDK no longer supports it, and while it is set `opentelemetry-instrumentation-logging` skips installing its handler, so no logs are exported. Install `opentelemetry-instrumentation-logging` and unset the variable.
 
 ## Configuration Options
 
 ### Environment Variables
 
+| Variable | Example | Purpose |
+|---|---|---|
+| `OTEL_SERVICE_NAME` | `checkout` | Service name shown in Sematext |
+| `OTEL_RESOURCE_ATTRIBUTES` | `service.version=1.2.3,deployment.environment.name=prod` | Extra resource attributes |
+| `OTEL_EXPORTER_OTLP_PROTOCOL` | `http/protobuf` or `grpc` | Wire protocol (distro default: `grpc`) |
+| `OTEL_EXPORTER_OTLP_COMPRESSION` | `gzip` | Payload compression |
+| `OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE` | `delta` | Required for correct counter and histogram charts |
+| `OTEL_TRACES_SAMPLER` | `parentbased_traceidratio` | Sampling strategy |
+| `OTEL_TRACES_SAMPLER_ARG` | `0.1` | Keep 10% of new traces |
+| `OTEL_TRACES_EXPORTER`, `OTEL_METRICS_EXPORTER`, `OTEL_LOGS_EXPORTER` | `otlp`, `none`, `otlp,console` | Disable a signal, or also print it to stdout |
+| `OTEL_METRIC_EXPORT_INTERVAL` | `60000` | Metrics export interval in milliseconds |
+| `OTEL_PYTHON_DISABLED_INSTRUMENTATIONS` | `sqlite3,urllib` | Instrumentations to skip |
+| `OTEL_PYTHON_EXCLUDED_URLS` | `health,metrics` | URLs not traced by the web framework instrumentations |
+| `OTEL_SEMCONV_STABILITY_OPT_IN` | `http` | Emit stable HTTP attribute names (see below) |
+
+### Sampling
+
+`parentbased_traceidratio` keeps the sampling decision of the upstream service, so a distributed trace is either kept or dropped as a whole, and samples new traces at the given ratio:
+
 ```bash
-# Service configuration
-export OTEL_SERVICE_NAME=my-python-service
-export OTEL_SERVICE_VERSION=1.0.0
-export OTEL_RESOURCE_ATTRIBUTES=environment=production,team=backend
-
-# OTLP exporter configuration
-export OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4338
-export OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
-
-# Sampling configuration
-export OTEL_TRACES_SAMPLER=traceidratio
+export OTEL_TRACES_SAMPLER=parentbased_traceidratio
 export OTEL_TRACES_SAMPLER_ARG=0.1
 ```
 
-### Programmatic Configuration
+In a programmatic setup:
 
 ```python
-from opentelemetry.sdk.trace.sampling import TraceIdRatioBased
+from opentelemetry.sdk.trace.sampling import ParentBased, TraceIdRatioBased
 
-# Configure sampling
-trace.set_tracer_provider(
-    TracerProvider(
-        resource=resource,
-        sampler=TraceIdRatioBased(0.1)  # 10% sampling
-    )
+tracer_provider = TracerProvider(
+    resource=resource,
+    sampler=ParentBased(TraceIdRatioBased(0.1)),
 )
 ```
 
-### Advanced OTLP Configuration
+Plain `traceidratio` (`TraceIdRatioBased` alone) ignores the upstream decision, so services sample the same trace differently and traces arrive with missing spans.
 
-```python
-from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
+### HTTP Attribute Names
 
-# HTTP with custom headers
-otlp_exporter = OTLPSpanExporter(
-    endpoint="http://localhost:4338",
-    headers={"authorization": "Bearer token"},
-    timeout=30
-)
-
-# gRPC exporter
-from opentelemetry.exporter.otlp.proto.grpc.trace_exporter import OTLPSpanExporter as GRPCSpanExporter
-
-grpc_exporter = GRPCSpanExporter(
-    endpoint="http://localhost:4337",
-    insecure=True
-)
-```
-
-## Database Instrumentation
-
-### SQLAlchemy
+The Python HTTP instrumentations still emit the older attribute names (`http.method`, `http.url`, `http.status_code`) unless told otherwise. Sematext reads both the older and the stable names. To emit the stable ones (`http.request.method`, `url.full`, `http.response.status_code`):
 
 ```bash
-pip install opentelemetry-instrumentation-sqlalchemy
+export OTEL_SEMCONV_STABILITY_OPT_IN=http
 ```
 
-```python
-from opentelemetry.instrumentation.sqlalchemy import SQLAlchemyInstrumentor
-from sqlalchemy import create_engine
+Use `http/dup` to emit both while you migrate dashboards and alerts. On your own spans, use the stable names.
 
-# Create your engine
-engine = create_engine("postgresql://user:password@localhost/dbname")
+### gRPC
 
-# Instrument SQLAlchemy
-SQLAlchemyInstrumentor().instrument(
-    engine=engine,
-    service="my-db-service"
-)
-```
-
-### Psycopg2 (PostgreSQL)
+Set the protocol and point at the gRPC endpoint. With the zero-code setup no code change is needed, because `opentelemetry-distro[otlp]` installs the gRPC exporter as well:
 
 ```bash
-pip install opentelemetry-instrumentation-psycopg2
+export OTEL_EXPORTER_OTLP_PROTOCOL=grpc
+# Sematext Agent
+export OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=http://localhost:4337
+export OTEL_EXPORTER_OTLP_METRICS_ENDPOINT=http://localhost:4317
+export OTEL_EXPORTER_OTLP_LOGS_ENDPOINT=http://localhost:4327
+# or managed endpoint, US region
+# export OTEL_EXPORTER_OTLP_ENDPOINT=https://otlp-receiver-grpc.sematext.com:443
 ```
 
-```python
-from opentelemetry.instrumentation.psycopg2 import Psycopg2Instrumentor
+gRPC endpoints take no `/v1/<signal>` path. An `http://` endpoint is a plaintext connection. In a programmatic setup, install `opentelemetry-exporter-otlp-proto-grpc` and import the exporters from `opentelemetry.exporter.otlp.proto.grpc` instead of `opentelemetry.exporter.otlp.proto.http`.
 
-# Instrument psycopg2
-Psycopg2Instrumentor().instrument()
-```
+### Database and Messaging Libraries
 
-### Redis
+`opentelemetry-bootstrap -a install` installs instrumentations for the database, cache and messaging clients it finds, such as `sqlalchemy`, `psycopg` (psycopg 3), `psycopg2`, `pymysql`, `pymongo`, `redis`, `celery`, `kafka-python` and `pika`. With zero-code auto-instrumentation they need no code.
+
+In a programmatic setup, install the package and instrument it once:
 
 ```bash
-pip install opentelemetry-instrumentation-redis
+pip install opentelemetry-instrumentation-sqlalchemy opentelemetry-instrumentation-redis
 ```
 
 ```python
 from opentelemetry.instrumentation.redis import RedisInstrumentor
+from opentelemetry.instrumentation.sqlalchemy import SQLAlchemyInstrumentor
+from sqlalchemy import create_engine
 
-# Instrument Redis
+engine = create_engine("postgresql+psycopg://user:password@localhost/dbname")
+SQLAlchemyInstrumentor().instrument(engine=engine)
+
 RedisInstrumentor().instrument()
 ```
 
-## Async Support
-
-For async applications, use the same patterns with async/await:
-
-```python
-import asyncio
-from opentelemetry import trace
-
-async def async_operation():
-    tracer = trace.get_tracer(__name__)
-    
-    with tracer.start_as_current_span("async-operation") as span:
-        span.set_attribute("operation.type", "async")
-        
-        # Async work
-        await asyncio.sleep(0.1)
-        result = await fetch_data_async()
-        
-        span.set_attribute("result.count", len(result))
-        return result
-
-# For aiohttp
-from opentelemetry.instrumentation.aiohttp_client import AioHttpClientInstrumentor
-AioHttpClientInstrumentor().instrument()
-```
+Instrument a library once. Calling both `SQLAlchemyInstrumentor` and the instrumentation of the driver underneath it (`psycopg`, `psycopg2`) creates two spans per query.
 
 ## Troubleshooting
 
-### Common Issues
+### Print What Is Exported
 
-**No Traces Appearing**
-
-- Check that the Sematext Agent is running
-- Verify OTLP endpoint configuration
-- Ensure proper service name configuration
-
-**Import Errors**
+Send each signal to stdout as well as to Sematext:
 
 ```bash
-# Make sure all required packages are installed
-pip install opentelemetry-distro[otlp]
-opentelemetry-bootstrap -a install
+export OTEL_TRACES_EXPORTER=otlp,console
+export OTEL_METRICS_EXPORTER=otlp,console
+export OTEL_LOGS_EXPORTER=otlp,console
 ```
 
-**High Memory Usage**
-
-```python
-# Configure batch processor settings
-from opentelemetry.sdk.trace.export import BatchSpanProcessor
-
-processor = BatchSpanProcessor(
-    otlp_exporter,
-    max_queue_size=2048,
-    schedule_delay_millis=5000,
-    max_export_batch_size=512,
-    export_timeout_millis=30000,
-)
-```
-
-### Debug Configuration
+Export errors (connection refused, `401`, `404`) are logged by the `opentelemetry` loggers at `WARNING` and above. To see more of what the SDK does, raise their level in your application:
 
 ```python
 import logging
 
-# Enable OpenTelemetry debug logging
-logging.getLogger().setLevel(logging.DEBUG)
+logging.basicConfig()
 logging.getLogger("opentelemetry").setLevel(logging.DEBUG)
 ```
 
-### Verification Script
+### Common Issues
 
-```python
-from opentelemetry import trace
-from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
-from opentelemetry.sdk.trace import TracerProvider
-from opentelemetry.sdk.trace.export import BatchSpanProcessor, ConsoleSpanExporter
-from opentelemetry.sdk.resources import Resource
-
-def test_tracing():
-    # Initialize tracing
-    resource = Resource.create({"service.name": "test-service"})
-    trace.set_tracer_provider(TracerProvider(resource=resource))
-    
-    # Add console exporter for testing
-    trace.get_tracer_provider().add_span_processor(
-        BatchSpanProcessor(ConsoleSpanExporter())
-    )
-    
-    # Create a test span
-    tracer = trace.get_tracer(__name__)
-    with tracer.start_as_current_span("test-span") as span:
-        span.set_attribute("test.attribute", "test-value")
-        print("Test span created successfully")
-
-if __name__ == "__main__":
-    test_tracing()
-```
-
-## Best Practices
-
-### Span Management
-
-```python
-# Use context managers for automatic span lifecycle management
-with tracer.start_as_current_span("operation") as span:
-    # Work here
-    pass  # Span is automatically ended
-```
-
-### Error Handling
-
-```python
-try:
-    # Business logic
-    pass
-except Exception as e:
-    span.record_exception(e)
-    span.set_status(Status(StatusCode.ERROR, str(e)))
-    raise
-```
-
-### Attributes
-
-```python
-# Use semantic conventions
-span.set_attribute("http.method", "GET")
-span.set_attribute("http.url", "https://api.example.com")
-span.set_attribute("user.id", "12345")
-
-# Avoid sensitive data
-# span.set_attribute("password", "secret")  # Don't do this
-```
-
-### Resource Configuration
-
-```python
-resource = Resource.create({
-    "service.name": "my-service",
-    "service.version": "1.2.3",
-    "deployment.environment": "production",
-    "telemetry.sdk.language": "python"
-})
-```
+| Symptom | Likely cause |
+|---|---|
+| `pip` cannot find a matching version of `opentelemetry-*` | Python older than 3.10. Upgrade Python |
+| `opentelemetry-instrument` runs but there are no framework or database spans | `opentelemetry-bootstrap -a install` was not run, or ran in a different virtual environment |
+| No data reaches the Sematext Agent | Per-signal endpoint, or `endpoint=` argument, without the `/v1/<signal>` path; the wrong port for the signal (traces 4338, metrics 4318, logs 4328); or `OTEL_EXPORTER_OTLP_PROTOCOL` not set, so the distro uses gRPC against an HTTP port |
+| No data on the managed endpoint | Token from the wrong region, or a token from a different App type (a Logs token does not authenticate traces) |
+| `401` errors for metrics or logs you do not ship | The distro exports all three signals. Set `OTEL_METRICS_EXPORTER=none` or `OTEL_LOGS_EXPORTER=none` |
+| Counter and histogram charts only go up | Metrics exported as cumulative. Set `OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE=delta` |
+| Python reports in the Monitoring App are empty | `opentelemetry-instrumentation-system-metrics` is not installed |
+| Logs are not exported | `opentelemetry-instrumentation-logging` is not installed, or `OTEL_PYTHON_LOGGING_AUTO_INSTRUMENTATION_ENABLED` is still set |
+| Logs arrive without a `trace_id` | The record was logged outside an active span (startup, background threads without a span) |
+| Traces stop after gunicorn or uvicorn starts workers | SDK configured before the fork. See [Pre-fork servers](#choosing-instrumentations) |
+| Service shows as `unknown_service` | `OTEL_SERVICE_NAME` not set, or not exported to the process that runs the application |
 
 ## Next Steps
 
-- [Configure Sematext Agent](/docs/agents/sematext-agent/opentelemetry/)
 - [Explore Traces](/docs/tracing/reports/explorer/)
 - [Set Up Alerts](/docs/tracing/alerts/creating-alerts/)
-- [Add Browser Tracing](/docs/tracing/sdks/javascript-browser/) - Connect frontend traces with your Python backend
+- [Add Browser Tracing](/docs/tracing/sdks/javascript-browser/): connect frontend traces with your Python backend
 - [Other SDK Languages](/docs/tracing/sdks/)
+- [Runnable Python examples](https://github.com/sematext/sematext-otel-onboarding/tree/main/python): auto and manual instrumentation for Baremetal, Docker and Kubernetes
 
 ## Related Documentation
 
-- [OpenTelemetry Python Documentation](https://opentelemetry.io/docs/instrumentation/python/)
-- [Python Auto-Instrumentation](https://opentelemetry.io/docs/instrumentation/python/automatic/)
+- [Managed OTLP Endpoint](/docs/guide/managed-otlp-endpoint/)
+- [Sematext Agent OpenTelemetry](/docs/agents/sematext-agent/opentelemetry/)
+- [OpenTelemetry Python Documentation](https://opentelemetry.io/docs/languages/python/)
+- [Zero-Code Instrumentation for Python](https://opentelemetry.io/docs/zero-code/python/)
+- [OpenTelemetry Python Contrib](https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation): full list of instrumentations
 - [Troubleshooting Guide](/docs/tracing/troubleshooting/)
