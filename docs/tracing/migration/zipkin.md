@@ -113,7 +113,9 @@ wget https://github.com/open-telemetry/opentelemetry-java-instrumentation/releas
 # Replace Zipkin configuration
 java -javaagent:opentelemetry-javaagent.jar \
   -Dotel.service.name=my-service \
-  -Dotel.exporter.otlp.endpoint=http://localhost:4338 \
+  -Dotel.exporter.otlp.traces.endpoint=http://localhost:4338/v1/traces \
+  -Dotel.exporter.otlp.metrics.endpoint=http://localhost:4318/v1/metrics \
+  -Dotel.exporter.otlp.logs.endpoint=http://localhost:4328/v1/logs \
   -Dotel.exporter.otlp.protocol=http/protobuf \
   -Dotel.traces.sampler=traceidratio \
   -Dotel.traces.sampler.arg=0.1 \
@@ -138,7 +140,12 @@ otel:
     name: my-service
   exporter:
     otlp:
-      endpoint: http://localhost:4338
+      traces:
+        endpoint: http://localhost:4338/v1/traces
+      metrics:
+        endpoint: http://localhost:4318/v1/metrics
+      logs:
+        endpoint: http://localhost:4328/v1/logs
       protocol: http/protobuf
   traces:
     sampler:
@@ -165,7 +172,9 @@ opentelemetry-bootstrap -a install
 
 # Environment configuration
 export OTEL_SERVICE_NAME=my-service
-export OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4338
+export OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=http://localhost:4338/v1/traces
+export OTEL_EXPORTER_OTLP_METRICS_ENDPOINT=http://localhost:4318/v1/metrics
+export OTEL_EXPORTER_OTLP_LOGS_ENDPOINT=http://localhost:4328/v1/logs
 export OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
 export OTEL_TRACES_SAMPLER=traceidratio
 export OTEL_TRACES_SAMPLER_ARG=0.1
@@ -229,7 +238,9 @@ const sdk = new NodeSDK({
 sdk.start();
 
 // Environment variables
-process.env.OTEL_EXPORTER_OTLP_ENDPOINT = 'http://localhost:4338';
+process.env.OTEL_EXPORTER_OTLP_TRACES_ENDPOINT = 'http://localhost:4338/v1/traces';
+process.env.OTEL_EXPORTER_OTLP_METRICS_ENDPOINT = 'http://localhost:4318/v1/metrics';
+process.env.OTEL_EXPORTER_OTLP_LOGS_ENDPOINT = 'http://localhost:4328/v1/logs';
 process.env.OTEL_EXPORTER_OTLP_PROTOCOL = 'http/protobuf';
 
 // Run: node -r ./tracing.js my-app.js

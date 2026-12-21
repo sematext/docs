@@ -65,7 +65,7 @@ grpcurl -plaintext localhost:4337 list
 
 ```bash
 echo $OTEL_SERVICE_NAME
-echo $OTEL_EXPORTER_OTLP_ENDPOINT
+echo $OTEL_EXPORTER_OTLP_TRACES_ENDPOINT   # http://localhost:4338/v1/traces
 echo $OTEL_EXPORTER_OTLP_PROTOCOL
 ```
 
@@ -331,7 +331,9 @@ kubectl get svc -n sematext | grep sematext-agent
 ```yaml
 environment:
   - OTEL_SERVICE_NAME=your-service
-  - OTEL_EXPORTER_OTLP_ENDPOINT=http://sematext-agent:4338
+  - OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=http://sematext-agent:4338/v1/traces
+  - OTEL_EXPORTER_OTLP_METRICS_ENDPOINT=http://sematext-agent:4318/v1/metrics
+  - OTEL_EXPORTER_OTLP_LOGS_ENDPOINT=http://sematext-agent:4328/v1/logs
 ```
 
 **Kubernetes:**
@@ -339,8 +341,12 @@ environment:
 env:
 - name: OTEL_SERVICE_NAME
   value: "your-service"
-- name: OTEL_EXPORTER_OTLP_ENDPOINT
-  value: "http://sematext-agent-otlp.sematext:4338"
+- name: OTEL_EXPORTER_OTLP_TRACES_ENDPOINT
+  value: "http://sematext-agent-otlp.sematext:4338/v1/traces"
+- name: OTEL_EXPORTER_OTLP_METRICS_ENDPOINT
+  value: "http://sematext-agent-otlp.sematext:4318/v1/metrics"
+- name: OTEL_EXPORTER_OTLP_LOGS_ENDPOINT
+  value: "http://sematext-agent-otlp.sematext:4328/v1/logs"
 ```
 
 ## Database Tracing

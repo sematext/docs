@@ -112,7 +112,9 @@ wget https://github.com/open-telemetry/opentelemetry-java-instrumentation/releas
 java -javaagent:opentelemetry-javaagent.jar \
   -Dotel.service.name=my-java-service \
   -Dotel.resource.attributes=environment=production,team=backend \
-  -Dotel.exporter.otlp.endpoint=http://localhost:4338 \
+  -Dotel.exporter.otlp.traces.endpoint=http://localhost:4338/v1/traces \
+  -Dotel.exporter.otlp.metrics.endpoint=http://localhost:4318/v1/metrics \
+  -Dotel.exporter.otlp.logs.endpoint=http://localhost:4328/v1/logs \
   -Dotel.exporter.otlp.protocol=http/protobuf \
   -jar my-application.jar
 ```
@@ -457,7 +459,9 @@ Since Dynatrace OneAgent and OpenTelemetry instrumentation work differently, you
 
 ```bash
 # Configure OpenTelemetry to send to Sematext Agent
-export OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4338  # Sematext Agent HTTP endpoint for traces
+export OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=http://localhost:4338/v1/traces  # Sematext Agent HTTP endpoint for traces
+export OTEL_EXPORTER_OTLP_METRICS_ENDPOINT=http://localhost:4318/v1/metrics
+export OTEL_EXPORTER_OTLP_LOGS_ENDPOINT=http://localhost:4328/v1/logs
 export OTEL_SERVICE_NAME=my-service
 export OTEL_RESOURCE_ATTRIBUTES=environment=production
 

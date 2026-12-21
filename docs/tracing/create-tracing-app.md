@@ -142,10 +142,10 @@ Your application sends telemetry to the Sematext Agent on these OTLP endpoints:
 
 | Environment | Traces (HTTP) | Traces (gRPC) |
 |-------------|---------------|---------------|
-| **Baremetal / Docker** | `http://localhost:4338` | `http://localhost:4337` |
-| **Kubernetes** | `http://st-agent-sematext-agent.sematext.svc.cluster.local:4338` | `http://st-agent-sematext-agent.sematext.svc.cluster.local:4337` |
+| **Baremetal / Docker** | `http://localhost:4338/v1/traces` | `http://localhost:4337` |
+| **Kubernetes** | `http://st-agent-sematext-agent.sematext.svc.cluster.local:4338/v1/traces` | `http://st-agent-sematext-agent.sematext.svc.cluster.local:4337` |
 
-Additional endpoints for metrics and logs are also available (ports 4318 for metrics, 4328 for logs).
+Metrics and logs have their own ports: `4318` (`/v1/metrics`) and `4328` (`/v1/logs`) for HTTP, `4317` and `4327` for gRPC. Set each signal's endpoint with its own variable, as in the examples below. A single `OTEL_EXPORTER_OTLP_ENDPOINT` would send metrics and logs to the traces port.
 
 ## Quick Start Examples
 
@@ -159,7 +159,9 @@ wget https://github.com/open-telemetry/opentelemetry-java-instrumentation/releas
 # Run with automatic instrumentation
 java -javaagent:opentelemetry-javaagent.jar \
   -Dotel.service.name=your-service-name \
-  -Dotel.exporter.otlp.endpoint=http://localhost:4338 \
+  -Dotel.exporter.otlp.traces.endpoint=http://localhost:4338/v1/traces \
+  -Dotel.exporter.otlp.metrics.endpoint=http://localhost:4318/v1/metrics \
+  -Dotel.exporter.otlp.logs.endpoint=http://localhost:4328/v1/logs \
   -Dotel.exporter.otlp.protocol=http/protobuf \
   -jar your-application.jar
 ```
@@ -172,7 +174,9 @@ opentelemetry-bootstrap -a install
 
 # Configure and run
 export OTEL_SERVICE_NAME=your-service-name
-export OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4338
+export OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=http://localhost:4338/v1/traces
+export OTEL_EXPORTER_OTLP_METRICS_ENDPOINT=http://localhost:4318/v1/metrics
+export OTEL_EXPORTER_OTLP_LOGS_ENDPOINT=http://localhost:4328/v1/logs
 export OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
 
 opentelemetry-instrument python your_app.py

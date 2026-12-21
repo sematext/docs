@@ -28,7 +28,9 @@ wget https://github.com/open-telemetry/opentelemetry-java-instrumentation/releas
 ```bash
 java -javaagent:opentelemetry-javaagent.jar \
   -Dotel.service.name=your-service-name \
-  -Dotel.exporter.otlp.endpoint=http://localhost:4338 \
+  -Dotel.exporter.otlp.traces.endpoint=http://localhost:4338/v1/traces \
+  -Dotel.exporter.otlp.metrics.endpoint=http://localhost:4318/v1/metrics \
+  -Dotel.exporter.otlp.logs.endpoint=http://localhost:4328/v1/logs \
   -Dotel.exporter.otlp.protocol=http/protobuf \
   -jar your-application.jar
 ```
@@ -57,7 +59,9 @@ You can also configure the agent using environment variables:
 
 ```bash
 export OTEL_SERVICE_NAME=your-service-name
-export OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4338
+export OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=http://localhost:4338/v1/traces
+export OTEL_EXPORTER_OTLP_METRICS_ENDPOINT=http://localhost:4318/v1/metrics
+export OTEL_EXPORTER_OTLP_LOGS_ENDPOINT=http://localhost:4328/v1/logs
 export OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
 
 java -javaagent:opentelemetry-javaagent.jar -jar your-application.jar
@@ -200,13 +204,17 @@ public class MyService {
 
 **HTTP (Recommended)**:
 ```bash
--Dotel.exporter.otlp.endpoint=http://localhost:4338
+-Dotel.exporter.otlp.traces.endpoint=http://localhost:4338/v1/traces
+-Dotel.exporter.otlp.metrics.endpoint=http://localhost:4318/v1/metrics
+-Dotel.exporter.otlp.logs.endpoint=http://localhost:4328/v1/logs
 -Dotel.exporter.otlp.protocol=http/protobuf
 ```
 
 **gRPC**:
 ```bash
--Dotel.exporter.otlp.endpoint=http://localhost:4337
+-Dotel.exporter.otlp.traces.endpoint=http://localhost:4337
+-Dotel.exporter.otlp.metrics.endpoint=http://localhost:4317
+-Dotel.exporter.otlp.logs.endpoint=http://localhost:4327
 -Dotel.exporter.otlp.protocol=grpc
 ```
 
@@ -257,7 +265,12 @@ otel:
     name: my-spring-service
   exporter:
     otlp:
-      endpoint: http://localhost:4338
+      traces:
+        endpoint: http://localhost:4338/v1/traces
+      metrics:
+        endpoint: http://localhost:4318/v1/metrics
+      logs:
+        endpoint: http://localhost:4328/v1/logs
       protocol: http/protobuf
   traces:
     sampler:

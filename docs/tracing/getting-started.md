@@ -85,7 +85,9 @@ Here's what the process looks like for a Python application:
 3. Configure Environment:
    ```bash
    export OTEL_SERVICE_NAME=my-python-service
-   export OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4338
+   export OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=http://localhost:4338/v1/traces
+   export OTEL_EXPORTER_OTLP_METRICS_ENDPOINT=http://localhost:4318/v1/metrics
+   export OTEL_EXPORTER_OTLP_LOGS_ENDPOINT=http://localhost:4328/v1/logs
    ```
 4. Run with Instrumentation:
    ```bash
@@ -153,14 +155,18 @@ After setting up your first Tracing App:
 ## Common Configuration
 
 ### OTLP Endpoints
-- gRPC: `http://localhost:4337`
-- HTTP: `http://localhost:4338` (recommended)
+- Traces: `http://localhost:4338/v1/traces` (HTTP, recommended) or `http://localhost:4337` (gRPC)
+- Metrics: `http://localhost:4318/v1/metrics` (HTTP) or `http://localhost:4317` (gRPC)
+- Logs: `http://localhost:4328/v1/logs` (HTTP) or `http://localhost:4327` (gRPC)
+- Set each one with its per-signal variable (`OTEL_EXPORTER_OTLP_TRACES_ENDPOINT` and so on). A single `OTEL_EXPORTER_OTLP_ENDPOINT` would send every signal to the traces port
 - Protocol: `http/protobuf`
 
 ### Environment Variables
 ```bash
 export OTEL_SERVICE_NAME=your-service-name
-export OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4338
+export OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=http://localhost:4338/v1/traces
+export OTEL_EXPORTER_OTLP_METRICS_ENDPOINT=http://localhost:4318/v1/metrics
+export OTEL_EXPORTER_OTLP_LOGS_ENDPOINT=http://localhost:4328/v1/logs
 export OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
 ```
 

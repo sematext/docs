@@ -143,7 +143,7 @@ Don't see your language? OpenTelemetry supports many more languages:
 For languages not covered in detail, you can:
 
 1. Use the [OpenTelemetry documentation](https://opentelemetry.io/docs/instrumentation/) for your language
-2. Configure OTLP export to `http://localhost:4338` (HTTP) or `http://localhost:4337` (gRPC)
+2. Configure OTLP trace export to `http://localhost:4338/v1/traces` (HTTP) or `http://localhost:4337` (gRPC). Metrics and logs go to their own ports, listed under [OTLP Endpoints](#otlp-endpoints)
 3. Contact [support@sematext.com](mailto:support@sematext.com) for guidance
 
 ## Quick Setup Overview
@@ -177,7 +177,9 @@ gem install opentelemetry-sdk opentelemetry-exporter-otlp
 Point your application to the Sematext Agent:
 ```bash
 export OTEL_SERVICE_NAME=your-service-name
-export OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4338
+export OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=http://localhost:4338/v1/traces
+export OTEL_EXPORTER_OTLP_METRICS_ENDPOINT=http://localhost:4318/v1/metrics
+export OTEL_EXPORTER_OTLP_LOGS_ENDPOINT=http://localhost:4328/v1/logs
 export OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
 ```
 
@@ -223,8 +225,10 @@ The repository includes:
 ## Common Configuration
 
 ### OTLP Endpoints
-- HTTP (Recommended): `http://localhost:4338`
-- gRPC: `http://localhost:4337`
+- Traces: `http://localhost:4338/v1/traces` (HTTP, recommended) or `http://localhost:4337` (gRPC)
+- Metrics: `http://localhost:4318/v1/metrics` (HTTP) or `http://localhost:4317` (gRPC)
+- Logs: `http://localhost:4328/v1/logs` (HTTP) or `http://localhost:4327` (gRPC)
+- Set them with `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT`, `OTEL_EXPORTER_OTLP_METRICS_ENDPOINT` and `OTEL_EXPORTER_OTLP_LOGS_ENDPOINT`. The HTTP values include the path because per-signal endpoints are used as written. A single `OTEL_EXPORTER_OTLP_ENDPOINT` would send every signal to the traces port
 - Protocol: `http/protobuf` for HTTP, `grpc` for gRPC
 
 ### Service Configuration

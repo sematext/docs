@@ -363,7 +363,9 @@ export OTEL_SERVICE_VERSION=1.0.0
 export OTEL_RESOURCE_ATTRIBUTES=environment=production,team=backend
 
 # OTLP exporter configuration
-export OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4338
+export OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=http://localhost:4338/v1/traces
+export OTEL_EXPORTER_OTLP_METRICS_ENDPOINT=http://localhost:4318/v1/metrics
+export OTEL_EXPORTER_OTLP_LOGS_ENDPOINT=http://localhost:4328/v1/logs
 export OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
 
 # Sampling configuration

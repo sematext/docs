@@ -115,7 +115,9 @@ wget https://github.com/open-telemetry/opentelemetry-java-instrumentation/releas
 java -javaagent:opentelemetry-javaagent.jar \
   -Dotel.service.name=my-service \
   -Dotel.resource.attributes=environment=production,service.version=1.2.3 \
-  -Dotel.exporter.otlp.endpoint=http://localhost:4338 \
+  -Dotel.exporter.otlp.traces.endpoint=http://localhost:4338/v1/traces \
+  -Dotel.exporter.otlp.metrics.endpoint=http://localhost:4318/v1/metrics \
+  -Dotel.exporter.otlp.logs.endpoint=http://localhost:4328/v1/logs \
   -Dotel.exporter.otlp.protocol=http/protobuf \
   -jar my-application.jar
 ```
@@ -180,7 +182,9 @@ opentelemetry-bootstrap -a install
 
 # Environment configuration
 export OTEL_SERVICE_NAME=my-python-service
-export OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4338
+export OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=http://localhost:4338/v1/traces
+export OTEL_EXPORTER_OTLP_METRICS_ENDPOINT=http://localhost:4318/v1/metrics
+export OTEL_EXPORTER_OTLP_LOGS_ENDPOINT=http://localhost:4328/v1/logs
 export OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
 export OTEL_RESOURCE_ATTRIBUTES=environment=production,service.version=1.2.3
 
@@ -395,7 +399,9 @@ services:
       - DD_AGENT_HOST=datadog-agent
       - DD_SERVICE=my-service
       # OpenTelemetry configuration (new)
-      - OTEL_EXPORTER_OTLP_ENDPOINT=http://sematext-agent:4338
+      - OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=http://sematext-agent:4338/v1/traces
+      - OTEL_EXPORTER_OTLP_METRICS_ENDPOINT=http://sematext-agent:4318/v1/metrics
+      - OTEL_EXPORTER_OTLP_LOGS_ENDPOINT=http://sematext-agent:4328/v1/logs
       - OTEL_SERVICE_NAME=my-service
     depends_on:
       - datadog-agent
@@ -507,7 +513,9 @@ DD_AGENT_HOST=datadog-agent
 DD_TRACE_AGENT_PORT=8126
 
 # After: OpenTelemetry configuration
-OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4338
+OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=http://localhost:4338/v1/traces
+OTEL_EXPORTER_OTLP_METRICS_ENDPOINT=http://localhost:4318/v1/metrics
+OTEL_EXPORTER_OTLP_LOGS_ENDPOINT=http://localhost:4328/v1/logs
 ```
 
 ### Challenge 2: Custom DataDog Integrations

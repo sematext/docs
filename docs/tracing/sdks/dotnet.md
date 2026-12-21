@@ -41,7 +41,9 @@ tar -xzf opentelemetry-dotnet-instrumentation-linux.tar.gz -C /opt/opentelemetry
 **Windows:**
 ```powershell
 $env:OTEL_SERVICE_NAME="your-service-name"
-$env:OTEL_EXPORTER_OTLP_ENDPOINT="http://localhost:4338"
+$env:OTEL_EXPORTER_OTLP_TRACES_ENDPOINT="http://localhost:4338/v1/traces"
+$env:OTEL_EXPORTER_OTLP_METRICS_ENDPOINT="http://localhost:4318/v1/metrics"
+$env:OTEL_EXPORTER_OTLP_LOGS_ENDPOINT="http://localhost:4328/v1/logs"
 $env:OTEL_EXPORTER_OTLP_PROTOCOL="http/protobuf"
 $env:OTEL_DOTNET_AUTO_HOME="C:\otel-dotnet-auto"
 $env:CORECLR_ENABLE_PROFILING="1"
@@ -54,7 +56,9 @@ dotnet run
 **Linux:**
 ```bash
 export OTEL_SERVICE_NAME=your-service-name
-export OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4338
+export OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=http://localhost:4338/v1/traces
+export OTEL_EXPORTER_OTLP_METRICS_ENDPOINT=http://localhost:4318/v1/metrics
+export OTEL_EXPORTER_OTLP_LOGS_ENDPOINT=http://localhost:4328/v1/logs
 export OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
 export OTEL_DOTNET_AUTO_HOME=/opt/opentelemetry-dotnet-instrumentation
 export CORECLR_ENABLE_PROFILING=1
