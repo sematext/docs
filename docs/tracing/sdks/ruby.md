@@ -105,8 +105,9 @@ OpenTelemetry::SDK.configure do |c|
 
   # Merged with service.name and service.version set above
   c.resource = OpenTelemetry::SDK::Resources::Resource.create(
-    # .to_s: attribute values must be plain Strings, and Rails.env is a String subclass
-    'deployment.environment.name' => Rails.env.to_s
+    # .to_s: attribute values must be plain Strings, and Rails.env is a String subclass.
+    # Sematext reads deployment.environment, not the newer deployment.environment.name.
+    'deployment.environment' => Rails.env.to_s
   )
 
   # Installs every loaded instrumentation: Action Pack, Action View,
@@ -583,7 +584,8 @@ The SDK and exporters read the standard `OTEL_*` variables, so endpoints do not 
 
 ```bash
 export OTEL_SERVICE_NAME=my-ruby-service
-export OTEL_RESOURCE_ATTRIBUTES=service.version=1.0.0,deployment.environment.name=production,team=backend
+# Sematext reads deployment.environment, not the newer deployment.environment.name
+export OTEL_RESOURCE_ATTRIBUTES=service.version=1.0.0,deployment.environment=production,team=backend
 export OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
 
 # The Sematext Agent listens on a DIFFERENT PORT PER SIGNAL, so set each
@@ -613,7 +615,7 @@ OpenTelemetry::SDK.configure do |c|
 
   # Custom resource attributes, merged with service.name and service.version
   c.resource = OpenTelemetry::SDK::Resources::Resource.create(
-    'deployment.environment.name' => ENV.fetch('RAILS_ENV', 'development'),
+    'deployment.environment' => ENV.fetch('RAILS_ENV', 'development'),
     'host.name' => Socket.gethostname
   )
 

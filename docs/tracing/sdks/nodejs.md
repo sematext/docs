@@ -68,7 +68,8 @@ Set these for both flows:
 # service.name is what you see in Sematext
 export OTEL_SERVICE_NAME=my-node-service
 # There is no OTEL_SERVICE_VERSION variable: set service.version here
-export OTEL_RESOURCE_ATTRIBUTES=service.version=1.0.0,deployment.environment.name=production
+# Sematext reads deployment.environment, not the newer deployment.environment.name
+export OTEL_RESOURCE_ATTRIBUTES=service.version=1.0.0,deployment.environment=production
 
 # Sematext stores counters and histograms as sent, so export deltas
 export OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE=delta
@@ -365,7 +366,7 @@ logger.emit({
 | Variable | Example | Purpose |
 |---|---|---|
 | `OTEL_SERVICE_NAME` | `checkout` | Service name shown in Sematext |
-| `OTEL_RESOURCE_ATTRIBUTES` | `service.version=1.2.3,deployment.environment.name=prod` | Extra resource attributes |
+| `OTEL_RESOURCE_ATTRIBUTES` | `service.version=1.2.3,deployment.environment=prod` | Extra resource attributes |
 | `OTEL_EXPORTER_OTLP_PROTOCOL` | `http/protobuf` or `grpc` | Wire protocol |
 | `OTEL_EXPORTER_OTLP_COMPRESSION` | `gzip` | Payload compression |
 | `OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE` | `delta` | Required for correct counter and histogram charts |

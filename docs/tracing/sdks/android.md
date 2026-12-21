@@ -37,7 +37,7 @@ A mobile app ships straight to the [managed OTLP endpoint](/docs/guide/managed-o
 The agent appends `/v1/traces`, `/v1/metrics`, and `/v1/logs` to the endpoint.
 
 !!! warning "Region matters"
-    Tokens are region-bound. A US-region token sent to the EU endpoint (or vice versa) silently drops data. Use the endpoint of the region your Sematext account is in.
+    Tokens are region-bound. A US-region token sent to the EU endpoint (or vice versa) is rejected with HTTP `400` and no data is stored. Use the endpoint of the region your Sematext account is in.
 
 ## Installation
 
