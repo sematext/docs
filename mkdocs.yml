@@ -136,12 +136,6 @@ nav:
       - Troubleshooting: service-monitoring/troubleshooting.md
     - Tracing:
       - Overview: tracing/index.md
-      - Service Map:
-        - Overview: service-map/index.md
-        - Live and Replay: service-map/live-and-replay.md
-        - Details Panels: service-map/details-panels.md
-        - Filters: service-map/filters.md
-        - Thresholds: service-map/thresholds.md
       - Creating a Tracing App: tracing/create-tracing-app.md
       - OpenTelemetry SDKs:
         - Overview: tracing/sdks/index.md
@@ -155,13 +149,6 @@ nav:
         - Browser JavaScript: tracing/sdks/javascript-browser.md
         - Android: tracing/sdks/android.md
         - iOS/Swift: tracing/sdks/ios-swift.md
-      - Reports:
-        - Tracing Overview: tracing/reports/overview.md
-        - Traces Explorer: tracing/reports/explorer.md
-        - Trace Details: tracing/reports/trace-details.md
-      - Alerts: tracing/alerts/creating-alerts.md
-      - Sampling: tracing/sampling.md
-      - Cost Optimization: tracing/cost-optimization.md
       - Migration:
         - Overview: tracing/migration/index.md
         - From Jaeger: tracing/migration/jaeger.md
@@ -169,8 +156,21 @@ nav:
         - From DataDog: tracing/migration/datadog.md
         - From New Relic: tracing/migration/newrelic.md
         - From Dynatrace: tracing/migration/dynatrace.md
-      - Troubleshooting: tracing/troubleshooting.md
+      - Reports:
+        - Tracing Overview: tracing/reports/overview.md
+        - Traces Explorer: tracing/reports/explorer.md
+        - Trace Details: tracing/reports/trace-details.md
+      - Service Map:
+        - Overview: service-map/index.md
+        - Live and Replay: service-map/live-and-replay.md
+        - Details Panels: service-map/details-panels.md
+        - Filters: service-map/filters.md
+        - Thresholds: service-map/thresholds.md
+      - Alerts: tracing/alerts/creating-alerts.md
+      - Sampling: tracing/sampling.md
       - Limits: tracing/tracing-limits.md
+      - Cost Optimization: tracing/cost-optimization.md
+      - Troubleshooting: tracing/troubleshooting.md
     - AI Agent Watch:
       - Overview: ai-agent-watch/index.md
       - Setup & Platform Support:
