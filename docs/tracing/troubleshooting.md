@@ -144,7 +144,7 @@ sudo /opt/spm/spm-monitor/bin/st-agent otel token-groups add \
 export OTEL_TRACES_SAMPLER=always_on
 
 # Production (10% sampling)
-export OTEL_TRACES_SAMPLER=traceidratio
+export OTEL_TRACES_SAMPLER=parentbased_traceidratio
 export OTEL_TRACES_SAMPLER_ARG=0.1
 ```
 
@@ -391,12 +391,12 @@ To identify slow queries in traces:
 
 1. Filter by operation type:
 
-   - Look for spans with `db.system` attribute (postgresql, mysql, etc.)
-   - Filter by `db.operation` (SELECT, INSERT, UPDATE, DELETE)
+   - Look for spans with a `db.system.name` attribute (postgresql, mysql, etc.)
+   - Filter by `db.operation.name` (SELECT, INSERT, UPDATE, DELETE)
 
 2. Analyze query patterns:
 
-   - Check `db.statement` for query structure
+   - Check `db.query.text` for query structure
    - Look for N+1 query problems (many similar queries in sequence)
    - Identify missing indexes (slow SELECT operations)
 
@@ -407,15 +407,14 @@ To identify slow queries in traces:
 
 ### Database Span Attributes
 
-Common database attributes you'll see:
+Common database attributes you'll see. Instrumentations that predate the stable database semantic conventions emit the older names in parentheses; Sematext reads both.
 
-- `db.system`: Database type (postgresql, mysql, mongodb, redis)
-- `db.name`: Database/schema name
-- `db.statement`: SQL query with placeholders
-- `db.operation`: Operation type
-- `db.user`: Database user (if not filtered)
-- `net.peer.name`: Database host
-- `net.peer.port`: Database port
+- `db.system.name` (`db.system`): Database type (postgresql, mysql, mongodb, redis)
+- `db.namespace` (`db.name`): Database/schema name
+- `db.query.text` (`db.statement`): SQL query with placeholders
+- `db.operation.name` (`db.operation`): Operation type
+- `server.address` (`net.peer.name`): Database host
+- `server.port` (`net.peer.port`): Database port
 
 ## Common Error Messages
 

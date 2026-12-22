@@ -245,11 +245,12 @@ strategies:
 OpenTelemetry Sampling:
 ```bash
 # Environment variable
-export OTEL_TRACES_SAMPLER=traceidratio
+export OTEL_TRACES_SAMPLER=parentbased_traceidratio
 export OTEL_TRACES_SAMPLER_ARG=0.1
 
-# Or in code
-sampler = TraceIdRatioBasedSampler(0.1)
+# Or in code (Python)
+from opentelemetry.sdk.trace.sampling import ParentBasedTraceIdRatio
+sampler = ParentBasedTraceIdRatio(0.1)
 ```
 
 #### Service Tags / Resource Attributes
@@ -366,7 +367,7 @@ JAEGER_SAMPLER_TYPE=probabilistic
 JAEGER_SAMPLER_PARAM=0.1
 
 # OpenTelemetry equivalent
-export OTEL_TRACES_SAMPLER=traceidratio
+export OTEL_TRACES_SAMPLER=parentbased_traceidratio
 export OTEL_TRACES_SAMPLER_ARG=0.1
 ```
 

@@ -66,15 +66,14 @@ Displays span attributes organized by category:
 - service.name: Service name
 
 ##### Database
-Database-related attributes if the span involves database operations:
+Database-related attributes if the span involves database operations. Instrumentations that predate the stable database semantic conventions emit the older names in parentheses:
 
-- db.name: Database name (e.g., "otel")
-- db.statement: SQL query with sensitive values replaced by `?` placeholders
-- db.operation: Operation type (SELECT, INSERT, UPDATE, DELETE)
-- db.system: Database system (postgresql, mysql, mongodb, redis, etc.)
-- db.user: Database username (if not filtered for security)
-- net.peer.name: Database server hostname
-- net.peer.port: Database server port
+- db.namespace (db.name): Database name (e.g., "otel")
+- db.query.text (db.statement): SQL query with sensitive values replaced by `?` placeholders
+- db.operation.name (db.operation): Operation type (SELECT, INSERT, UPDATE, DELETE)
+- db.system.name (db.system): Database system (postgresql, mysql, mongodb, redis, etc.)
+- server.address (net.peer.name): Database server hostname
+- server.port (net.peer.port): Database server port
 
 **Note on SQL queries:** For security, OpenTelemetry replaces actual parameter values with placeholders. You'll see query structure but not the actual data values. For example:
 
@@ -92,7 +91,6 @@ When an error occurs, displays:
 - exception.message: The error message
 - exception.type: Type of exception (e.g., "Npgsql.PostgresException")
 - exception.stacktrace: Full stack trace
-- exception.escaped: Whether the exception was handled
 
 ### Errors Tab
 For spans with errors, provides detailed error information:
@@ -111,7 +109,6 @@ Full stack trace showing:
 
 ##### Additional Attributes
 - exception.type: Specific exception class
-- exception.escaped: Whether the exception propagated
 
 ## Navigating Trace Details
 
@@ -159,7 +156,7 @@ Full stack trace showing:
 3. Look for repeated operations that could be optimized
 4. Examine database query spans for slow queries:
 
-    - Check `db.statement` attribute for query structure
+    - Check the `db.query.text` (or older `db.statement`) attribute for query structure
     - Look for N+1 query patterns (multiple similar queries)
     - Identify queries without proper indexing (high duration SELECTs)
     - Watch for connection pool exhaustion (connection acquisition delays)
@@ -183,7 +180,7 @@ Full stack trace showing:
 - Look for patterns in slow operations
 - Check for sequential operations that could be parallelized
 - Identify repeated database queries or API calls
-- Review `db.statement` attributes to understand query complexity
+- Review `db.query.text` (or older `db.statement`) attributes to understand query complexity
 - Look for N+1 patterns in database operations
 
 ### Understanding Context
