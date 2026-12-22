@@ -167,12 +167,14 @@ java -javaagent:opentelemetry-javaagent.jar \
 ### Python (Flask)
 ```bash
 # Install OpenTelemetry packages
-pip install opentelemetry-distro[otlp]
+pip install "opentelemetry-distro[otlp]"
 opentelemetry-bootstrap -a install
 
 # Configure and run
 export OTEL_SERVICE_NAME=your-service-name
-export OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4338
+export OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=http://localhost:4338/v1/traces
+export OTEL_METRICS_EXPORTER=none
+export OTEL_LOGS_EXPORTER=none
 export OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
 
 opentelemetry-instrument python your_app.py

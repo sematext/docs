@@ -248,12 +248,14 @@ def process_user_request(user_id):
 New OpenTelemetry Setup:
 ```bash
 # Install OpenTelemetry packages
-pip install opentelemetry-distro[otlp]
+pip install "opentelemetry-distro[otlp]"
 opentelemetry-bootstrap -a install
 
 # Environment configuration
 export OTEL_SERVICE_NAME="My Python App"
-export OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318
+export OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=http://localhost:4338/v1/traces
+export OTEL_METRICS_EXPORTER=none
+export OTEL_LOGS_EXPORTER=none
 export OTEL_RESOURCE_ATTRIBUTES=deployment.environment.name=production,service.version=1.0
 
 # Run with auto-instrumentation
@@ -391,7 +393,9 @@ NEW_RELIC_LOG_LEVEL=info
 OpenTelemetry Equivalents:
 ```bash
 OTEL_SERVICE_NAME="My Application"
-OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318
+OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=http://localhost:4338/v1/traces
+OTEL_METRICS_EXPORTER=none
+OTEL_LOGS_EXPORTER=none
 OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
 OTEL_RESOURCE_ATTRIBUTES=deployment.environment.name=production,service.version=1.0
 OTEL_LOG_LEVEL=info

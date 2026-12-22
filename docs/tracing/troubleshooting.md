@@ -193,7 +193,7 @@ java -javaagent:opentelemetry-javaagent.jar \
 **Import errors:**
 ```bash
 # Reinstall OpenTelemetry packages
-pip install --upgrade opentelemetry-distro[otlp]
+pip install --upgrade "opentelemetry-distro[otlp]"
 opentelemetry-bootstrap -a install
 ```
 
@@ -331,7 +331,9 @@ kubectl get svc -n sematext | grep sematext-agent
 ```yaml
 environment:
   - OTEL_SERVICE_NAME=your-service
-  - OTEL_EXPORTER_OTLP_ENDPOINT=http://sematext-agent:4338
+  - OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=http://sematext-agent:4338/v1/traces
+  - OTEL_METRICS_EXPORTER=none
+  - OTEL_LOGS_EXPORTER=none
 ```
 
 **Kubernetes:**

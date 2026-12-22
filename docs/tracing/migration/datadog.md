@@ -175,12 +175,14 @@ def process_data(data):
 New OpenTelemetry Setup:
 ```bash
 # Install OpenTelemetry packages
-pip install opentelemetry-distro[otlp]
+pip install "opentelemetry-distro[otlp]"
 opentelemetry-bootstrap -a install
 
 # Environment configuration
 export OTEL_SERVICE_NAME=my-python-service
-export OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4338
+export OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=http://localhost:4338/v1/traces
+export OTEL_METRICS_EXPORTER=none
+export OTEL_LOGS_EXPORTER=none
 export OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
 export OTEL_RESOURCE_ATTRIBUTES=deployment.environment.name=production,service.version=1.2.3
 
@@ -395,7 +397,9 @@ services:
       - DD_AGENT_HOST=datadog-agent
       - DD_SERVICE=my-service
       # OpenTelemetry configuration (new)
-      - OTEL_EXPORTER_OTLP_ENDPOINT=http://sematext-agent:4338
+      - OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=http://sematext-agent:4338/v1/traces
+      - OTEL_METRICS_EXPORTER=none
+      - OTEL_LOGS_EXPORTER=none
       - OTEL_SERVICE_NAME=my-service
     depends_on:
       - datadog-agent
@@ -507,7 +511,9 @@ DD_AGENT_HOST=datadog-agent
 DD_TRACE_AGENT_PORT=8126
 
 # After: OpenTelemetry configuration
-OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4338
+OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=http://localhost:4338/v1/traces
+OTEL_METRICS_EXPORTER=none
+OTEL_LOGS_EXPORTER=none
 ```
 
 ### Challenge 2: Custom DataDog Integrations

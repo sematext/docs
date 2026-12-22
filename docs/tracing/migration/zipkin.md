@@ -160,12 +160,14 @@ def my_function():
 New OpenTelemetry Setup:
 ```bash
 # Install OpenTelemetry packages
-pip install opentelemetry-distro[otlp]
+pip install "opentelemetry-distro[otlp]"
 opentelemetry-bootstrap -a install
 
 # Environment configuration
 export OTEL_SERVICE_NAME=my-service
-export OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4338
+export OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=http://localhost:4338/v1/traces
+export OTEL_METRICS_EXPORTER=none
+export OTEL_LOGS_EXPORTER=none
 export OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
 export OTEL_TRACES_SAMPLER=traceidratio
 export OTEL_TRACES_SAMPLER_ARG=0.1
@@ -208,32 +210,20 @@ const tracer = new zipkin.Tracer({
 });
 ```
 
-New OpenTelemetry Setup:
-```javascript
-// Install packages
-// npm install @opentelemetry/auto-instrumentations-node @opentelemetry/sdk-node
+New OpenTelemetry Setup (zero-code, no tracing file needed):
+```bash
+npm install @opentelemetry/auto-instrumentations-node
 
-// tracing.js
-const { NodeSDK } = require('@opentelemetry/sdk-node');
-const { getNodeAutoInstrumentations } = require('@opentelemetry/auto-instrumentations-node');
-const { Resource } = require('@opentelemetry/resources');
-const { SemanticResourceAttributes } = require('@opentelemetry/semantic-conventions');
+export OTEL_SERVICE_NAME=my-service
+export OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
+export OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=http://localhost:4338/v1/traces
+export OTEL_METRICS_EXPORTER=none
+export OTEL_LOGS_EXPORTER=none
 
-const sdk = new NodeSDK({
-  resource: new Resource({
-    [SemanticResourceAttributes.SERVICE_NAME]: 'my-service',
-  }),
-  instrumentations: [getNodeAutoInstrumentations()],
-});
-
-sdk.start();
-
-// Environment variables
-process.env.OTEL_EXPORTER_OTLP_ENDPOINT = 'http://localhost:4338';
-process.env.OTEL_EXPORTER_OTLP_PROTOCOL = 'http/protobuf';
-
-// Run: node -r ./tracing.js my-app.js
+node --require @opentelemetry/auto-instrumentations-node/register my-app.js
 ```
+
+See the [Node.js guide](/docs/tracing/sdks/nodejs/) for programmatic setup and ESM applications.
 
 #### Go Applications
 
