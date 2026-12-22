@@ -20,3 +20,7 @@ Once in the Context View, the selected log entry is marked, making it easy to id
 You can then filter logs within the context view, focusing on specific types of logs. In the example below, we filtered to view only logs with the status code 400 coming before and after a particular log entry.
 
 ![Logs Context View 400](/docs/images/logs/logs-context-view-400.png)
+
+## Keyboard Shortcuts
+
+With a log open in the side panel, press **↓** and **↑** to step through the context in order: the logs before the selected log, the selected log, and the logs after it. Press **Esc** to close the side panel. See [Keyboard Shortcuts](/docs/logs/reports-and-components/#keyboard-shortcuts) for all Logs Table shortcuts.

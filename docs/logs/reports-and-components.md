@@ -66,7 +66,7 @@ You can adjust the side panel width by clicking and holding the vertical bar loc
 
 ![Sematext Cloud Logs Guide - Logs Table Details Format](/docs/images/guide/logs/lt-side-panel-actions.gif) 
 
-You can open the side panel by clicking on the icon located on the top left of each log or by double-clicking the log. While the side panel is open, you can switch between logs with the up and down arrow keys and close the side panel with the escape key or by clicking on the "x" in the side panel.
+You can open the side panel by clicking on the icon located on the top left of each log or by double-clicking the log. Close it by clicking on the "x" in the side panel. To move between logs and close the panel from the keyboard, see [Keyboard Shortcuts](#keyboard-shortcuts).
 
 Furthermore, you have the option to switch to **Terminal View**, which allows you to view your logs in a more condensed and compact format.
 
@@ -79,6 +79,20 @@ Each component can be added to a [Custom Dashboard](/docs/dashboards/) by clicki
 ![Sematext Cloud Logs Guide - Logs Table Add To Dashboard](/docs/images/guide/logs/logs-table-add-to-dashboard.png) 
 
 You can organize reports from one or several Apps, both Logs Apps as well as [Monitoring](/docs/monitoring/), [Synthetics](/docs/synthetics/) and [Experience](/docs/experience/) Apps. 
+
+### Keyboard Shortcuts
+
+These shortcuts work in the Logs Table component, in both the regular table and [Terminal View](/docs/logs/logs-terminal-view/), and in [Context View](/docs/logs/context-view/).
+
+| Key | Action |
+|-----|--------|
+| **↓** | With the side panel open, show the next log. |
+| **↑** | With the side panel open, show the previous log. |
+| **Esc** | Close the side panel. With no side panel open, exit a component's full screen view. |
+
+With the side panel closed, pressing **↑** or **↓** while the logs table has keyboard focus opens the first log.
+
+In the regular table, **↓** stops at the last loaded log; scroll down to load more. In Terminal View, **↓** past the last loaded log loads more logs.
 
 ### Table Density Modes
 
