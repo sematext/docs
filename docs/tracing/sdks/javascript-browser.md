@@ -431,7 +431,7 @@ diag.setLogger(new DiagConsoleLogger(), DiagLogLevel.DEBUG);
 
 ## Related Documentation
 
-- [Getting Started with Tracing](/docs/tracing/getting-started/)
+- [Sematext Tracing quick start](/docs/tracing/#quick-start)
 - [Managed OTLP Endpoint](/docs/guide/managed-otlp-endpoint/): the direct-to-Sematext endpoint, US and EU
 - [Sematext Agent OpenTelemetry Configuration](/docs/agents/sematext-agent/opentelemetry/)
 - [Troubleshooting Guide](/docs/tracing/troubleshooting/)

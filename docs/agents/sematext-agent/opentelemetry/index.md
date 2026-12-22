@@ -812,5 +812,5 @@ View the OpenTelemetry configuration file:
 
 - [Configure your applications with OpenTelemetry SDKs](/docs/tracing/sdks/)
 - [Complete the Tracing App creation process](/docs/tracing/create-tracing-app/)
-- [Get started with Sematext Tracing](/docs/tracing/getting-started/)
+- [Get started with Sematext Tracing](/docs/tracing/#quick-start)
 - [View complete tracing examples in our repository](https://github.com/sematext/sematext-otel-onboarding)

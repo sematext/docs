@@ -53,6 +53,6 @@ Each alert can be filtered by service name, operation, custom attributes, or any
 
 ## Related Documentation
 
-- [Getting Started with Tracing](/docs/tracing/getting-started/)
+- [Sematext Tracing quick start](/docs/tracing/#quick-start)
 - [General Alerts Documentation](/docs/alerts/)
 - [Troubleshooting Guide](/docs/tracing/troubleshooting/)

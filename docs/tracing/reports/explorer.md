@@ -168,6 +168,6 @@ The histogram at the top shows:
 
 ## Related Documentation
 
-- [Getting Started with Tracing](/docs/tracing/getting-started/)
+- [Sematext Tracing quick start](/docs/tracing/#quick-start)
 - [OpenTelemetry SDK Configuration](/docs/tracing/sdks/)
 - [Troubleshooting Guide](/docs/tracing/troubleshooting/)

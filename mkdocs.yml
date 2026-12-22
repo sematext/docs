@@ -142,7 +142,6 @@ nav:
         - Details Panels: service-map/details-panels.md
         - Filters: service-map/filters.md
         - Thresholds: service-map/thresholds.md
-      - Getting Started: tracing/getting-started.md
       - Creating a Tracing App: tracing/create-tracing-app.md
       - OpenTelemetry SDKs:
         - Overview: tracing/sdks/index.md

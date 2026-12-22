@@ -7,7 +7,7 @@ Adding a trace ID to your response headers is a small, one-time change to your a
 
 ## Prerequisites
 
-Your service must already be instrumented with OpenTelemetry and shipping traces to a Sematext Tracing App. If you haven't set that up yet, see [Getting Started with Tracing](/docs/tracing/getting-started/) and the [OpenTelemetry SDKs](/docs/tracing/sdks/) documentation.
+Your service must already be instrumented with OpenTelemetry and shipping traces to a Sematext Tracing App. If you haven't set that up yet, see [Sematext Tracing quick start](/docs/tracing/#quick-start) and the [OpenTelemetry SDKs](/docs/tracing/sdks/) documentation.
 
 For complete working examples, see the [sematext-otel-onboarding](https://github.com/sematext/sematext-otel-onboarding) repository.
 
@@ -106,4 +106,4 @@ Once Sematext detects the trace ID, the Logs and Traces tabs in the Troubleshoot
 - [Traces Correlation](/docs/synthetics/root-cause-discovery/traces-correlation/)
 - [OpenTelemetry SDKs](/docs/tracing/sdks/)
 - [Sematext OpenTelemetry Examples](https://github.com/sematext/sematext-otel-onboarding)
-- [Getting Started with Tracing](/docs/tracing/getting-started/)
+- [Sematext Tracing quick start](/docs/tracing/#quick-start)
