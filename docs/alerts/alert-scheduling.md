@@ -5,8 +5,7 @@ Alert scheduling controls **when an alert rule is allowed to notify you**. You s
 
 By default, every day is set to **All day**, so a new alert rule notifies you at any time.
 
-<!-- TODO: new screenshot of the Schedule tab showing the Timezone label and a mix of All day / Intervals / Inactive all day -->
-![Alert rule Schedule tab with the week's days, each set to All day, Intervals, or Inactive all day](/docs/images/alerts/image_17.png)
+![Schedule tab of an alert rule: the Timezone label above a list of weekdays, Monday to Friday set to Intervals and Saturday and Sunday set to Inactive all day](/docs/images/alerts/alert-scheduling-week.png)
 
 ## What scheduling does and does not do
 
@@ -29,12 +28,16 @@ Each day of the week has a **Schedule type**:
 | **Inactive all day** | Never sent. |
 | **Intervals** | Sent only during the time intervals you add for that day. |
 
-To add an interval, set the day's Schedule type to **Intervals** and click **New Interval**. A day can have more than one interval, for example 08:00 - 12:00 and 13:00 - 17:00.
+![Saturday expanded, with the Schedule type dropdown open showing All day, Inactive all day, and Intervals](/docs/images/alerts/alert-scheduling-schedule-types.png)
+
+To add an interval, expand the day and click **New Interval**, then set the **From** and **To** times. Adding an interval switches the day's Schedule type to **Intervals**. A day can have more than one interval, for example 08:00 - 12:00 and 13:00 - 17:00.
 
 !!! note
     A day set to **Intervals** but with no intervals added sends no notifications, just like **Inactive all day**.
 
 To reuse a day's settings on other days, open the day's **Copy To** menu and pick a day, or pick **All** to copy it to the whole week.
+
+To start over, click **Reset Changes** next to **Schedule** in the alert rule's section list. It sets every day back to **All day**. The button is shown only when at least one day is set to something other than **All day**. Like every other change in the form, the reset takes effect only when you save the alert rule.
 
 ## Time zone
 
@@ -54,25 +57,26 @@ The Schedule tab shows the **Timezone** your schedule's times are in. This is th
 
 ### Workdays only, 9 AM to 5 PM
 
-1. On **Monday**, set the Schedule type to **Intervals** and add the interval **09:00 - 17:00**.
+1. On **Monday**, click **New Interval** and set it to **09:00 - 17:00**.
 2. Use Monday's **Copy To > All** to copy it to every day.
-3. Set **Saturday** and **Sunday** to **Inactive all day**.
+3. Set **Saturday** to **Inactive all day**, then use Saturday's **Copy To > Sunday**.
 
-<!-- TODO: new screenshot of the finished workday schedule -->
-![Schedule with Monday to Friday set to 09:00 - 17:00 and the weekend set to Inactive all day](/docs/images/alerts/image_18.png)
+![Monday expanded with the interval 09:00 to 17:00 and the Copy To menu open, listing All and each other weekday](/docs/images/alerts/alert-scheduling-copy-to.png)
+
+The result is the schedule shown at the top of this page.
 
 ### Quiet nights
 
 To receive notifications every day from 7 AM to 10 PM only:
 
-1. On **Monday**, set the Schedule type to **Intervals** and add **07:00 - 22:00**.
+1. On **Monday**, click **New Interval** and set it to **07:00 - 22:00**.
 2. Use **Copy To > All**.
 
 ### Overnight on-call window, 10 PM to 6 AM
 
 Because an interval cannot cross midnight, give each day two intervals: one for the early morning and one for the late evening.
 
-1. On **Monday**, set the Schedule type to **Intervals** and add **00:00 - 06:00** and **22:00 - 00:00**.
+1. On **Monday**, click **New Interval** twice and set the intervals to **00:00 - 06:00** and **22:00 - 00:00**.
 2. Use **Copy To > All**.
 
 This covers every night from 10 PM to 6 AM.
