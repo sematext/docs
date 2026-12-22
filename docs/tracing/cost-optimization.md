@@ -13,7 +13,7 @@ Each Tracing App is on a plan, and the plan sets three things:
 - **Retention.** How many days spans are kept. Every span in the App gets the same retention.
 - **Overage rate.** Spans above the included daily volume cost a price per million. Higher tiers have lower rates.
 
-Plans come in Basic, Standard, Pro and Enterprise tiers. Larger tiers include more spans per day and offer longer retention. See [sematext.com/pricing](https://sematext.com/pricing) for current volumes and prices.
+Plans come in Basic, Standard and Pro tiers. Larger tiers include more spans per day and offer longer retention. See [sematext.com/pricing](https://sematext.com/pricing) for current volumes and prices. For higher volumes or a custom plan, contact [sales@sematext.com](mailto:sales@sematext.com).
 
 Every App also has a **daily span limit**. Once an App reaches it, Sematext rejects further spans for the rest of the day, which also caps overage. More on this [below](#cap-spending-with-the-daily-limit).
 
