@@ -175,12 +175,14 @@ def process_data(data):
 New OpenTelemetry Setup:
 ```bash
 # Install OpenTelemetry packages
-pip install opentelemetry-distro[otlp]
+pip install "opentelemetry-distro[otlp]"
 opentelemetry-bootstrap -a install
 
 # Environment configuration
 export OTEL_SERVICE_NAME=my-python-service
-export OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4338
+export OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=http://localhost:4338/v1/traces
+export OTEL_METRICS_EXPORTER=none
+export OTEL_LOGS_EXPORTER=none
 export OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
 export OTEL_RESOURCE_ATTRIBUTES=deployment.environment.name=production,service.version=1.2.3
 
@@ -224,19 +226,21 @@ span.finish();
 New OpenTelemetry Setup:
 ```javascript
 // Install packages
-// npm install @opentelemetry/auto-instrumentations-node @opentelemetry/sdk-node
+// npm install @opentelemetry/sdk-node @opentelemetry/auto-instrumentations-node \
+//   @opentelemetry/resources @opentelemetry/semantic-conventions @opentelemetry/api
 
 // tracing.js
 const { NodeSDK } = require('@opentelemetry/sdk-node');
 const { getNodeAutoInstrumentations } = require('@opentelemetry/auto-instrumentations-node');
-const { Resource } = require('@opentelemetry/resources');
-const { SemanticResourceAttributes } = require('@opentelemetry/semantic-conventions');
+const { resourceFromAttributes } = require('@opentelemetry/resources');
+const { ATTR_SERVICE_NAME, ATTR_SERVICE_VERSION } = require('@opentelemetry/semantic-conventions');
 
 const sdk = new NodeSDK({
-  resource: new Resource({
-    [SemanticResourceAttributes.SERVICE_NAME]: 'my-node-service',
-    [SemanticResourceAttributes.SERVICE_VERSION]: '1.2.3',
-    environment: 'production'
+  // Fallback identity. OTEL_SERVICE_NAME and OTEL_RESOURCE_ATTRIBUTES win.
+  resource: resourceFromAttributes({
+    [ATTR_SERVICE_NAME]: 'my-node-service',
+    [ATTR_SERVICE_VERSION]: '1.2.3',
+    'deployment.environment.name': 'production',
   }),
   instrumentations: [getNodeAutoInstrumentations()],
 });
@@ -395,7 +399,9 @@ services:
       - DD_AGENT_HOST=datadog-agent
       - DD_SERVICE=my-service
       # OpenTelemetry configuration (new)
-      - OTEL_EXPORTER_OTLP_ENDPOINT=http://sematext-agent:4338
+      - OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=http://sematext-agent:4338/v1/traces
+      - OTEL_METRICS_EXPORTER=none
+      - OTEL_LOGS_EXPORTER=none
       - OTEL_SERVICE_NAME=my-service
     depends_on:
       - datadog-agent
@@ -507,7 +513,9 @@ DD_AGENT_HOST=datadog-agent
 DD_TRACE_AGENT_PORT=8126
 
 # After: OpenTelemetry configuration
-OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4338
+OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=http://localhost:4338/v1/traces
+OTEL_METRICS_EXPORTER=none
+OTEL_LOGS_EXPORTER=none
 ```
 
 ### Challenge 2: Custom DataDog Integrations

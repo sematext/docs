@@ -79,13 +79,15 @@ Here's what the process looks like for a Python application:
 1. Create Tracing App in Sematext Cloud
 2. Install OpenTelemetry:
    ```bash
-   pip install opentelemetry-distro[otlp]
+   pip install "opentelemetry-distro[otlp]"
    opentelemetry-bootstrap -a install
    ```
 3. Configure Environment:
    ```bash
    export OTEL_SERVICE_NAME=my-python-service
-   export OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4338
+   export OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=http://localhost:4338/v1/traces
+   export OTEL_METRICS_EXPORTER=none
+   export OTEL_LOGS_EXPORTER=none
    ```
 4. Run with Instrumentation:
    ```bash
@@ -160,7 +162,9 @@ After setting up your first Tracing App:
 ### Environment Variables
 ```bash
 export OTEL_SERVICE_NAME=your-service-name
-export OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4338
+export OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=http://localhost:4338/v1/traces
+export OTEL_METRICS_EXPORTER=none
+export OTEL_LOGS_EXPORTER=none
 export OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
 ```
 

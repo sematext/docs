@@ -3,311 +3,160 @@ description: Overview of supported OpenTelemetry SDKs and language-specific inst
 
 ## OpenTelemetry SDKs for Sematext Tracing
 
-Sematext Tracing uses OpenTelemetry, the vendor-neutral observability standard, to collect traces from your applications. This section provides comprehensive guides for instrumenting applications in various programming languages.
-
-!!! info "Where does your telemetry get sent?"
-    Independently of which SDK you pick, you choose one of two shipping flows: the [**managed OTLP endpoint**](/docs/guide/managed-otlp-endpoint/) (directly to Sematext, fastest setup) or the [**Sematext Agent**](/docs/agents/sematext-agent/opentelemetry/) (local agent that also enables infrastructure monitoring). The SDK init code is the same in both flows — only the endpoint URL and auth headers differ.
+Sematext Tracing uses OpenTelemetry, the vendor-neutral observability standard, to collect traces from your applications. This section has a guide for each supported language. This page covers what is common to all of them: where the SDK sends data, the `service.name` attribute, and the environment variables every SDK reads.
 
 !!! tip "Using an AI coding agent?"
-    Load the [sematext-otel skill](/docs/guide/ai-powered-otel-onboarding/) into [Claude Code](https://docs.claude.com/en/docs/claude-code) (or any agent that can read a markdown URL) and it will walk you through both the agent-based flow described here and the managed-OTLP-endpoint alternative, producing the exact env-var block for your language and deployment.
-
-<div class="mdl-tabs__panel is-active" markdown>
-
-**Looking for working examples?** Check out our **[Sematext OpenTelemetry Onboarding Repository](https://github.com/sematext/sematext-otel-onboarding)** for complete, ready-to-run examples with auto and manual instrumentation for Baremetal, Docker, and Kubernetes environments.
-
-| Language | Framework | Examples |
-|----------|-----------|----------|
-| Java | Spring Boot | [java/](https://github.com/sematext/sematext-otel-onboarding/tree/main/java) |
-| Python | Flask | [python/](https://github.com/sematext/sematext-otel-onboarding/tree/main/python) |
-| Node.js | Express | [nodejs/](https://github.com/sematext/sematext-otel-onboarding/tree/main/nodejs) |
-| .NET | ASP.NET Core | [dotnet/](https://github.com/sematext/sematext-otel-onboarding/tree/main/dotnet) |
-| PHP | Laravel | [php/](https://github.com/sematext/sematext-otel-onboarding/tree/main/php) |
-
-</div>
+    Load the [sematext-otel skill](/docs/guide/ai-powered-otel-onboarding/) into [Claude Code](https://docs.claude.com/en/docs/claude-code) (or any agent that can read a markdown URL). It walks you through both shipping flows and produces the exact env-var block for your language and deployment.
 
 ## How It Works
 
+Your application runs an OpenTelemetry SDK, which exports traces over OTLP using one of two flows:
+
 ```
-Your Application → OpenTelemetry SDK → Sematext Agent → Sematext Cloud
+Managed OTLP endpoint:  Your Application → OpenTelemetry SDK → Sematext Cloud
+Sematext Agent:         Your Application → OpenTelemetry SDK → Sematext Agent → Sematext Cloud
 ```
 
-1. **Your Application**: Instrumented with OpenTelemetry SDK using one of two approaches:
+- [**Managed OTLP endpoint**](/docs/guide/managed-otlp-endpoint/): the SDK sends directly to Sematext. No agent to install. The fastest setup, and the flow the browser, Android and iOS guides use.
+- [**Sematext Agent**](/docs/agents/sematext-agent/opentelemetry/): the SDK sends to a local agent, which forwards to Sematext. Pick this if you already run the agent for infrastructure monitoring, or want tokens kept out of application config.
 
-    - **Auto-Instrumentation**: Automatic trace capture with zero or minimal code changes - only configuration needed
-    - **Manual Instrumentation**: Explicit code changes to create spans and add trace context
+The SDK setup is the same in both flows. Only the endpoint URLs and the auth headers differ (see [Configure the Exporter](#configure-the-exporter)).
 
-2. **OpenTelemetry SDK**: Captures traces from your application and sends them via OTLP protocol
+Each language supports two instrumentation approaches, and you can combine them:
 
-3. **Sematext Agent**: Receives traces via OTLP receiver and securely forwards them to Sematext Cloud
+- **Auto-instrumentation** (zero-code): an agent, a launcher or a build step instruments popular frameworks and libraries. Configuration only.
+- **Manual instrumentation**: you create spans and add attributes in code. Use it for business logic and for libraries auto-instrumentation does not cover.
 
-4. **Sematext Cloud**: Stores, analyzes, and visualizes your traces
+## service.name: The Key to Everything
 
-### Instrumentation Approaches
+`service.name` is the resource attribute Sematext Tracing organizes everything by. Each distinct value is one service:
 
-**Auto-Instrumentation** (Recommended for most use cases):
+- **Services list, Service Map and Trace Explorer** group, filter and connect spans by service name. Every node in the Service Map is one `service.name`.
+- **Correlation across signals**: the same `service.name` in traces, logs, metrics and [deployment events](/docs/events/correlation/#use-a-consistent-servicename) lets you pivot from a span to the rest of the service's telemetry. See [service.name: One Name, Every Signal](/docs/integration/opentelemetry-traces/#servicename-one-name-every-signal).
+- **Sematext Agent routing**: the agent picks the Tracing App token by matching `service.name` exactly (case-sensitive) against its configured services. A name that is not listed falls back to the `all-services` token group, then to the agent's default token. See [Service Name Matching](/docs/agents/sematext-agent/opentelemetry/#service-name-matching).
 
-- Zero to minimal code changes required
-- Automatic detection and instrumentation of popular frameworks and libraries
-- Only configuration changes needed (environment variables, agent setup)
-- Best for: Getting started quickly, standard application stacks
+Rules that follow from this:
 
-**Manual Instrumentation** (Advanced use cases):
+1. **Always set it.** Without it, SDKs report `unknown_service` (some append the process name, e.g. `unknown_service:java`), and all your services collapse into one.
+2. **One name per logical service, stable across deployments and environments.** Do not put the environment, version or host in the name (`checkout-prod`, `checkout-v2`): that splits one service into several nodes. Put those in `deployment.environment.name`, `service.version` and the host attributes the SDK adds.
+3. **Every instance of the same service uses the same name.** Replicas, pods and hosts are told apart by resource attributes, not by name.
+4. **Use the same name everywhere it appears**: in `OTEL_SERVICE_NAME` and in the agent's service list.
 
-- Explicit code changes to create custom spans
-- Fine-grained control over trace data and span attributes
-- Required for custom business logic tracing
-- Best for: Complex applications, custom frameworks, detailed business metrics
+Set it with `OTEL_SERVICE_NAME`. It takes precedence over a `service.name` key in `OTEL_RESOURCE_ATTRIBUTES`:
 
-> **Important**: The Sematext Agent with OTLP support is required for all SDK configurations. The agent acts as a local collector that receives traces from your application and securely forwards them to Sematext Cloud.
+```bash
+export OTEL_SERVICE_NAME=checkout
+export OTEL_RESOURCE_ATTRIBUTES=service.version=1.4.2,deployment.environment.name=production
+```
+
+There is no `OTEL_SERVICE_VERSION` variable in the OpenTelemetry specification: set `service.version` in `OTEL_RESOURCE_ATTRIBUTES`.
 
 ## Supported Languages
 
-### Auto-Instrumentation Recommended
+| Language | Zero-code option | Guide | Example app |
+|----------|------------------|-------|-------------|
+| Java (and Kotlin) | Java agent (`-javaagent`) | [Java](java.md) | [Spring Boot](https://github.com/sematext/sematext-otel-onboarding/tree/main/java) |
+| Python | `opentelemetry-instrument` | [Python](python.md) | [Flask](https://github.com/sematext/sematext-otel-onboarding/tree/main/python) |
+| Node.js | `@opentelemetry/auto-instrumentations-node/register` | [Node.js](nodejs.md) | [Express](https://github.com/sematext/sematext-otel-onboarding/tree/main/nodejs) |
+| .NET | OpenTelemetry .NET Automatic Instrumentation | [.NET](dotnet.md) | [ASP.NET Core](https://github.com/sematext/sematext-otel-onboarding/tree/main/dotnet) |
+| PHP | `ext-opentelemetry` plus per-framework packages | [PHP](php.md) | [Laravel](https://github.com/sematext/sematext-otel-onboarding/tree/main/php) |
+| Go | Compile-time (`otelc`) or eBPF (OBI) | [Go](go.md) | [Gin](https://github.com/sematext/sematext-otel-onboarding/tree/main/go) |
+| Ruby | None; `opentelemetry-instrumentation-all` enabled with a few lines (`c.use_all`) | [Ruby](ruby.md) | |
+| Browser JavaScript | `getWebAutoInstrumentations()` | [Browser JavaScript](javascript-browser.md) | [React + Express](https://github.com/sematext/sematext-otel-onboarding/tree/main/e2e/react-express) |
+| Android | OpenTelemetry Android agent | [Android](android.md) | |
+| iOS / Swift | None; instrumentation libraries (e.g. `URLSession`) enabled in code | [iOS/Swift](ios-swift.md) | |
 
-These languages have excellent auto-instrumentation support, making them ideal for getting started quickly. Manual instrumentation is also available for advanced use cases:
+Each guide lists the supported runtime versions, the install and run commands, and the libraries covered. Browser, Android and iOS apps ship to the managed OTLP endpoint.
 
-##### [Java](java.md)
-- Auto-instrumentation: Java agent with zero code changes
-- Frameworks: Spring Boot, Tomcat, Jetty, and more
-- Libraries: JDBC, HTTP clients, messaging systems
-- Kotlin Support: Full compatibility with Kotlin applications
-
-##### [Python](python.md)
-- Auto-instrumentation: One-command setup with `opentelemetry-instrument`
-- Frameworks: Django, Flask, FastAPI, Tornado
-- Libraries: SQLAlchemy, Redis, PostgreSQL, MySQL, requests
-- Async Support: Full async/await compatibility
-
-##### [Node.js](nodejs.md)
-- Auto-instrumentation: Automatic framework detection
-- Frameworks: Express, Koa, Fastify, HTTP/HTTPS
-- Libraries: MongoDB, PostgreSQL, Redis, HTTP clients
-- TypeScript: Full TypeScript support with type definitions
-
-##### [.NET](dotnet.md)
-- Auto-instrumentation: .NET automatic instrumentation
-- Frameworks: ASP.NET Core, console apps, worker services
-- Libraries: Entity Framework, HTTP clients, SQL Server
-- Platforms: .NET Core, .NET Framework, .NET 5+
-
-##### [Browser JavaScript](javascript-browser.md)
-- Auto-instrumentation: Automatic web instrumentation with `getWebAutoInstrumentations()`
-- Frameworks: React, Vue.js, Angular, vanilla JavaScript
-- TypeScript: First-class support — official `@types/*` packages and code samples in TypeScript throughout the guide
-- Features: User interaction tracking, API call tracing, fetch/XHR instrumentation
-- Deployment: Direct to the managed OTLP endpoint
-
-##### [Android](android.md)
-- Auto-instrumentation: OkHttp, Retrofit, Room database via OpenTelemetry Android agent
-- Languages: Java and Kotlin
-- Features: Activity lifecycle tracking, network requests, user interactions
-- Platform: Android 5.0+ (API level 21+)
-- Ships directly to the managed OTLP endpoint
-
-##### [PHP](php.md)
-- Auto-instrumentation: Requires the OpenTelemetry PHP extension (`ext-opentelemetry`) plus framework packages
-- Frameworks: Laravel, Symfony, Slim, vanilla PHP
-- Libraries: PDO, Guzzle HTTP, MySQL, Redis (via per-package instrumentations)
-- Platform: PHP 8.2+
-
-### Manual Instrumentation Focused
-
-These languages typically require manual instrumentation, though some limited auto-instrumentation may be available:
-
-##### [iOS/Swift](ios-swift.md)
-- Manual instrumentation: Swift SDK with explicit span creation
-- Frameworks: SwiftUI and UIKit support
-- Features: View lifecycle tracking, URLSession instrumentation, user interactions
-- Platform: iOS 13.0+, macOS 10.15+, tvOS 13.0+, watchOS 6.0+
-- Ships directly to the managed OTLP endpoint
-
-##### [Go](go.md)
-- Manual instrumentation: Easy-to-use instrumentation libraries
-- Frameworks: Gin, Echo, HTTP server/client
-- Libraries: SQL databases, Redis, gRPC
-- Performance: Minimal overhead with excellent performance
-
-##### [Ruby](ruby.md)
-- Framework Support: Rails, Sinatra with some auto-instrumentation
-- Libraries: ActiveRecord, Redis, HTTP clients, background jobs
-- Flexibility: Fine-grained control over span creation
+The examples come from the [Sematext OpenTelemetry Onboarding repository](https://github.com/sematext/sematext-otel-onboarding): runnable apps with auto and manual instrumentation for bare metal, Docker and Kubernetes. The React + Express example shows one distributed trace across the browser, the backend and a downstream service.
 
 ### Other Languages
 
-Don't see your language? OpenTelemetry supports many more languages:
+OpenTelemetry also has SDKs for [C++](https://opentelemetry.io/docs/languages/cpp/), [Erlang/Elixir](https://opentelemetry.io/docs/languages/erlang/), [Rust](https://opentelemetry.io/docs/languages/rust/) and others (see the [full list](https://opentelemetry.io/docs/languages/)). Any SDK that exports OTLP works with Sematext: configure it with the endpoints below, and contact [support@sematext.com](mailto:support@sematext.com) for guidance.
 
-- Rust: Growing ecosystem with basic instrumentation
-- C++: Core OpenTelemetry C++ SDK
-- Erlang/Elixir: Community-driven instrumentations
+## Configure the Exporter
 
-For languages not covered in detail, you can:
+All OpenTelemetry SDKs read the same environment variables. Use HTTP (`http/protobuf`) unless you have a reason to use gRPC.
 
-1. Use the [OpenTelemetry documentation](https://opentelemetry.io/docs/instrumentation/) for your language
-2. Configure OTLP export to `http://localhost:4338` (HTTP) or `http://localhost:4337` (gRPC)
-3. Contact [support@sematext.com](mailto:support@sematext.com) for guidance
-
-## Quick Setup Overview
-
-All SDK configurations follow a similar pattern:
-
-### 1. Install OpenTelemetry Dependencies
-Each language has its own package manager and dependencies:
+### Managed OTLP endpoint
 
 ```bash
-# Java
-wget opentelemetry-javaagent.jar
+export OTEL_SERVICE_NAME=checkout
+export OTEL_RESOURCE_ATTRIBUTES=service.version=1.4.2,deployment.environment.name=production
 
-# Python  
-pip install opentelemetry-distro[otlp]
-
-# Node.js
-npm install @opentelemetry/auto-instrumentations-node
-
-# Go
-go get go.opentelemetry.io/otel
-
-# .NET
-dotnet add package OpenTelemetry.Exporter.OpenTelemetryProtocol
-
-# Ruby
-gem install opentelemetry-sdk opentelemetry-exporter-otlp
-```
-
-### 2. Configure OTLP Export
-Point your application to the Sematext Agent:
-```bash
-export OTEL_SERVICE_NAME=your-service-name
-export OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4338
+# US region; for EU use https://otlp-receiver.eu.sematext.com
+export OTEL_EXPORTER_OTLP_ENDPOINT=https://otlp-receiver.sematext.com
 export OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
+export OTEL_EXPORTER_OTLP_TRACES_HEADERS=X-API-TOKEN=<tracing-app-token>
+
+# Traces only: turn off the signals you are not sending
+export OTEL_METRICS_EXPORTER=none
+export OTEL_LOGS_EXPORTER=none
 ```
 
-### 3. Run Your Application
-Execute with tracing enabled:
+To also send metrics and logs, add `OTEL_EXPORTER_OTLP_METRICS_HEADERS` and `OTEL_EXPORTER_OTLP_LOGS_HEADERS` with the Monitoring and Logs App tokens instead of the two `none` lines. See [Managed OTLP endpoint](/docs/guide/managed-otlp-endpoint/) for the gRPC endpoints, `Authorization: Bearer` headers and the full block.
+
+### Sematext Agent
+
+The agent runs one OTLP receiver per signal, each on its own port:
+
+| Signal | HTTP | gRPC |
+|--------|------|------|
+| Traces | 4338 | 4337 |
+| Metrics | 4318 | 4317 |
+| Logs | 4328 | 4327 |
+
+Because the ports differ, use the per-signal endpoint variables, each with its `/v1/<signal>` path. Do not use `OTEL_EXPORTER_OTLP_ENDPOINT` here: it sends every signal to one port, and the traces receiver rejects metrics and logs.
+
 ```bash
-# Java
-java -javaagent:opentelemetry-javaagent.jar -jar app.jar
+export OTEL_SERVICE_NAME=checkout
+export OTEL_RESOURCE_ATTRIBUTES=service.version=1.4.2,deployment.environment.name=production
 
-# Python
-opentelemetry-instrument python app.py
+export OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
+export OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=http://localhost:4338/v1/traces
 
-# Node.js  
-node -r ./tracing.js app.js
-
-# Others: varies by language
+# Traces only: turn off the signals you are not sending
+export OTEL_METRICS_EXPORTER=none
+export OTEL_LOGS_EXPORTER=none
 ```
 
-## Agent Requirement
+To also send metrics and logs through the agent, replace the two `none` lines with:
 
-**Critical**: All applications require the [Sematext Agent](/docs/agents/sematext-agent/opentelemetry/) to be running with OpenTelemetry support enabled.
-
-The agent provides:
-
-- OTLP Receiver: Accepts traces from your applications
-- Security: Secure communication to Sematext Cloud
-- Reliability: Buffering and retry logic
-- Performance: Local collection reduces application overhead
-
-## Example Applications
-
-Complete working examples for all supported languages are available in our public repository:
-
-**🔗 [Sematext OpenTelemetry Examples](https://github.com/sematext/sematext-otel-onboarding)**
-
-The repository includes:
-
-- Ready-to-run applications for each language
-- Configuration examples for different frameworks
-- Best practices and common patterns
-- Integration examples with databases, message queues, and HTTP clients
-
-## Common Configuration
-
-### OTLP Endpoints
-- HTTP (Recommended): `http://localhost:4338`
-- gRPC: `http://localhost:4337`
-- Protocol: `http/protobuf` for HTTP, `grpc` for gRPC
-
-### Service Configuration
 ```bash
-# Required
-export OTEL_SERVICE_NAME=your-service-name
-
-# Optional but recommended. There is no OTEL_SERVICE_VERSION variable:
-# set service.version here.
-export OTEL_RESOURCE_ATTRIBUTES=service.version=1.0.0,deployment.environment.name=production,team=backend
+export OTEL_EXPORTER_OTLP_METRICS_ENDPOINT=http://localhost:4318/v1/metrics
+export OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE=delta
+export OTEL_EXPORTER_OTLP_LOGS_ENDPOINT=http://localhost:4328/v1/logs
 ```
 
-### Sampling Configuration
-```bash
-# Sample all traces (development)
-export OTEL_TRACES_SAMPLER=always_on
+No token goes in the application config: the agent holds the tokens and routes by `service.name`. In Docker or Kubernetes, replace `localhost` with the agent's hostname or Service name.
 
-# Sample 10% of traces (production)
-export OTEL_TRACES_SAMPLER=traceidratio
+### Sampling
+
+The SDK default is `parentbased_always_on`: every trace is recorded, and services downstream follow the caller's decision. To keep a fraction of traces, keep the parent-based form so a trace is either complete or absent:
+
+```bash
+# Keep 10% of traces started by this service; follow the caller's decision otherwise
+export OTEL_TRACES_SAMPLER=parentbased_traceidratio
 export OTEL_TRACES_SAMPLER_ARG=0.1
 ```
 
-## Feature Comparison
-
-| Language | Auto-Instrumentation | Manual Spans | Async Support | Framework Coverage | Performance |
-|----------|---------------------|--------------|---------------|-------------------|-------------|
-| Java     | ✅ Excellent        | ✅ Full      | ✅ Yes        | ✅ Comprehensive  | ⚡ Excellent |
-| Python   | ✅ Excellent        | ✅ Full      | ✅ Yes        | ✅ Comprehensive  | ⚡ Good     |
-| Node.js  | ✅ Excellent        | ✅ Full      | ✅ Native     | ✅ Comprehensive  | ⚡ Excellent |
-| .NET     | ✅ Good             | ✅ Full      | ✅ Yes        | ✅ Good           | ⚡ Excellent |
-| PHP      | ✅ Good             | ✅ Full      | ✅ Partial    | ⚡ Good           | ⚡ Good     |
-| Go       | ⚠️ Manual          | ✅ Full      | ✅ Yes        | ⚡ Growing       | ⚡ Excellent |
-| Ruby     | ⚠️ Limited         | ✅ Full      | ✅ Partial    | ⚡ Good          | ⚡ Good     |
+Plain `traceidratio` ignores the caller's decision, so services with different ratios produce traces with missing spans. See [Sampling](/docs/tracing/sampling/) for strategies and cost trade-offs.
 
 ## Best Practices
 
-### Service Naming
-- Use descriptive, consistent names
-- Include environment: `api-prod`, `worker-staging`
-- Follow your organization's naming conventions
-
-### Sampling Strategy
-- Development: Use `always_on` for complete visibility
-- Production: Use `traceidratio` (typically 0.01-0.1)
-- High-traffic services: Lower sampling rates (0.001-0.01)
-
-### Resource Attributes
-Always include:
-```bash
-export OTEL_RESOURCE_ATTRIBUTES=\
-service.version=${VERSION},\
-deployment.environment.name=${ENVIRONMENT}
-```
-
-### Error Handling
-- Always record exceptions in spans
-- Set appropriate span status codes
-- Include relevant error context as attributes
+- **Name services once, well**: follow the [service.name rules](#servicename-the-key-to-everything).
+- **Set `service.version` and `deployment.environment.name`** on every service so you can compare releases and filter by environment.
+- **Record errors on spans**: record the exception and set the span status to error. Auto-instrumentation does this for the libraries it covers; do it yourself in manual spans.
+- **Start with auto-instrumentation**, then add manual spans for business operations it cannot see.
 
 ## Getting Help
 
-### Documentation
-- Language-specific guides in this section
-- [OpenTelemetry official documentation](https://opentelemetry.io/docs/)
-- [Sematext Agent OpenTelemetry setup](/docs/agents/sematext-agent/opentelemetry/)
-
-### Examples and Code
-- [Sematext OpenTelemetry Examples Repository](https://github.com/sematext/sematext-otel-onboarding)
-- Working applications for all supported languages
-- Docker Compose configurations
-- Production-ready examples
-
-### Support
-- Documentation Issues: Check the [Troubleshooting Guide](/docs/tracing/troubleshooting/)
-- Technical Support: Contact [support@sematext.com](mailto:support@sematext.com)
-- Community: OpenTelemetry community resources
+- [Troubleshooting Guide](/docs/tracing/troubleshooting/)
+- [OpenTelemetry documentation](https://opentelemetry.io/docs/)
+- [support@sematext.com](mailto:support@sematext.com)
 
 ## Next Steps
 
-1. Choose Your Language: Select your programming language from the list above
-2. Install Sematext Agent: Set up the [agent with OpenTelemetry support](/docs/agents/sematext-agent/opentelemetry/)
-3. Follow SDK Guide: Complete the language-specific instrumentation guide
-4. Explore Examples: Check out the [examples repository](https://github.com/sematext/sematext-otel-onboarding)
-5. View Your Traces: Start analyzing traces in [Sematext Cloud](/docs/tracing/reports/explorer/)
-
-The OpenTelemetry-based approach provides excellent performance, broad language support, and vendor-neutral instrumentation that works with any observability platform.
+1. Choose a flow: [managed OTLP endpoint](/docs/guide/managed-otlp-endpoint/) or [Sematext Agent](/docs/agents/sematext-agent/opentelemetry/).
+2. Follow the guide for your language from the [table above](#supported-languages).
+3. Look at your traces in the [Trace Explorer](/docs/tracing/reports/explorer/).

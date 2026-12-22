@@ -50,7 +50,7 @@ The agent exposes these default OTLP receiver ports, one pair per signal:
 
 For example, if your application code sets:
 ```javascript
-const resource = new Resource({
+const resource = resourceFromAttributes({
   'service.name': 'frontend',  // This must match your agent config
 });
 ```
@@ -302,7 +302,9 @@ services:
     image: your-app:latest
     environment:
       - OTEL_SERVICE_NAME=frontend
-      - OTEL_EXPORTER_OTLP_ENDPOINT=http://sematext-agent:4338
+      - OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=http://sematext-agent:4338/v1/traces
+      - OTEL_METRICS_EXPORTER=none
+      - OTEL_LOGS_EXPORTER=none
       - OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
     depends_on:
       - sematext-agent
@@ -645,11 +647,13 @@ Configure your OpenTelemetry SDK to send traces to the agent:
 ```bash
 # Required for traces
 export OTEL_SERVICE_NAME=your-service-name
-export OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4338
+export OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=http://localhost:4338/v1/traces
+export OTEL_METRICS_EXPORTER=none
+export OTEL_LOGS_EXPORTER=none
 export OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
 
-# Optional: Configure sampling
-export OTEL_TRACES_SAMPLER=traceidratio
+# Optional: keep 10% of traces, following the caller's sampling decision
+export OTEL_TRACES_SAMPLER=parentbased_traceidratio
 export OTEL_TRACES_SAMPLER_ARG=0.1
 ```
 

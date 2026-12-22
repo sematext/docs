@@ -132,12 +132,14 @@ tracer = config.initialize_tracer()
 New OpenTelemetry Setup:
 ```bash
 # Install OpenTelemetry packages
-pip install opentelemetry-distro[otlp]
+pip install "opentelemetry-distro[otlp]"
 opentelemetry-bootstrap -a install
 
 # Configure environment
 export OTEL_SERVICE_NAME=my-service
-export OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4338
+export OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=http://localhost:4338/v1/traces
+export OTEL_METRICS_EXPORTER=none
+export OTEL_LOGS_EXPORTER=none
 export OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
 
 # Run with auto-instrumentation
