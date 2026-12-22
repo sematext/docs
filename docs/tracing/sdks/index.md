@@ -13,8 +13,11 @@ Sematext Tracing uses OpenTelemetry, the vendor-neutral observability standard, 
 Your application runs an OpenTelemetry SDK, which exports traces over OTLP using one of two flows:
 
 ```
-Managed OTLP endpoint:  Your Application → OpenTelemetry SDK → Sematext Cloud
-Sematext Agent:         Your Application → OpenTelemetry SDK → Sematext Agent → Sematext Cloud
+Managed OTLP endpoint:  Your Application → OpenTelemetry SDK → Sematext
+```
+or
+````
+Sematext Agent:         Your Application → OpenTelemetry SDK → Sematext Agent → Sematext
 ```
 
 - [**Managed OTLP endpoint**](/docs/guide/managed-otlp-endpoint/): the SDK sends directly to Sematext. No agent to install. The fastest setup, and the flow the browser, Android and iOS guides use.
