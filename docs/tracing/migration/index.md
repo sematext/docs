@@ -282,7 +282,7 @@ set_global_textmap(propagator)
 ### Useful Resources
 
 - [OpenTelemetry Official Documentation](https://opentelemetry.io/docs/)
-- [Sematext Tracing Getting Started](/docs/tracing/getting-started/)
+- [Sematext Tracing quick start](/docs/tracing/#quick-start)
 - [Cost Optimization Strategies](/docs/tracing/cost-optimization/)
 - [Troubleshooting Guide](/docs/tracing/troubleshooting/)
 

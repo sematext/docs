@@ -202,6 +202,6 @@ Full stack trace showing:
 ## Related Documentation
 
 - [OpenTelemetry Traces](/docs/integration/opentelemetry-traces/)
-- [Getting Started with Tracing](/docs/tracing/getting-started/)
+- [Sematext Tracing quick start](/docs/tracing/#quick-start)
 - [OpenTelemetry SDK Configuration](/docs/tracing/sdks/)
 - [Troubleshooting Guide](/docs/tracing/troubleshooting/)

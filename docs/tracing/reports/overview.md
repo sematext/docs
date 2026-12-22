@@ -93,6 +93,6 @@ Compare performance before and after deployments and monitor error rates during 
 
 ## Related Documentation
 
-- [Getting Started with Tracing](/docs/tracing/getting-started/)
+- [Sematext Tracing quick start](/docs/tracing/#quick-start)
 - [OpenTelemetry SDK Configuration](/docs/tracing/sdks/)
 - [Agent Configuration](/docs/agents/sematext-agent/opentelemetry/)

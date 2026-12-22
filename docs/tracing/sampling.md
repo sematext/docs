@@ -324,6 +324,6 @@ Ensure important operations are being sampled:
 
 ## Related Documentation
 
-- [Getting Started with Tracing](/docs/tracing/getting-started/)
+- [Sematext Tracing quick start](/docs/tracing/#quick-start)
 - [OpenTelemetry SDKs](/docs/tracing/sdks/)
 - [Creating a Tracing App](/docs/tracing/create-tracing-app/)

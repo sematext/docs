@@ -455,7 +455,7 @@ If these troubleshooting steps don't resolve your issue:
 
 ## Related Documentation
 
-- [Getting Started with Tracing](/docs/tracing/getting-started/)
+- [Sematext Tracing quick start](/docs/tracing/#quick-start)
 - [OpenTelemetry SDKs](/docs/tracing/sdks/)
 - [Agent Configuration](/docs/agents/sematext-agent/opentelemetry/)
 - [Creating a Tracing App](/docs/tracing/create-tracing-app/)
