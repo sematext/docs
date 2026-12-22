@@ -66,6 +66,18 @@ While the details panel is open:
 
 **See Event Context** is not available from the Terminal View details panel. To see the logs before and after a log, switch the component to the Regular view and open the log there.
 
+## Keyboard shortcuts
+
+These shortcuts work while the details panel is open:
+
+| Key | Action |
+|-----|--------|
+| **↓** | Show the next log. Past the last loaded log, loads more logs. |
+| **↑** | Show the previous log. |
+| **Esc** | Close the details panel. |
+
+With the details panel closed, pressing **↑** or **↓** while the Terminal View has keyboard focus opens the first log.
+
 ## Correlate with charts
 
 Hovering over a line marks that log's time with a vertical line on the charts in the same report. This makes it easy to see where a log falls relative to spikes in log volume or metrics.
