@@ -90,7 +90,7 @@ With auto-instrumentation, this env block plus the SDK's auto-instrumentation ho
 
 ## Compression
 
-The managed OTLP receiver accepts `gzip` and `zstd` on the HTTP endpoint (set through the `Content-Encoding` header), and only `gzip` on the gRPC endpoint: a `zstd`-compressed gRPC export fails with `Decompressor is not installed for grpc-encoding "zstd"`. At low telemetry volume the savings don't matter much, but for high-volume shipping compression typically reduces payload size 5–10× — meaningful for both bandwidth and receiver throughput.
+The managed OTLP receiver accepts `gzip` and `zstd` on both endpoints: the HTTP endpoint reads the `Content-Encoding` header, and the gRPC endpoint reads the `grpc-encoding` header the exporter sends. At low telemetry volume the savings don't matter much, but for high-volume shipping compression typically reduces payload size 5–10× — meaningful for both bandwidth and receiver throughput.
 
 Enable via the standard OpenTelemetry env var:
 
@@ -100,7 +100,49 @@ export OTEL_EXPORTER_OTLP_COMPRESSION=gzip
 export OTEL_EXPORTER_OTLP_COMPRESSION=zstd
 ```
 
-`gzip` is supported by every OpenTelemetry SDK and is the safe default. `zstd` produces smaller payloads, but few SDKs ship it: the Go exporters support only `gzip`, and Java needs the separate `io.opentelemetry.contrib:opentelemetry-compressor-zstd` artifact on the classpath. Check your language SDK's documentation before picking it, and use it only with the HTTP endpoint.
+`gzip` is supported by every OpenTelemetry SDK and is the safe default. `zstd` produces smaller payloads, but few SDKs ship it: the Go exporters support only `gzip`, and Java needs the separate `io.opentelemetry.contrib:opentelemetry-compressor-zstd` artifact on the classpath. Check your language SDK's documentation before picking it.
+
+The OpenTelemetry Collector's `otlp` (gRPC) and `otlphttp` exporters send `gzip` by default. Set `compression: zstd` on the exporter to use `zstd` instead.
+
+## Request size limits
+
+| Endpoint | Limit | Applies to |
+|---|---|---|
+| HTTP | 20 MiB | The request body as sent, compressed or not |
+| HTTP | 64 MiB | The request body after decompression |
+| gRPC | 20 MiB | Each export message after decompression |
+| HTTP and gRPC, logs | 1 MiB | One log record, converted to the JSON document sent to your Logs App |
+
+A request over a size limit is answered with HTTP `413` or gRPC `RESOURCE_EXHAUSTED`, and the batch is lost: no exporter retries a `413`, and the SDKs that retry `RESOURCE_EXHAUSTED` (Java's gRPC exporter, for one) get the same answer again. A log record over 1 MiB is dropped on its own while the rest of the batch is stored, and the export still reports success.
+
+The SDKs' span and log record batch processors export at most 512 spans or log records per request by default, which stays far below these limits. Metric exports are not capped by count.
+
+### OpenTelemetry Collector batching
+
+Collector exporters can batch on their own with `sending_queue.batch`, which the Collector now recommends over the deprecated `batch` processor. Cap the serialized batch size below the 20 MiB limit:
+
+```yaml
+exporters:
+  otlphttp:
+    sending_queue:
+      batch:
+        sizer: bytes
+        min_size: 1048576   # 1 MiB
+        max_size: 16777216  # 16 MiB
+```
+
+On a Collector that predates exporter-level batching, the `batch` processor does the same job. Its `send_batch_size` (default 8192) is the count of spans, metric data points or log records that triggers a send, not a cap; with `send_batch_max_size` unset (the default) batches have no upper bound. Set both:
+
+```yaml
+processors:
+  batch:
+    send_batch_size: 8192
+    send_batch_max_size: 8192
+```
+
+If export errors still report the size limit, lower `max_size`, or with the `batch` processor lower both values, for example to `2048`.
+
+If a large logs export fails partway and the exporter retries it, records from the part that succeeded can be stored twice.
 
 ## Where to get the token
 
@@ -125,6 +167,8 @@ See the [Browser JavaScript SDK guide](/docs/tracing/sdks/javascript-browser/) f
 | `400` with `receiver rejected the payload` | The receiver doesn't accept the token for that signal: it belongs to the other region, to another App type (e.g. a Logs App token sent with traces), or it is not a valid token |
 | gRPC export fails with status `Not Found`, or `415` on HTTP | `OTEL_EXPORTER_OTLP_PROTOCOL` doesn't match the endpoint URL: `grpc` needs the `otlp-grpc-receiver` host, `http/protobuf` the `otlp-receiver` host |
 | Traces ship but metrics don't (or vice versa) | The signal-specific header isn't set, or the SDK doesn't export that signal by default; some language SDKs need a flag to turn on metrics |
+| `413` on HTTP, or gRPC `RESOURCE_EXHAUSTED` with `larger than max` | One export batch is over the [request size limit](#request-size-limits). Lower the batch size; with the OpenTelemetry Collector, set [`sending_queue.batch.max_size`](#opentelemetry-collector-batching), or `send_batch_max_size` on the `batch` processor |
+| `429` on HTTP with `Retry-After`, or gRPC `RESOURCE_EXHAUSTED` with `daily span limit reached` | The Tracing App's daily span limit is reached. Exports are rejected until 00:00 UTC |
 
 ## Related
 
