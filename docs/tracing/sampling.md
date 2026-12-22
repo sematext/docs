@@ -222,38 +222,25 @@ Delegating to `TraceIdRatioBasedSampler` instead of calling `Math.random()` keep
 
 ## Sampling Best Practices
 
-### Development Environment
-- Use `always_on` for complete visibility
-- No sampling during debugging
-- Enable all trace levels
+### Development and Staging
+- Little traffic, so `parentbased_always_on` (100%) usually fits
+- Test your production sampling configuration in staging before rolling it out
 
-### Staging Environment
-- Use moderate sampling (10-50%)
-- Test sampling configuration
-- Validate sampling decisions
-
-### Production Environment
-- Start with conservative sampling (1-10%)
-- Adjust based on:
-  - Traffic volume
-  - Cost constraints
-  - Performance impact
-- Monitor sampling effectiveness
-
-### High-Traffic Services
-- Very low sampling rates (0.1-1%)
-- Focus on error traces
-- Sample critical operations at higher rates
+### Production
+- Set the ratio on entry-point services (gateways, frontends). With `parentbased_*`, downstream services follow that decision, so their own ratio applies only to traces they start
+- Start from the table below, then adjust until your daily span volume fits your plan (see [Cost Optimization](/docs/tracing/cost-optimization/#step-4-sample-at-the-entry-point))
+- To keep every error or slow trace, add [tail sampling](#tail-sampling)
 
 ## Sampling Recommendations by Traffic
 
-| Requests/sec | Recommended Sampling | Rationale |
-|--------------|---------------------|-----------|
-| < 10 | 100% (always_on) | Capture everything |
-| 10-100 | 50-100% | High visibility needed |
-| 100-1,000 | 10-50% | Balance visibility and volume |
-| 1,000-10,000 | 1-10% | Reduce overhead |
-| > 10,000 | 0.1-1% | Minimize impact |
+Starting rates for production entry-point services:
+
+| Traffic at the entry point | Starting rate |
+|----------------------------|---------------|
+| Under ~10 requests/s | 100% |
+| ~10-100 requests/s | 10-50% |
+| ~100-1,000 requests/s | 1-10% |
+| Over ~1,000 requests/s | 0.1-1% |
 
 ## Head vs Tail Sampling
 
