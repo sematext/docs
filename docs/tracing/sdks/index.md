@@ -15,8 +15,10 @@ Your application runs an OpenTelemetry SDK, which exports traces over OTLP using
 ```
 Managed OTLP endpoint:  Your Application → OpenTelemetry SDK → Sematext
 ```
+
 or
-````
+
+```
 Sematext Agent:         Your Application → OpenTelemetry SDK → Sematext Agent → Sematext
 ```
 
