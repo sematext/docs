@@ -1,287 +1,174 @@
 title: Tracing Cost Optimization
-description: Strategies and techniques to optimize costs while maintaining observability in Sematext Tracing
+description: How Sematext Tracing is billed, and how to send fewer spans without losing the traces you need
 
 ## Tracing Cost Optimization
 
-Distributed tracing can generate significant data volumes, especially in high-traffic applications. This guide provides strategies to optimize your tracing costs while maintaining essential observability.
+Sematext Tracing bills by the number of **spans** you send. It does not bill by bytes or by trace size. That simplifies cost control: the only lever that changes your bill is how many spans reach Sematext. This guide shows where those spans come from, how to cut the ones you don't need, and how to put a hard cap on spending.
 
-> **Note:** Tracing costs are primarily driven by the volume of trace data ingested and stored. Any data you filter out during collection or reduce through sampling directly impacts your costs. Sampling must be configured in your applications - the Sematext Agent forwards all traces it receives.
+## How Tracing Is Billed
 
-## Sampling Strategies
+Each Tracing App is on a plan, and the plan sets three things:
 
-Sampling is the most effective way to reduce tracing costs while maintaining statistical significance. For detailed configuration instructions, see the [Sampling Configuration Guide](/docs/tracing/sampling/).
+- **Included spans per day.** Spans up to this volume are covered by the plan price.
+- **Retention.** How many days spans are kept. Every span in the App gets the same retention.
+- **Overage rate.** Spans above the included daily volume cost a price per million. Higher tiers have lower rates.
 
-### Head-Based Sampling (Recommended Start)
+Plans come in Basic, Standard and Pro tiers. Larger tiers include more spans per day and offer longer retention. See [sematext.com/pricing](https://sematext.com/pricing) for current volumes and prices. For higher volumes or a custom plan, contact [sales@sematext.com](mailto:sales@sematext.com).
 
-Sample traces at the application level before they're sent:
+Every App also has a **daily span limit**. Once an App reaches it, Sematext rejects further spans for the rest of the day, which also caps overage. More on this [below](#cap-spending-with-the-daily-limit).
 
-Production Environments:
+## Step 1: Find Out Where Your Spans Come From
 
-- High-traffic services: Keep 1-5% of traces (0.01-0.05 sampling rate)
-- Medium-traffic services: Keep 5-10% of traces (0.05-0.1 sampling rate)
-- Low-traffic services: Keep 10-50% of traces (0.1-0.5 sampling rate)
+Start with what you're paying for now:
 
-Development/Staging:
-- Use 100% sampling for complete visibility during testing
+- **App Settings → Usage** shows spans per day for the App, compared with your plan's included volume and the daily limit.
+- **[Traces Explorer](/docs/tracing/reports/explorer/)**, filtered by service, shows which services and endpoints produce the most traces.
 
+Spans per day work out roughly as:
 
-### Service-Specific Sampling
+```
+spans/day ≈ requests/day × spans per trace × sampling rate
+```
 
-Apply different sampling rates based on service importance:
+So there are three things to reduce: requests you trace but don't need, spans per trace, and the sampling rate. Work through them in that order. The first two cost you no visibility you care about.
 
-Critical Services (Higher Sampling):
+## Step 2: Stop Tracing Requests Nobody Looks At
 
-- Payment processing: 50-100%
-- Authentication: 20-50%
-- Core APIs: 10-20%
+Health checks, readiness and liveness probes, metrics scrapes and static assets often make up a large share of requests. They rarely make up a useful share of traces. A Kubernetes probe hitting every pod every 10 seconds adds up to thousands of traces per pod per day.
 
-Support Services (Lower Sampling):
-
-- Health checks: 0% (drop them in the sampler; see [Sample by Endpoint](/docs/tracing/sampling/#sample-by-endpoint))
-- Static content: 0.1-1%
-- Internal utilities: 1-5%
-
-## Attribute and Data Optimization
-
-### Remove Unnecessary Attributes
-
-Filter out attributes that don't provide actionable insights:
-
-High-Volume, Low-Value Attributes:
-
-- Large request/response bodies
-- Detailed stack traces for successful operations
-- Verbose debug information
-- Redundant metadata
-
-OpenTelemetry Attribute Filtering:
+Most OpenTelemetry HTTP instrumentations can ignore requests by path. In Node.js, for example:
 
 ```javascript
-// Example: Filter out large attributes
-const span = tracer.startSpan('operation');
-// Don't add large request bodies
-// span.setAttributes({ 'http.request.body': largeBody }); // Avoid this
+const { HttpInstrumentation } = require('@opentelemetry/instrumentation-http');
 
-// Instead, add size or summary information
-span.setAttributes({ 
-  'http.request.size': largeBody.length,
-  'http.request.type': 'json'
+new HttpInstrumentation({
+  ignoreIncomingRequestHook: (req) =>
+    ['/health', '/ready', '/metrics'].includes(req.url),
 });
 ```
 
-### Optimize Span Names and Operations
+Check your language's HTTP or framework instrumentation for the equivalent option. You can also do this in a custom sampler: see [Sampling](/docs/tracing/sampling/). For uptime checks on these endpoints, [Synthetic Monitoring](/docs/synthetics/) is the better tool.
 
-Use consistent, concise span names:
+## Step 3: Trim Spans per Trace
 
-Good Examples:
-- `GET /api/users/{id}`
-- `database.query`
-- `payment.process`
+Auto-instrumentation creates spans for everything it can see. Some of them are noise: a span for every DNS lookup, every file read, or every Redis command in a tight loop. Turning off instrumentations you don't need cuts spans from **every** trace:
 
-Avoid:
-- `GET /api/users/12345` (high cardinality)
-- `Very long descriptive operation name with lots of details`
-- Dynamic span names with timestamps or IDs
+| Language | How to disable an instrumentation |
+|----------|-----------------------------------|
+| Java agent | `-Dotel.instrumentation.<name>.enabled=false` |
+| Node.js | `OTEL_NODE_DISABLED_INSTRUMENTATIONS=fs,dns,net` |
+| Python | `OTEL_PYTHON_DISABLED_INSTRUMENTATIONS=redis,sqlite3` |
 
-## Infrastructure and Agent Optimization
+If you create spans by hand, don't wrap tiny functions that run many times per request. Add an attribute or a span event to the parent span instead.
 
-### Agent Configuration
+## Step 4: Sample at the Entry Point
 
-For agent-specific optimizations, see the [Agent OpenTelemetry Configuration](/docs/agents/sematext-agent/opentelemetry/) guide.
+Once the noise is gone, sampling reduces what's left. Configure it in the OpenTelemetry SDK of each application. The Sematext Agent forwards every span it receives and does not sample.
 
-## Service and Environment Strategies
+The recommended setting is parent-based, ratio sampling:
 
-### Environment Separation
+```bash
+export OTEL_TRACES_SAMPLER=parentbased_traceidratio
+export OTEL_TRACES_SAMPLER_ARG=0.1   # keep 10% of traces
+```
 
-Production:
+With `parentbased_*`, only the service that **starts** a trace (usually your gateway or frontend) makes the sampling decision. Every downstream service follows it, so traces stay complete instead of having missing pieces.
 
-- Lower sampling rates (1-10%)
-- Focus on error and performance traces
-- Longer retention for critical paths
+This means you can't sample a downstream service like payments at 50% while the gateway in front of it samples at 1%. Payments only sees the 1% of traces the gateway kept. Set per-service rates on your **entry-point** services. That is where sampling saves money.
 
-Staging:
+Reasonable starting points for production entry points:
 
-- Medium sampling rates (10-50%)
-- Comprehensive error tracking
-- Shorter retention periods
+| Traffic at the entry point | Starting rate |
+|----------------------------|---------------|
+| Under ~10 requests/s | 100% |
+| ~10–100 requests/s | 10–50% |
+| ~100–1,000 requests/s | 1–10% |
+| Over ~1,000 requests/s | 0.1–1% |
 
-Development:
+Then adjust with the formula from Step 1 until your daily volume fits your plan. Development and staging usually have little traffic and can run at 100%.
 
-- Higher sampling rates or 100% sampling
-- Full attribute collection for debugging
-- Shortest retention periods
+### Keeping Every Error Trace
 
-### Service Prioritization
+Head sampling decides when a trace **starts**, before anyone knows whether it will fail or be slow. A sampler cannot "always keep errors". At 1%, you keep about 1% of your error traces too.
 
-Tier 1 (Business Critical):
+If you need every error and every slow trace, use **tail sampling**:
 
-- Customer-facing APIs
-- Payment processing
-- Authentication services
-- Sampling: Keep 10-50% of traces
+1. Run an [OpenTelemetry Collector](https://opentelemetry.io/docs/collector/) with the `tail_sampling` processor between your applications and Sematext.
+2. Send it 100% of traces.
 
-Tier 2 (Important):
+The Collector waits for each trace to finish, then decides what to keep:
 
-- Internal APIs
-- Data processing
-- Integration services
-- Sampling: Keep 5-20% of traces
+```yaml
+processors:
+  tail_sampling:
+    decision_wait: 10s
+    policies:
+      - name: errors
+        type: status_code
+        status_code: { status_codes: [ERROR] }
+      - name: slow
+        type: latency
+        latency: { threshold_ms: 1000 }
+      - name: baseline
+        type: probabilistic
+        probabilistic: { sampling_percentage: 5 }
+```
 
-Tier 3 (Supporting):
+A trace is kept if any policy matches. This keeps every error and every slow trace, plus 5% of everything else. Tail sampling needs all spans of a trace to reach the same Collector instance. If you run more than one, put a `loadbalancing` exporter by trace ID in front of them.
 
-- Health checks
-- Metrics collection
-- Background tasks
-- Sampling: Keep 1-5% of traces, and drop health checks
+### What Sampling Does to Your Charts
 
-## Retention and Plan Optimization
+Sematext builds request counts, throughput and error counts from the spans it receives. It does not scale them back up by your sampling rate. At 10% sampling:
 
-### Data Retention Strategy
+- **Request and error counts** show about 10% of the real numbers.
+- **Error rates and latency percentiles** remain good estimates, because they are ratios and distributions taken from a random sample.
 
-Short-Term (1-7 days):
+Keep this in mind when you set count-based [alerts](/docs/tracing/alerts/creating-alerts/), and when you compare services sampled at different rates. With tail sampling, errors are over-represented on purpose, so error *rates* will look higher than they really are.
 
-- High-volume, low-priority traces
-- Development environment traces
-- Automated testing traces
+## Step 5: Cap Spending with the Daily Limit
 
-Medium-Term (7-30 days):
+Even with sampling in place, a deploy that turns on debug instrumentation or a traffic spike can multiply your span volume. The **daily span limit** is a safety net. Set it in **App Settings → Usage**.
 
-- Production error traces
-- Performance baseline traces
-- Critical business flows
+- By default it's twice your plan's included daily spans, up to the tier's maximum.
+- You can lower it as far as the included daily volume, which means no overage at all. You can also raise it up to the tier maximum.
+- Sematext notifies you when an App reaches 90% of its limit.
+- Once the limit is reached, Sematext rejects spans for the rest of the day (HTTP 429), and you lose that data.
 
-Long-Term (30+ days):
+Set the limit high enough to absorb normal peaks, and treat the 90% notification as a signal to look for what changed. You can also [alert](/docs/tracing/alerts/creating-alerts/) on span count to catch growth earlier.
 
-- Compliance-required traces
-- Security audit trails
-- Business intelligence traces
+## Step 6: Match Plan and Retention to Each Environment
 
-### Plan Selection
+Retention and the daily limit belong to the **App**, not to individual services or traces. You can't keep production traces for 30 days and staging traces for 1 day in the same App. To give environments different retention, limits and plans, send each one to its own Tracing App:
 
-Choose the right Sematext plan based on your needs:
+- **Production**: the retention you need for investigations and comparisons, sized for your sampled volume.
+- **Staging / development**: a small plan with short retention, often fine at 100% sampling.
 
-Basic Plan:
+Point each environment's exporter at a different App token. If you use the Sematext Agent, its `token-groups` setting can route services to different Apps.
 
-- Small applications
-- Low to medium traffic
-- Basic retention needs
+## What Doesn't Change Your Bill
 
-Standard Plan:
-
-- Growing applications
-- Medium to high traffic
-- Enhanced analytics needs
-
-Pro Plan:
-
-- Large-scale applications
-- Enterprise requirements
-- Advanced analytics and longer retention
-
-See detailed features and pricing at [sematext.com/pricing](https://sematext.com/pricing)
-
-## Monitoring and Alerting Cost Impact
-
-### Cost-Aware Alerting
-
-Set up alerts that balance coverage with cost:
-
-High-Value Alerts (Always Monitor):
-
-- Error rate spikes
-- Critical service failures
-- SLA violations
-
-Medium-Value Alerts (Sampled Monitoring):
-
-- Performance degradation
-- Unusual traffic patterns
-- Service dependencies
-
-### Cost Monitoring
-
-Track Key Metrics:
-
-- Daily trace volume by service
-- Sampling effectiveness
-- Storage utilization
-- Plan usage trends
-
-Cost Optimization Alerts:
-
-- Alert when trace volume increases unexpectedly
-- Monitor sampling rate effectiveness
-- Track storage growth trends
-
-## Implementation Checklist
-
-### Phase 1: Assessment
-- [ ] Analyze current trace volume by service
-- [ ] Identify high-volume, low-value traces
-- [ ] Evaluate service criticality tiers
-- [ ] Review current sampling configuration
-
-### Phase 2: Quick Wins
-- [ ] Implement basic sampling (5-10% for high-traffic services)
-- [ ] Remove unnecessary attributes from spans
-- [ ] Consider filtering static content traces (keep health checks for error detection)
-- [ ] Optimize span naming conventions
-
-### Phase 3: Advanced Optimization
-- [ ] Set up service-specific sampling rates
-- [ ] Configure attribute filtering rules
-- [ ] Optimize retention policies
-
-### Phase 4: Monitoring and Tuning
-- [ ] Set up cost monitoring dashboards
-- [ ] Implement cost-aware alerting
-- [ ] Regular review and adjustment of sampling rates
-- [ ] Monitor for sampling bias in critical paths
-
-## Best Practices
-
-### Sampling Best Practices
-- Start conservative: Begin with lower sampling rates and increase as needed
-- Preserve errors: Head sampling decides before an error happens, so keeping every error trace needs [tail sampling](/docs/tracing/sampling/#tail-sampling) in an OpenTelemetry Collector
-- Monitor bias: Ensure sampling doesn't hide important patterns
-- Service correlation: Use `parentbased_traceidratio` so services with different rates still produce complete traces
-
-### Attribute Management
-- Business value: Only collect attributes that provide actionable insights
-- Cardinality control: Avoid high-cardinality attributes (user IDs, timestamps)
-- Size limits: Set reasonable limits on attribute value sizes
-- Sensitive data: Never include secrets, passwords, or PII in traces
-
-### Regular Reviews
-- Monthly: Review trace volumes and costs
-- Quarterly: Adjust sampling rates based on traffic patterns
-- Annually: Evaluate plan needs and retention requirements
-
-## Troubleshooting Cost Issues
-
-### High Costs Checklist
-1. Check sampling rates - Are they too high for your traffic volume?
-2. Review service distribution - Are non-critical services generating most traces?
-3. Analyze trace sizes - Are spans containing unnecessary large attributes?
-4. Examine retention - Are you storing traces longer than needed?
-5. Service proliferation - Are test or temporary services generating traces?
-
-### Common Cost Drivers
-- No sampling in production environments
-- Health check traces not filtered out
-- Large request/response bodies in span attributes
-- High-cardinality span names (with IDs or timestamps)
-- Development traces not properly separated
-
-## Next Steps
-
-- [Set Up Performance Alerts](/docs/tracing/alerts/creating-alerts/)
-- [Monitor Trace Volume](/docs/tracing/reports/overview/)
-- [Optimize Agent Configuration](/docs/agents/sematext-agent/opentelemetry/)
+Since billing counts spans, some common advice doesn't apply here:
+
+- **Large attributes don't cost more**, but they can hit [limits](/docs/tracing/tracing-limits/). Sematext drops (it does not truncate) attribute values longer than 4,096 characters and attributes beyond 64 per span. To have the SDK truncate instead, set `OTEL_ATTRIBUTE_VALUE_LENGTH_LIMIT=4096` and `OTEL_SPAN_ATTRIBUTE_COUNT_LIMIT=64`.
+- **Span name cardinality doesn't cost more**, but it makes traces hard to group and search. Follow the OpenTelemetry naming conventions: `GET /api/users/{id}` (HTTP method plus route template), not `GET /api/users/12345`.
+
+Never put secrets, passwords or personal data in span attributes or names, whatever the cost.
+
+## Checklist
+
+- [ ] Check spans per day in **App Settings → Usage** and find the top services in Traces Explorer
+- [ ] Stop tracing health checks, probes, metrics scrapes and static assets
+- [ ] Disable instrumentations that create spans you never look at
+- [ ] Set `parentbased_traceidratio` sampling on entry-point services
+- [ ] If you must keep every error or slow trace, add a Collector with tail sampling
+- [ ] Adjust count-based alerts for your sampling rate
+- [ ] Set a daily span limit that covers normal peaks
+- [ ] Use separate Tracing Apps for production and non-production
 
 ## Related Documentation
 
-- [Sampling Configuration Guide](/docs/tracing/sampling/)
+- [Sampling Configuration](/docs/tracing/sampling/)
+- [Trace Data Limits](/docs/tracing/tracing-limits/)
 - [OpenTelemetry SDKs](/docs/tracing/sdks/)
-- [Tracing Reports](/docs/tracing/reports/overview/)
-- [Agent Troubleshooting](/docs/agents/sematext-agent/agent-troubleshooting/)
+- [Tracing Alerts](/docs/tracing/alerts/creating-alerts/)
+- [Sematext Agent OpenTelemetry Configuration](/docs/agents/sematext-agent/opentelemetry/)
