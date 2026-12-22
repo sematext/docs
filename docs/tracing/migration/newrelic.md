@@ -305,19 +305,21 @@ function processOrder(orderId, callback) {
 New OpenTelemetry Setup:
 ```javascript
 // Install packages
-// npm install @opentelemetry/auto-instrumentations-node @opentelemetry/sdk-node
+// npm install @opentelemetry/sdk-node @opentelemetry/auto-instrumentations-node \
+//   @opentelemetry/resources @opentelemetry/semantic-conventions @opentelemetry/api
 
 // tracing.js
 const { NodeSDK } = require('@opentelemetry/sdk-node');
 const { getNodeAutoInstrumentations } = require('@opentelemetry/auto-instrumentations-node');
-const { Resource } = require('@opentelemetry/resources');
-const { SemanticResourceAttributes } = require('@opentelemetry/semantic-conventions');
+const { resourceFromAttributes } = require('@opentelemetry/resources');
+const { ATTR_SERVICE_NAME, ATTR_SERVICE_VERSION } = require('@opentelemetry/semantic-conventions');
 
 const sdk = new NodeSDK({
-  resource: new Resource({
-    [SemanticResourceAttributes.SERVICE_NAME]: 'My Node App',
-    [SemanticResourceAttributes.SERVICE_VERSION]: '1.0',
-    environment: 'production'
+  // Fallback identity. OTEL_SERVICE_NAME and OTEL_RESOURCE_ATTRIBUTES win.
+  resource: resourceFromAttributes({
+    [ATTR_SERVICE_NAME]: 'My Node App',
+    [ATTR_SERVICE_VERSION]: '1.0',
+    'deployment.environment.name': 'production',
   }),
   instrumentations: [getNodeAutoInstrumentations()],
 });
@@ -325,7 +327,7 @@ const sdk = new NodeSDK({
 sdk.start();
 
 // Custom instrumentation
-const { trace } = require('@opentelemetry/api');
+const { context, trace } = require('@opentelemetry/api');
 const tracer = trace.getTracer('order-processor');
 
 function processOrder(orderId, callback) {
@@ -336,7 +338,7 @@ function processOrder(orderId, callback) {
     });
     
     // Create child span for database operations
-    const dbSpan = tracer.startSpan('database-query', { parent: span });
+    const dbSpan = tracer.startSpan('database-query', undefined, trace.setSpan(context.active(), span));
     
     // Database operations
     dbSpan.end();

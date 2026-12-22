@@ -218,19 +218,21 @@ Current Dynatrace Setup:
 New OpenTelemetry Setup:
 ```javascript
 // Install packages
-// npm install @opentelemetry/auto-instrumentations-node @opentelemetry/sdk-node
+// npm install @opentelemetry/sdk-node @opentelemetry/auto-instrumentations-node \
+//   @opentelemetry/resources @opentelemetry/semantic-conventions @opentelemetry/api
 
 // tracing.js - Initialize before application
 const { NodeSDK } = require('@opentelemetry/sdk-node');
 const { getNodeAutoInstrumentations } = require('@opentelemetry/auto-instrumentations-node');
-const { Resource } = require('@opentelemetry/resources');
-const { SemanticResourceAttributes } = require('@opentelemetry/semantic-conventions');
+const { resourceFromAttributes } = require('@opentelemetry/resources');
+const { ATTR_SERVICE_NAME, ATTR_SERVICE_VERSION } = require('@opentelemetry/semantic-conventions');
 
 const sdk = new NodeSDK({
-  resource: new Resource({
-    [SemanticResourceAttributes.SERVICE_NAME]: 'my-node-service',
-    [SemanticResourceAttributes.SERVICE_VERSION]: '1.0.0',
-    [SemanticResourceAttributes.DEPLOYMENT_ENVIRONMENT]: 'production'
+  // Fallback identity. OTEL_SERVICE_NAME and OTEL_RESOURCE_ATTRIBUTES win.
+  resource: resourceFromAttributes({
+    [ATTR_SERVICE_NAME]: 'my-node-service',
+    [ATTR_SERVICE_VERSION]: '1.0.0',
+    'deployment.environment.name': 'production',
   }),
   instrumentations: [getNodeAutoInstrumentations()],
 });

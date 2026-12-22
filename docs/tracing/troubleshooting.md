@@ -75,9 +75,11 @@ The service name in your application must exactly match what's configured in the
 
 **Application:**
 ```javascript
-// Your app sets:
-const resource = new Resource({
-  'service.name': 'frontend'
+// Your app sets (or OTEL_SERVICE_NAME=frontend):
+const { resourceFromAttributes } = require('@opentelemetry/resources');
+
+const resource = resourceFromAttributes({
+  'service.name': 'frontend',
 });
 ```
 
