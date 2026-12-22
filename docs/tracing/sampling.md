@@ -41,48 +41,51 @@ Use when:
 - Temporarily disabling tracing
 - Feature flags for tracing control
 
-### Trace ID Ratio (Production)
+### Parent-Based Sampling (Default)
 
-Sample a percentage of traces randomly:
+Every OpenTelemetry SDK defaults to `parentbased_always_on`: a service that starts a trace records it, and a service that receives a request follows the caller's decision. Set it explicitly to override a different value elsewhere:
 
 ```bash
-# Sample 10% of traces
-export OTEL_TRACES_SAMPLER=traceidratio
+export OTEL_TRACES_SAMPLER=parentbased_always_on
+```
+
+`parentbased_always_off` drops every trace this service starts, while still recording requests whose caller sampled them.
+
+### Parent-Based Ratio (Production)
+
+Keep a fraction of the traces this service starts, and follow the caller's decision for the rest. A trace is then either complete or absent:
+
+```bash
+# Keep 10% of traces
+export OTEL_TRACES_SAMPLER=parentbased_traceidratio
 export OTEL_TRACES_SAMPLER_ARG=0.1
 
-# Sample 1% of traces
-export OTEL_TRACES_SAMPLER=traceidratio
+# Keep 1% of traces
+export OTEL_TRACES_SAMPLER=parentbased_traceidratio
 export OTEL_TRACES_SAMPLER_ARG=0.01
-
-# Sample 50% of traces
-export OTEL_TRACES_SAMPLER=traceidratio
-export OTEL_TRACES_SAMPLER_ARG=0.5
 ```
+
+`OTEL_TRACES_SAMPLER_ARG` is a ratio from `0` to `1`. Without it, the ratio is `1.0` (keep everything).
 
 Use when:
 
 - Production environments
 - High-traffic applications
-- Predictable sampling needed
+- Microservices, where every service must keep or drop the same traces
 
-### Parent-Based Sampling (Default)
+### Trace ID Ratio
 
-Respects the sampling decision from the parent span:
+`traceidratio` applies the ratio to every span, ignoring the caller's decision:
 
 ```bash
-export OTEL_TRACES_SAMPLER=parentbased_always_on
-# or
-export OTEL_TRACES_SAMPLER=parentbased_always_off
-# or
-export OTEL_TRACES_SAMPLER=parentbased_traceidratio
+export OTEL_TRACES_SAMPLER=traceidratio
 export OTEL_TRACES_SAMPLER_ARG=0.1
 ```
 
-Use when:
+The decision comes from the trace ID, so services with the same ratio agree. Services with different ratios do not, and produce traces with missing spans. Use `traceidratio` only for a single service, or when every service uses the same ratio. Otherwise use `parentbased_traceidratio`.
 
-- Microservices architectures
-- Maintaining trace continuity across services
-- Default behavior for most SDKs
+!!! note
+    OpenTelemetry is standardizing consistent probability sampling, which records the sampling threshold in the W3C `tracestate` header (`ot=th:...`) so services with different ratios still produce complete traces. The specification is in Development status. See [TraceState: Probability Sampling](https://opentelemetry.io/docs/specs/otel/trace/tracestate-probability-sampling/).
 
 ## SDK-Specific Configuration
 
@@ -90,12 +93,12 @@ Use when:
 
 ```bash
 # Via environment variables
-export OTEL_TRACES_SAMPLER=traceidratio
+export OTEL_TRACES_SAMPLER=parentbased_traceidratio
 export OTEL_TRACES_SAMPLER_ARG=0.1
 
 # Via system properties
 java -javaagent:opentelemetry-javaagent.jar \
-  -Dotel.traces.sampler=traceidratio \
+  -Dotel.traces.sampler=parentbased_traceidratio \
   -Dotel.traces.sampler.arg=0.1 \
   -jar your-app.jar
 ```
@@ -105,11 +108,11 @@ java -javaagent:opentelemetry-javaagent.jar \
 ```python
 from opentelemetry import trace
 from opentelemetry.sdk.trace import TracerProvider
-from opentelemetry.sdk.trace.sampling import TraceIdRatioBasedSampler
+from opentelemetry.sdk.trace.sampling import ParentBasedTraceIdRatio
 
-# Configure 10% sampling
+# Keep 10% of traces, follow the caller's decision otherwise
 tracer_provider = TracerProvider(
-    sampler=TraceIdRatioBasedSampler(0.1)
+    sampler=ParentBasedTraceIdRatio(0.1)
 )
 trace.set_tracer_provider(tracer_provider)
 ```
@@ -118,10 +121,14 @@ trace.set_tracer_provider(tracer_provider)
 
 ```javascript
 const { NodeSDK } = require('@opentelemetry/sdk-node');
-const { TraceIdRatioBasedSampler } = require('@opentelemetry/sdk-trace-base');
+const {
+  ParentBasedSampler,
+  TraceIdRatioBasedSampler,
+} = require('@opentelemetry/sdk-trace-base');
 
 const sdk = new NodeSDK({
-  sampler: new TraceIdRatioBasedSampler(0.1), // 10% sampling
+  // Keep 10% of traces, follow the caller's decision otherwise
+  sampler: new ParentBasedSampler({ root: new TraceIdRatioBasedSampler(0.1) }),
   // ... other configuration
 });
 ```
@@ -134,7 +141,8 @@ import (
 )
 
 tp := trace.NewTracerProvider(
-    trace.WithSampler(trace.TraceIDRatioBased(0.1)), // 10% sampling
+    // Keep 10% of traces, follow the caller's decision otherwise
+    trace.WithSampler(trace.ParentBased(trace.TraceIDRatioBased(0.1))),
     // ... other options
 )
 ```
@@ -146,7 +154,8 @@ using OpenTelemetry.Trace;
 
 builder.Services.AddOpenTelemetry()
     .WithTracing(tracing => tracing
-        .SetSampler(new TraceIdRatioBasedSampler(0.1)) // 10% sampling
+        // Keep 10% of traces, follow the caller's decision otherwise
+        .SetSampler(new ParentBasedSampler(new TraceIdRatioBasedSampler(0.1)))
         // ... other configuration
     );
 ```
@@ -158,64 +167,58 @@ require 'opentelemetry/sdk'
 
 OpenTelemetry::SDK.configure do |c|
   c.use_all
-  c.add_span_processor(
-    OpenTelemetry::SDK::Trace::Export::BatchSpanProcessor.new(
-      exporter,
-      sampler: OpenTelemetry::SDK::Trace::Samplers.trace_id_ratio_based(0.1) # 10% sampling
-    )
-  )
 end
+
+# Keep 10% of traces, follow the caller's decision otherwise
+samplers = OpenTelemetry::SDK::Trace::Samplers
+OpenTelemetry.tracer_provider.sampler =
+  samplers.parent_based(root: samplers.trace_id_ratio_based(0.1))
 ```
+
+The Ruby SDK also reads `OTEL_TRACES_SAMPLER` and `OTEL_TRACES_SAMPLER_ARG`, which need no code.
 
 ## Custom Sampling Logic
 
-You can implement custom sampling based on specific criteria:
+A custom sampler decides when a span starts, so it can use the span name, kind and the attributes the instrumentation sets at start (HTTP method, route, path). It cannot see the outcome: status, errors and duration are not known yet. To keep traces by outcome, use [tail sampling](#tail-sampling).
 
 ### Sample by Endpoint
 
-Sample different endpoints at different rates:
+Drop health checks, keep half of the critical endpoints, and 1% of everything else (Node.js):
 
 ```javascript
-// Node.js example
-class CustomSampler {
-  shouldSample(context, traceId, spanName, spanKind, attributes) {
-    // Sample 100% of /health checks
-    if (attributes['http.target'] === '/health') {
+const { NodeSDK } = require('@opentelemetry/sdk-node');
+const {
+  ParentBasedSampler,
+  TraceIdRatioBasedSampler,
+  SamplingDecision,
+} = require('@opentelemetry/sdk-trace-base');
+
+const critical = new TraceIdRatioBasedSampler(0.5);
+const everythingElse = new TraceIdRatioBasedSampler(0.01);
+
+class EndpointSampler {
+  shouldSample(context, traceId, spanName, spanKind, attributes, links) {
+    // Stable HTTP semantic conventions use url.path; older instrumentations set http.target
+    const path = attributes['url.path'] ?? attributes['http.target'] ?? '';
+    if (path === '/health') {
       return { decision: SamplingDecision.NOT_RECORD };
     }
-    
-    // Sample 50% of /api/critical endpoints
-    if (attributes['http.target']?.startsWith('/api/critical')) {
-      return { decision: Math.random() < 0.5 ? 
-        SamplingDecision.RECORD_AND_SAMPLED : 
-        SamplingDecision.NOT_RECORD };
-    }
-    
-    // Sample 1% of everything else
-    return { decision: Math.random() < 0.01 ? 
-      SamplingDecision.RECORD_AND_SAMPLED : 
-      SamplingDecision.NOT_RECORD };
+    const sampler = path.startsWith('/api/critical') ? critical : everythingElse;
+    return sampler.shouldSample(context, traceId, spanName, spanKind, attributes, links);
+  }
+
+  toString() {
+    return 'EndpointSampler';
   }
 }
+
+const sdk = new NodeSDK({
+  // Apply the endpoint rules only where a trace starts; follow the caller's decision otherwise
+  sampler: new ParentBasedSampler({ root: new EndpointSampler() }),
+});
 ```
 
-### Sample Errors at Higher Rate
-
-Always capture traces with errors:
-
-```python
-# Python example
-class ErrorAwareSampler(Sampler):
-    def should_sample(self, parent_context, trace_id, name, kind, attributes, links):
-        # Always sample if error attribute is present
-        if attributes and attributes.get("error", False):
-            return SamplingResult(Decision.RECORD_AND_SAMPLE)
-        
-        # Otherwise use 10% sampling
-        return TraceIdRatioBasedSampler(0.1).should_sample(
-            parent_context, trace_id, name, kind, attributes, links
-        )
-```
+Delegating to `TraceIdRatioBasedSampler` instead of calling `Math.random()` keeps the decision tied to the trace ID, so it is the same for every span of a trace.
 
 ## Sampling Best Practices
 
@@ -254,19 +257,63 @@ class ErrorAwareSampler(Sampler):
 
 ## Head vs Tail Sampling
 
-### Head Sampling (Current)
-- Decision made at trace start
-- Configured in your application
+### Head Sampling
+
+- Decision made when the trace starts
+- Configured in your application with the samplers above
 - Lower overhead
-- May miss interesting traces
+- Cannot keep a trace because it failed or was slow
 
-### Tail Sampling (Future)
-- Decision made after trace completion
-- Can sample based on trace characteristics
+### Tail Sampling
+
+- Decision made after the trace completes
+- Can keep every error trace and every slow trace, and a fraction of the rest
+- Runs in an [OpenTelemetry Collector](https://opentelemetry.io/docs/collector/) between your services and Sematext
 - Requires more infrastructure
-- Better for capturing anomalies
 
-*Note: Tail sampling support is planned for future releases.*
+Sematext Cloud stores the spans it receives and does not sample them. To use tail sampling, run the OpenTelemetry Collector (the contrib distribution includes the `tail_sampling` processor), set your services to `parentbased_always_on` so they send every trace to it, and export from the Collector to the [managed OTLP endpoint](/docs/guide/managed-otlp-endpoint/):
+
+```yaml
+receivers:
+  otlp:
+    protocols:
+      http:
+      grpc:
+
+processors:
+  tail_sampling:
+    decision_wait: 10s
+    policies:
+      # A trace is kept if any policy matches
+      - name: errors
+        type: status_code
+        status_code:
+          status_codes: [ERROR]
+      - name: slow
+        type: latency
+        latency:
+          threshold_ms: 1000
+      - name: baseline
+        type: probabilistic
+        probabilistic:
+          sampling_percentage: 10
+  batch:
+
+exporters:
+  otlphttp:
+    endpoint: https://otlp-receiver.sematext.com  # EU: https://otlp-receiver.eu.sematext.com
+    headers:
+      X-API-TOKEN: <your-tracing-app-token>
+
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [tail_sampling, batch]
+      exporters: [otlphttp]
+```
+
+Every span of a trace must reach the same Collector instance. With more than one instance, put a first tier of Collectors in front that uses the `loadbalancing` exporter with `routing_key: traceID`.
 
 ## Monitoring Sampling Effectiveness
 
