@@ -12,9 +12,11 @@ This guide helps you resolve common issues with Sematext Tracing, OpenTelemetry 
 === "Linux"
 
     ```bash
-    sudo systemctl status sematext-agent
+    sudo systemctl status spm-monitor-st-agent
     sudo journalctl -u spm-monitor-st-agent -f
     ```
+
+    Check `spm-monitor-st-agent`, not `sematext-agent`. The `sematext-agent` unit only starts and stops the agent services, so it reports `active (exited)` even when the agent itself is not running.
 
 === "Windows"
 
@@ -40,9 +42,11 @@ This guide helps you resolve common issues with Sematext Tracing, OpenTelemetry 
 === "Kubernetes"
 
     ```bash
-    kubectl get pods -n sematext | grep sematext-agent
-    kubectl logs -n sematext -l name=sematext-agent
+    kubectl get pods -n sematext -l app=sematext-agent
+    kubectl logs -n sematext -l app=sematext-agent
     ```
+
+    Replace `sematext` with the namespace you installed the agent in.
 
 ### Verify OTLP Configuration
 
@@ -55,11 +59,18 @@ This guide helps you resolve common issues with Sematext Tracing, OpenTelemetry 
 
 ```bash
 # Test HTTP endpoint
-curl -v http://localhost:4338/v1/traces
+curl -i -X POST http://localhost:4338/v1/traces \
+  -H "Content-Type: application/json" \
+  -d '{"resourceSpans":[]}'
 
-# Test gRPC endpoint (requires grpcurl)
-grpcurl -plaintext localhost:4337 list
+# Test gRPC port
+nc -zv localhost 4337
 ```
+
+The HTTP receiver accepts only `POST`. A `200` response means the receiver is up. A plain `curl http://localhost:4338/v1/traces` (a `GET`) returns `405 method not allowed`, which also shows the port is open. The gRPC receiver does not enable gRPC server reflection, so `grpcurl ... list` fails even when the receiver works; check that the port accepts connections instead.
+
+!!! note
+    On Linux, macOS and Windows hosts the default `otel.yml` binds the receivers to `127.0.0.1`, so only applications on the same host can reach them. To accept traces from containers or other hosts, change the `endpoint` values under `otel.traces.receiver` in `otel.yml` to `0.0.0.0:4337` and `0.0.0.0:4338`, then restart the agent.
 
 3. Verify environment variables:
 
@@ -71,7 +82,13 @@ echo $OTEL_EXPORTER_OTLP_PROTOCOL
 
 ### Service Name Mismatch
 
-The service name in your application must exactly match what's configured in the agent:
+The agent picks the token for each batch of spans from the `service.name` resource attribute, in this order:
+
+1. The token group the service is mapped to with `otel services add --service-names`. The name must match exactly, including case.
+2. The token group added with `otel services add --all-services`, which applies to every service without its own mapping.
+3. The agent's default traces token, if one is set.
+
+If traces from a service land in the wrong Tracing App, or nowhere, check that the name your application sends matches the mapping:
 
 **Application:**
 ```javascript
@@ -83,10 +100,17 @@ const resource = resourceFromAttributes({
 });
 ```
 
-**Agent must have:**
+**Agent:**
 ```bash
 sudo /opt/spm/spm-monitor/bin/st-agent otel services add \
   --service-names "frontend" \
+  --token-group "your-group"
+```
+
+To send every service to one token group instead:
+```bash
+sudo /opt/spm/spm-monitor/bin/st-agent otel services add \
+  --all-services \
   --token-group "your-group"
 ```
 
@@ -315,17 +339,24 @@ sudo /opt/spm/spm-monitor/bin/st-agent otel receivers set \
 1. Check network connectivity:
 
 ```bash
-# From application container
-ping sematext-agent
-telnet sematext-agent 4338
+# From the application container
+nc -zv sematext-agent 4338
 ```
 
-2. Verify service discovery (Kubernetes):
+2. Find the agent Service (Kubernetes). The Helm chart names the Service after the Helm release: release `sematext-agent` gives Service `sematext-agent`, release `st-agent` gives `st-agent-sematext-agent`.
 ```bash
-kubectl get svc -n sematext | grep sematext-agent
+kubectl get svc -A -l app=sematext-agent
 ```
 
-3. Check firewall rules and network policies
+3. Check that the OTLP traces ports are on the Service. The Helm chart adds ports 4337 and 4338 only when both `otel.enabled` and `otel.traces.enabled` are `true`; both default to `false`.
+```bash
+kubectl get svc -n sematext sematext-agent -o jsonpath='{.spec.ports[*].name}'
+# Expect otel-traces-grpc and otel-traces-http in the output
+```
+
+4. On a host or Docker install, check that the receivers listen on `0.0.0.0`, not `127.0.0.1` (see [Verify OTLP Configuration](#verify-otlp-configuration)).
+
+5. Check firewall rules and network policies
 
 ### Environment Variables Not Set
 
@@ -344,20 +375,24 @@ env:
 - name: OTEL_SERVICE_NAME
   value: "your-service"
 - name: OTEL_EXPORTER_OTLP_ENDPOINT
-  value: "http://sematext-agent-otlp.sematext:4338"
+  value: "http://sematext-agent.sematext.svc.cluster.local:4338"
+- name: OTEL_EXPORTER_OTLP_PROTOCOL
+  value: "http/protobuf"
 ```
+
+Use the Service name and namespace from `kubectl get svc -A -l app=sematext-agent`.
 
 ## Database Tracing
 
 ### SQL Query Visibility
 
-OpenTelemetry automatically handles SQL queries to protect sensitive data:
+How query text appears in traces depends on the instrumentation library:
 
-- Parameterized queries (e.g., `SELECT * FROM users WHERE id = ?`) are shown as-is
-- Non-parameterized queries have literal values replaced with `?` placeholders  
-- Query parameters are not captured by default for security reasons
+- Parameterized queries (e.g., `SELECT * FROM users WHERE id = ?`) are shown as written
+- Query parameter values are not captured by default
+- Some instrumentations replace literal values in non-parameterized queries with `?` placeholders (the Java agent does this by default). Others record the query text as sent, literals included. Check your language's instrumentation before sending queries with sensitive literals.
 
-Example of what you'll see in traces:
+Example with sanitization on:
 
 - Original query: `SELECT * FROM users WHERE email = 'john@example.com' AND status = 'active'`
 - In traces: `SELECT * FROM users WHERE email = ? AND status = ?`
@@ -407,14 +442,17 @@ To identify slow queries in traces:
 
 ### Database Span Attributes
 
-Common database attributes you'll see. Instrumentations that predate the stable database semantic conventions emit the older names in parentheses; Sematext reads both.
+Common database attributes you'll see:
 
-- `db.system.name` (`db.system`): Database type (postgresql, mysql, mongodb, redis)
-- `db.namespace` (`db.name`): Database/schema name
-- `db.query.text` (`db.statement`): SQL query with placeholders
-- `db.operation.name` (`db.operation`): Operation type
-- `server.address` (`net.peer.name`): Database host
-- `server.port` (`net.peer.port`): Database port
+- `db.system.name`: Database type (postgresql, mysql, mongodb, redis)
+- `db.namespace`: Database or schema name
+- `db.collection.name`: Table or collection name
+- `db.operation.name`: Operation type (SELECT, INSERT, findAndModify, etc.)
+- `db.query.text`: Query text
+- `db.query.summary`: Short summary of the query, such as `SELECT users`
+- `db.response.status_code`: Database error code, when the operation fails
+- `server.address`: Database host
+- `server.port`: Database port
 
 ## Common Error Messages
 
@@ -423,15 +461,14 @@ Common database attributes you'll see. Instrumentations that predate the stable 
 - Wrong endpoint URL
 - Firewall blocking connection
 
-### "Unauthorized" or "403 Forbidden"
-- Invalid or missing token
-- Token not configured for traces
-- Wrong token type (using logs token instead of traces token)
+### Traces accepted by the agent but missing in Sematext Cloud
 
-### "Service name not found"
-- Service not configured in agent
-- Typo in service name
-- Case sensitivity issue
+The agent's OTLP receiver does not check tokens, so your application never gets an authentication error from it. A missing or wrong token shows up in the agent log, when the agent sends traces to Sematext Cloud. Check for:
+
+- No token group mapped to the service, and no `--all-services` group or default traces token
+- Token group without a `traces` token (added with `--type logs` or `--type metrics` only)
+- Logs or monitoring token used as the traces token
+- Typo or case difference between `service.name` and the `--service-names` mapping
 
 ### "Deadline exceeded"
 - Network timeout
