@@ -413,11 +413,7 @@ New Relic Sampling:
 
 OpenTelemetry Sampling:
 ```bash
-# Fixed percentage sampling
-export OTEL_TRACES_SAMPLER=traceidratio
-export OTEL_TRACES_SAMPLER_ARG=0.1
-
-# Parent-based sampling (default)
+# Keep 10% of traces; services downstream follow the caller's decision
 export OTEL_TRACES_SAMPLER=parentbased_traceidratio
 export OTEL_TRACES_SAMPLER_ARG=0.1
 ```

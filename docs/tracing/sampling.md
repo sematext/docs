@@ -124,7 +124,7 @@ const { NodeSDK } = require('@opentelemetry/sdk-node');
 const {
   ParentBasedSampler,
   TraceIdRatioBasedSampler,
-} = require('@opentelemetry/sdk-trace-base');
+} = require('@opentelemetry/sdk-trace');
 
 const sdk = new NodeSDK({
   // Keep 10% of traces, follow the caller's decision otherwise
@@ -191,7 +191,7 @@ const {
   ParentBasedSampler,
   TraceIdRatioBasedSampler,
   SamplingDecision,
-} = require('@opentelemetry/sdk-trace-base');
+} = require('@opentelemetry/sdk-trace');
 
 const critical = new TraceIdRatioBasedSampler(0.5);
 const everythingElse = new TraceIdRatioBasedSampler(0.01);

@@ -115,7 +115,7 @@ java -javaagent:opentelemetry-javaagent.jar \
   -Dotel.service.name=my-service \
   -Dotel.exporter.otlp.endpoint=http://localhost:4338 \
   -Dotel.exporter.otlp.protocol=http/protobuf \
-  -Dotel.traces.sampler=traceidratio \
+  -Dotel.traces.sampler=parentbased_traceidratio \
   -Dotel.traces.sampler.arg=0.1 \
   -jar my-application.jar
 ```
@@ -127,7 +127,7 @@ Spring Boot Migration:
 <dependency>
     <groupId>io.opentelemetry.instrumentation</groupId>
     <artifactId>opentelemetry-spring-boot-starter</artifactId>
-    <version>1.32.0-alpha</version>
+    <version>2.34.0</version>
 </dependency>
 ```
 
@@ -141,8 +141,8 @@ otel:
       endpoint: http://localhost:4338
       protocol: http/protobuf
   traces:
-    sampler:
-      probability: 0.1
+    sampler: parentbased_traceidratio
+    sampler.arg: 0.1
 ```
 
 #### Python Applications
@@ -169,7 +169,7 @@ export OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=http://localhost:4338/v1/traces
 export OTEL_METRICS_EXPORTER=none
 export OTEL_LOGS_EXPORTER=none
 export OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
-export OTEL_TRACES_SAMPLER=traceidratio
+export OTEL_TRACES_SAMPLER=parentbased_traceidratio
 export OTEL_TRACES_SAMPLER_ARG=0.1
 
 # Run with auto-instrumentation
@@ -266,7 +266,7 @@ tp := trace.NewTracerProvider(
     trace.WithResource(resource.NewWithAttributes(
         semconv.ServiceNameKey.String("my-service"),
     )),
-    trace.WithSampler(trace.TraceIDRatioBased(0.1)),
+    trace.WithSampler(trace.ParentBased(trace.TraceIDRatioBased(0.1))),
 )
 
 otel.SetTracerProvider(tp)
@@ -289,14 +289,15 @@ zipkin.sampler.rate=10
 OpenTelemetry Sampling:
 ```bash
 # Probability sampling equivalent
-export OTEL_TRACES_SAMPLER=traceidratio
+export OTEL_TRACES_SAMPLER=parentbased_traceidratio
 export OTEL_TRACES_SAMPLER_ARG=0.1
 
 # Always sample (for development)
 export OTEL_TRACES_SAMPLER=always_on
 
-# Custom sampling in code
-sampler = TraceIdRatioBasedSampler(ratio=0.1)
+# Custom sampling in code (Python)
+from opentelemetry.sdk.trace.sampling import ParentBasedTraceIdRatio
+sampler = ParentBasedTraceIdRatio(0.1)
 ```
 
 #### Tag Migration
@@ -310,7 +311,7 @@ span.tag("error", "true");
 
 OpenTelemetry Attributes:
 ```java
-span.setAttribute("http.method", "GET");
+span.setAttribute("http.request.method", "GET");
 span.setAttribute("user.id", "12345");
 span.setStatus(StatusCode.ERROR, "Operation failed");
 ```

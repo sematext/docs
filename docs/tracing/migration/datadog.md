@@ -335,7 +335,7 @@ DD_TAGS=team:backend,owner:john
 ```bash
 OTEL_SERVICE_NAME=my-service
 OTEL_RESOURCE_ATTRIBUTES=deployment.environment.name=production,service.version=1.2.3,team=backend,owner=john
-OTEL_TRACES_SAMPLER=traceidratio
+OTEL_TRACES_SAMPLER=parentbased_traceidratio
 OTEL_TRACES_SAMPLER_ARG=0.1
 ```
 
@@ -350,7 +350,7 @@ OTEL_TRACES_SAMPLER_ARG=0.1
 **OpenTelemetry Sampling:**
 ```bash
 # Basic percentage sampling
-export OTEL_TRACES_SAMPLER=traceidratio
+export OTEL_TRACES_SAMPLER=parentbased_traceidratio
 export OTEL_TRACES_SAMPLER_ARG=0.1
 
 # Always sample (development)

@@ -37,7 +37,7 @@ Critical Services (Higher Sampling):
 
 Support Services (Lower Sampling):
 
-- Health checks: 100% (always sample - low volume, critical error detection)
+- Health checks: 0% (drop them in the sampler; see [Sample by Endpoint](/docs/tracing/sampling/#sample-by-endpoint))
 - Static content: 0.1-1%
 - Internal utilities: 1-5%
 
@@ -132,7 +132,7 @@ Tier 3 (Supporting):
 - Health checks
 - Metrics collection
 - Background tasks
-- Sampling: Keep 1-5% of traces (except health checks - keep 100%)
+- Sampling: Keep 1-5% of traces, and drop health checks
 
 ## Retention and Plan Optimization
 
@@ -242,9 +242,9 @@ Cost Optimization Alerts:
 
 ### Sampling Best Practices
 - Start conservative: Begin with lower sampling rates and increase as needed
-- Preserve errors: Always sample error traces at higher rates
+- Preserve errors: Head sampling decides before an error happens, so keeping every error trace needs [tail sampling](/docs/tracing/sampling/#tail-sampling) in an OpenTelemetry Collector
 - Monitor bias: Ensure sampling doesn't hide important patterns
-- Service correlation: Consider trace propagation when setting service-specific rates
+- Service correlation: Use `parentbased_traceidratio` so services with different rates still produce complete traces
 
 ### Attribute Management
 - Business value: Only collect attributes that provide actionable insights
