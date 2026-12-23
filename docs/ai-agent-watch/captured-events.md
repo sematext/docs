@@ -15,12 +15,12 @@ Every event carries, among others:
 
 ### LLM account fields
 
-When Sematext Agent identifies the account, an event can also include these fields:
+If an employee uses more than one AI account on the same machine, you can check which account they used for a particular event. When account information is available, the event includes two fields:
 
-- `llmAccountVendor` identifies the provider (`claude` or `chatgpt`).
-- `llmAccountId` contains the Claude organization ID or ChatGPT workspace ID.
+- `llmAccountVendor` tells you whether the employee used Claude (`claude`) or ChatGPT (`chatgpt`).
+- `llmAccountId` tells you which Claude organization or ChatGPT workspace they used.
 
-Use these fields to filter events already in Sematext Cloud through the AI Agent Watch API. To control which accounts the Agent sends data from, configure [LLM Accounts](llm-accounts.md).
+For example, to check whether a Claude Code event came from your company’s Claude organization, compare `llmAccountId` with the organization ID in [LLM Accounts](llm-accounts.md). A match means the employee used that organization.
 
 ## Event types
 
