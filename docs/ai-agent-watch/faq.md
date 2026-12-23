@@ -3,15 +3,15 @@ description: Common questions about LLM accounts, default restrictions, agent tr
 
 ## Can I exclude personal accounts from monitoring?
 
-Add your company's Claude organizations and ChatGPT workspaces in [LLM Accounts](llm-accounts.md). Each provider has its own list. If you add only a Claude organization, personal ChatGPT activity is still collected.
+Add only your company’s Claude organizations and ChatGPT workspaces to [LLM Accounts](llm-accounts.md). Once a provider’s list has an entry, the Agent stops sending activity it identifies as coming from other accounts outside that list. If you add only a Claude organization, the Agent still sends personal ChatGPT activity.
 
 ## Why do I still see activity without an account ID?
 
-The Agent still sends activity when it cannot identify the account. Some integrations, including OpenCode and pi on macOS and Windows, do not report an account ID. Check [platform support](platform-support.md#llm-account-filtering) for details.
+The Agent still sends activity when it cannot identify the account. Some integrations, including OpenCode and pi on macOS and Windows, do not report an account ID. Check [platform support](platform-support.md#excluding-personal-account-activity) for details.
 
 ## What happens if I remove the last account from a list?
 
-Filtering turns off for that provider. AI Agent Watch collects both work and personal activity for that provider again. The other provider's list stays unchanged.
+The Agent resumes sending both work and personal activity for that provider. The other provider’s list stays unchanged.
 
 ## Can I apply strict policies to every newly discovered agent?
 

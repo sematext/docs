@@ -1,17 +1,20 @@
 title: LLM Accounts
-description: Choose which Claude organizations and ChatGPT workspaces AI Agent Watch monitors across your Infra Apps
+description: Configure Sematext Agent to exclude activity from personal Claude and ChatGPT accounts before sending data to Sematext
 
-If employees use company and personal accounts on the same machine, you can limit monitoring to specific Claude organizations and ChatGPT workspaces. Open **AI Agent Watch → Settings → LLM Accounts** to see which accounts Sematext monitors.
+When employees use work and personal accounts on the same machine, you can keep personal activity from reaching Sematext. In **AI Agent Watch → Settings → LLM Accounts**, list only your company’s Claude organizations and ChatGPT workspaces.
 
 The lists apply to **all Infra Apps in your Sematext account**. Everyone can view them. Only account owners and admins can add or remove entries. Hosts need **Sematext Agent 4.13.0 or later**.
 
 ![LLM Accounts settings with both provider lists empty](/docs/images/aiam/llm-accounts.png)
 
-## How filtering works
+## How the Agent excludes personal activity
 
-Each provider has its own list. An empty list means the Agent sends both work and personal activity for that provider. Adding the first entry turns on filtering. When the Agent identifies an account for that provider, it sends activity only if the ID is on the list.
+Sematext Agent checks the account ID on the employee’s machine before sending activity to Sematext. Claude and ChatGPT have separate lists.
 
-**Activity from unidentified accounts is still collected.** Some integrations always send activity regardless of the lists. Check [platform support](platform-support.md#llm-account-filtering) before relying on filtering to exclude personal activity.
+- **Empty list:** The Agent sends both work and personal activity for that provider.
+- **One or more entries:** The Agent sends activity from listed accounts and skips activity it identifies as coming from any other account for that provider. This includes company accounts you leave off the list.
+
+**If the Agent can’t identify the account, it still sends the activity.** Some integrations always send activity regardless of the lists. Check [platform support](platform-support.md#excluding-personal-account-activity) to see which integrations can identify accounts.
 
 ## Add a company account
 
@@ -34,7 +37,7 @@ Each provider has its own list. An empty list means the Agent sends both work an
 
 In this example, **Acme Engineering** is the only listed Claude organization. The Agent excludes activity it identifies as belonging to another Claude organization. The ChatGPT list still says **Not set**, so the Agent continues to send activity from all ChatGPT workspaces.
 
-![Filtering enabled for Acme Engineering with ChatGPT workspaces left unfiltered](/docs/images/aiam/llm-filtering.png)
+![Acme Engineering listed as the only Claude organization and no ChatGPT workspaces listed](/docs/images/aiam/llm-filtering.png)
 
 To check which account the Agent identified for an event, look for the [LLM account fields](captured-events.md#llm-account-fields).
 
@@ -42,4 +45,4 @@ To check which account the Agent identified for an event, look for the [LLM acco
 
 Click the trash icon next to the organization or workspace. If other entries remain, the Agent excludes activity it identifies as belonging to the removed account.
 
-If you remove the **last entry**, Sematext asks you to confirm. Removing it turns off filtering for that provider and resumes collection from all its accounts, including personal ones.
+If you remove the **last entry**, Sematext asks you to confirm. The Agent then resumes sending activity from all accounts for that provider, including personal accounts.

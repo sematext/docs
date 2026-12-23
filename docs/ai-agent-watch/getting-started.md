@@ -11,7 +11,9 @@ If you don't already have an Infra App, [create one first](/docs/monitoring/infr
 
 Enabling AI Agent Watch adds default [PII categories](pii-categories.md), [alert rules](alert-rules.md), and [governance policies](governance/policies.md), and gives you access to built-in [activity and security reports](reports.md) and [cost tracking](cost-tracking/index.md). Governance policies are disabled by default; review and enable them when you’re ready to enforce restrictions.
 
-If employees use both company and personal accounts, configure [LLM Accounts](llm-accounts.md) before connecting their machines. By default, AI Agent Watch collects activity from both. Filtering requires [Sematext Agent](/docs/agents/sematext-agent/) **4.13.0 or later**.
+By default, AI Agent Watch collects both work and personal activity. To keep personal activity from reaching Sematext, add your company’s Claude organizations and ChatGPT workspaces to [LLM Accounts](llm-accounts.md) **before connecting employees’ machines**.
+
+For each provider you configure, [Sematext Agent](/docs/agents/sematext-agent/) **4.13.0 or later** checks the account ID on the machine. If the ID is missing from your list, the Agent skips that account’s activity. If the Agent can’t identify the account or the provider’s list is empty, it still sends the activity.
 
 ## Connect servers or workstations
 

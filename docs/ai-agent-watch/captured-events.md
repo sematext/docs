@@ -20,7 +20,7 @@ When Sematext Agent identifies the account, an event can also include these fiel
 - `llmAccountVendor` identifies the provider (`claude` or `chatgpt`).
 - `llmAccountId` contains the Claude organization ID or ChatGPT workspace ID.
 
-You can filter event queries in the AI Agent Watch API by these fields. To control which activity the Agent sends, configure [LLM Accounts](llm-accounts.md).
+Use these fields to filter events already in Sematext through the AI Agent Watch API. To prevent the Agent from sending activity from personal accounts it can identify, configure [LLM Accounts](llm-accounts.md).
 
 ## Event types
 

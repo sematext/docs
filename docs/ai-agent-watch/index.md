@@ -46,7 +46,7 @@ Follow [Getting Started](getting-started.md) to connect your servers or workstat
 
 - [Getting Started](getting-started.md) - connect servers and workstations
 - [Platform Support](platform-support.md) - supported platforms and capabilities
-- [LLM Accounts](llm-accounts.md) - choose which Claude organizations and ChatGPT workspaces to monitor
+- [LLM Accounts](llm-accounts.md) - exclude personal account activity before it reaches Sematext
 - [Reports](reports.md) - explore activity and investigate sessions
 - [Captured Events](captured-events.md) - available activity and platform coverage
 - [Governance](governance/index.md) - policies, enforcement, and requirements
