@@ -1,7 +1,7 @@
 title: Captured Events
 description: The event types AI Agent Watch records for each AI agent session and what each one contains
 
-Every action AI Agent Watch observes on a host is reported as an event. Events belong to a session (an `agent_session_started`/`agent_session_end` pair, identified by a session ID) and share a common set of fields, plus fields specific to that event type.
+AI Agent Watch reports activity as events. Events belong to a session (an `agent_session_started`/`agent_session_end` pair, identified by a session ID) and share a common set of fields, plus fields specific to that event type.
 
 ## Common fields
 
@@ -12,6 +12,15 @@ Every event carries, among others:
 - **Is trusted agent** - whether the agent that produced the event is [trusted](trusted-agents-hosts.md)
 - **Priority** and **risk score** - set by whichever [alert rule](alert-rules.md) matched the event, if any
 - **Matched rules** - which rule(s) matched, if any
+
+### LLM account fields
+
+When Sematext Agent identifies the account, an event can also include these fields:
+
+- `llmAccountVendor` identifies the provider (`claude` or `chatgpt`).
+- `llmAccountId` contains the Claude organization ID or ChatGPT workspace ID.
+
+You can filter event queries in the AI Agent Watch API by these fields. To control which activity the Agent sends, configure [LLM Accounts](llm-accounts.md).
 
 ## Event types
 

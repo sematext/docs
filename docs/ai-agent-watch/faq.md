@@ -1,5 +1,17 @@
 title: AI Agent Watch FAQ
-description: Common questions about default restrictions, agent trust, and governance exceptions
+description: Common questions about LLM accounts, default restrictions, agent trust, and governance exceptions
+
+## Can I exclude personal accounts from monitoring?
+
+Add your company's Claude organizations and ChatGPT workspaces in [LLM Accounts](llm-accounts.md). Each provider has its own list. If you add only a Claude organization, personal ChatGPT activity is still collected.
+
+## Why do I still see activity without an account ID?
+
+The Agent still sends activity when it cannot identify the account. Some integrations, including OpenCode and pi on macOS and Windows, do not report an account ID. Check [platform support](platform-support.md#llm-account-filtering) for details.
+
+## What happens if I remove the last account from a list?
+
+Filtering turns off for that provider. AI Agent Watch collects both work and personal activity for that provider again. The other provider's list stays unchanged.
 
 ## Can I apply strict policies to every newly discovered agent?
 

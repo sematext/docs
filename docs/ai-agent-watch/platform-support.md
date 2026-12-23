@@ -30,6 +30,17 @@ AI Agent Watch supports **Claude Code**, **Codex**, **OpenCode** and **pi** on t
 - **Governance and additional scanning:** The same setup adds hooks to Claude Code and Codex, a plugin to OpenCode and an extension to pi. Governance checks known tool calls before they run; it does not enforce policy on the underlying operating-system activity.
 - **Setup and verification:** Follow [macOS, Windows and WSL Setup](macos-windows.md) for the installer command, supported coding-agent versions, managed settings, and checks.
 
+## LLM account filtering
+
+With Sematext Agent **4.13.0 or later**, [LLM Accounts](llm-accounts.md) lets you filter activity by Claude organization or ChatGPT workspace. Coverage depends on how the Agent identifies the account.
+
+| Collection method | When the filter applies |
+|---|---|
+| Linux network monitoring | The Agent reads a ChatGPT workspace ID from a request or a Claude organization ID from an Anthropic API response. Claude organization detection requires an HTTP/1.1 response. |
+| Workstation telemetry on macOS, Windows and WSL | Claude Code reports the organization ID and Codex reports the workspace ID when available. OpenCode and pi activity is collected regardless of the lists. |
+
+If the Agent cannot identify the account, it still sends activity to Sematext.
+
 ## Capability comparison
 
 The macOS and Windows column applies to Claude Code, Codex, OpenCode and pi after completing their setup. Requirements for each platform are listed above.

@@ -11,6 +11,8 @@ If you don't already have an Infra App, [create one first](/docs/monitoring/infr
 
 Enabling AI Agent Watch adds default [PII categories](pii-categories.md), [alert rules](alert-rules.md), and [governance policies](governance/policies.md), and gives you access to built-in [activity and security reports](reports.md) and [cost tracking](cost-tracking/index.md). Governance policies are disabled by default; review and enable them when you’re ready to enforce restrictions.
 
+If employees use both company and personal accounts, configure [LLM Accounts](llm-accounts.md) before connecting their machines. By default, AI Agent Watch collects activity from both. Filtering applies across all Infra Apps in the Sematext account and requires Sematext Agent **4.13.0 or later**.
+
 ## Connect servers or workstations
 
 Install or upgrade [Sematext Agent](/docs/agents/sematext-agent/) on each machine with your [Infra App token](#find-your-infra-app-token). Workstations can run Linux, macOS, or Windows; choose the setup path by operating system. See [Platform Support](platform-support.md) for requirements and capability differences.
