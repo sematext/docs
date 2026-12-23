@@ -12,7 +12,7 @@ To exclude data from personal AI accounts, your hosts need **Sematext Agent 4.13
 Sematext Agent checks the account ID on the employee’s machine before sending activity to Sematext.
 
 - **Empty list:** The Agent sends data from all accounts for that provider, including personal accounts.
-- **One or more IDs:** When the Agent identifies the account, it sends data only if the ID is on the list. The Agent excludes data from all other identified accounts on the machine, so that data never reaches Sematext Cloud.
+- **One or more IDs:** When the Agent identifies the account, it sends data only if the ID is on the list. The Agent excludes AI Agent Watch activity from all other identified accounts on the machine.
 
 **If the Agent can’t identify the account, it still sends the activity.** Check [platform support](platform-support.md#excluding-personal-account-activity) to see which integrations can identify accounts.
 
