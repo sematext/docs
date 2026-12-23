@@ -1,7 +1,7 @@
 title: Captured Events
 description: The event types AI Agent Watch records for each AI agent session and what each one contains
 
-Every action AI Agent Watch observes on a host is reported as an event. Events belong to a session (an `agent_session_started`/`agent_session_end` pair, identified by a session ID) and share a common set of fields, plus fields specific to that event type.
+AI Agent Watch reports activity as events. Events belong to a session (an `agent_session_started`/`agent_session_end` pair, identified by a session ID) and share a common set of fields, plus fields specific to that event type.
 
 ## Common fields
 
@@ -12,6 +12,15 @@ Every event carries, among others:
 - **Is trusted agent** - whether the agent that produced the event is [trusted](trusted-agents-hosts.md)
 - **Priority** and **risk score** - set by whichever [alert rule](alert-rules.md) matched the event, if any
 - **Matched rules** - which rule(s) matched, if any
+
+### AI provider account fields
+
+If an employee uses more than one AI account on the same machine, you can check which account they used for a particular event. When account information is available, the event includes two fields:
+
+- `llmAccountVendor` tells you whether the employee used Claude (`claude`) or ChatGPT (`chatgpt`).
+- `llmAccountId` tells you which Claude organization or ChatGPT workspace they used.
+
+For example, to check whether a Claude Code event came from your company’s Claude organization, compare `llmAccountId` with the organization ID in [AI Provider Accounts](ai-provider-accounts.md). A match means the employee used that organization.
 
 ## Event types
 

@@ -11,6 +11,14 @@ If you don't already have an Infra App, [create one first](/docs/monitoring/infr
 
 Enabling AI Agent Watch adds default [PII categories](pii-categories.md), [alert rules](alert-rules.md), and [governance policies](governance/policies.md), and gives you access to built-in [activity and security reports](reports.md) and [cost tracking](cost-tracking/index.md). Governance policies are disabled by default; review and enable them when you’re ready to enforce restrictions.
 
+Employees can use a personal AI account, a company AI account, or both on the same machine. By default, when AI Agent Watch is enabled, [Sematext Agent](/docs/agents/sematext-agent/) sends data from both types of accounts to Sematext Cloud.
+
+To monitor only company accounts, open **AI Agent Watch → Settings → [AI Provider Accounts](ai-provider-accounts.md)** before connecting employees’ machines. Add your company’s Claude organization IDs and ChatGPT workspace IDs.
+
+For example, if you add only your company’s Claude organization, Sematext Agent **4.13.0 or later** sends data to Sematext Cloud when employees use that organization. **When they switch to a personal Claude account, the Agent stops sending their Claude data.**
+
+If the account information is unavailable, the Agent continues to send data to Sematext Cloud.
+
 ## Connect servers or workstations
 
 Install or upgrade [Sematext Agent](/docs/agents/sematext-agent/) on each machine with your [Infra App token](#find-your-infra-app-token). Workstations can run Linux, macOS, or Windows; choose the setup path by operating system. See [Platform Support](platform-support.md) for requirements and capability differences.

@@ -1,5 +1,13 @@
 title: AI Agent Watch FAQ
-description: Common questions about default restrictions, agent trust, and governance exceptions
+description: Common questions about AI provider accounts, default restrictions, agent trust, and governance exceptions
+
+## Can I exclude personal accounts from monitoring?
+
+Yes. Add your company’s Claude organization IDs or ChatGPT workspace IDs in **AI Agent Watch → Settings → [AI Provider Accounts](ai-provider-accounts.md)**. For example, if you list only your company’s Claude organization, Sematext Agent stops sending data to Sematext Cloud when it recognizes a personal Claude account.
+
+## What happens if I remove the last account from a list?
+
+Sematext Agent resumes sending data from all accounts for that provider, including personal accounts.
 
 ## Can I apply strict policies to every newly discovered agent?
 
