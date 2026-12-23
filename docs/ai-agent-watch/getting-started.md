@@ -17,7 +17,7 @@ To monitor only company accounts, open **AI Agent Watch → Settings → [LLM Ac
 
 For example, if you add only your company’s Claude organization, Sematext Agent **4.13.0 or later** sends data to Sematext Cloud when employees use that organization. **When they switch to a personal Claude account, the Agent stops sending their Claude data.**
 
-This works only when the Agent can tell which account an employee is using. If it can’t, it still sends the data. Claude and ChatGPT have separate lists, so adding a Claude organization doesn’t change what the Agent sends from ChatGPT.
+If the account information is unavailable, the Agent continues to send data to Sematext Cloud.
 
 ## Connect servers or workstations
 
