@@ -36,7 +36,7 @@ Employees may use both personal and company AI accounts on the same machine. By 
 
 To keep data from personal accounts out of Sematext Cloud, add your company’s Claude organization IDs or ChatGPT workspace IDs in [LLM Accounts](llm-accounts.md). Sematext Agent **4.13.0 or later** then sends data only from the accounts you list for that provider when account information is available.
 
-On macOS, Windows and WSL, the Agent continues to send data from OpenCode and pi regardless of which accounts you list.
+On macOS, Windows and WSL, account exclusions currently apply only to Claude Code and Codex.
 
 If the Agent cannot identify the account, it still sends activity to Sematext.
 
