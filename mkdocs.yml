@@ -278,6 +278,7 @@ nav:
         - Kubernetes: integration/kubernetes.md
         - Kubernetes Audit: integration/kubernetes-audit-integration.md
         - Linux: integration/linux.md
+        - macOS: integration/macos.md
         - Windows:
           - Overview: integration/windows.md
           - Configuring Logs Collection: integration/configuring-windows-agent.md

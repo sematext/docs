@@ -16,6 +16,7 @@ Monitoring server infrastructures, containerized applications, and orchestration
 | [Kubernetes](/docs/integration/kubernetes/)  | Monitor the performance and health of Kubernetes clusters | Monitoring |
 | [Kubernetes Audit Logs](/docs/integration/kubernetes-audit-integration/)  | Monitor and analyze audit logs from your Kubernetes environment | Logs |
 | [Linux](/docs/integration/linux/)  | Monitor and analyze log data from Linux systems     | Monitoring & Logs |
+| [macOS](/docs/integration/macos/) | Monitor performance, processes and services on Macs | Monitoring |
 | [Windows](/docs/integration/windows/) | Monitor performance and logs from Windows Servers | Monitoring & Logs |
 
 
