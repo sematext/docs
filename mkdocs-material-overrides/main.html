@@ -2,6 +2,19 @@
 
 {% block extrahead %}
   {{ super() }}
+  <!-- Google Tag Manager (same container as the WordPress site) -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-K47WKMR');</script>
+  <!-- End Google Tag Manager -->
+  <!-- Sematext Experience (RUM), app 25840 www.sematext.com -->
+  <script type="text/javascript">
+    (function(e,r,n,t,s){var a=[];e[s]=function(){a.push(arguments)};e[s].queue=a;var o=[];var i=[];var c=true;var p=void 0;if(window.PerformanceObserver&&window.PerformanceObserver.supportedEntryTypes&&(PerformanceObserver.supportedEntryTypes.indexOf("longtask")>=0||PerformanceObserver.supportedEntryTypes.indexOf("element")>=0)){p=new PerformanceObserver(function(e){e.getEntries().forEach(function(e){switch(e.entryType){case"element":i.push(e);break;case"longtask":o.push(e);break;default:break}})});p.observe({entryTypes:["longtask","element"]})}e[s+"lt"]={longTasks:o,timingElements:i,inPageLoad:c,observer:p};if(t){var u=r.createElement(n);u.async=1;u.src=t;var f=r.getElementsByTagName(n)[0];f.parentNode.insertBefore(u,f)}})
+    (window,document,"script","https://cdn.sematext.com/experience.js","strum");
+    strum('config', { token: '3585e63f-9c1c-459c-a207-709923d61f53', 'receiverUrl': 'https://rum-receiver.sematext.com' });
+  </script>
   <!-- Script to add the custom buttons -->
   <script>
     document.addEventListener('DOMContentLoaded', function() {
