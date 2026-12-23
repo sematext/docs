@@ -45,4 +45,4 @@ To check which account the Agent identified for an event, look for the [LLM acco
 
 Click the trash icon next to the organization or workspace. If other entries remain, the Agent excludes activity it identifies as belonging to the removed account.
 
-If you remove the **last entry**, Sematext asks you to confirm. The Agent then resumes sending activity from all accounts for that provider, including personal accounts.
+If you remove the **last entry**, Sematext Agent resumes sending activity from all accounts for that provider, including personal accounts.
