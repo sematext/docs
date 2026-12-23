@@ -11,9 +11,11 @@ If you don't already have an Infra App, [create one first](/docs/monitoring/infr
 
 Enabling AI Agent Watch adds default [PII categories](pii-categories.md), [alert rules](alert-rules.md), and [governance policies](governance/policies.md), and gives you access to built-in [activity and security reports](reports.md) and [cost tracking](cost-tracking/index.md). Governance policies are disabled by default; review and enable them when you’re ready to enforce restrictions.
 
-By default, AI Agent Watch collects both work and personal activity. To keep personal activity from reaching Sematext, add your company’s Claude organizations and ChatGPT workspaces to [LLM Accounts](llm-accounts.md) **before connecting employees’ machines**.
+Employees can use a personal AI account, a company AI account, or both on the same machine. By default, when AI Agent Watch is enabled, [Sematext Agent](/docs/agents/sematext-agent/) sends data from both types of accounts to Sematext Cloud.
 
-For each provider you configure, [Sematext Agent](/docs/agents/sematext-agent/) **4.13.0 or later** checks the account ID on the machine. If the ID is missing from your list, the Agent skips that account’s activity. If the Agent can’t identify the account or the provider’s list is empty, it still sends the activity.
+To monitor only company accounts, open **AI Agent Watch → Settings → [LLM Accounts](llm-accounts.md)** before connecting employees’ machines. Add your company’s Claude organization IDs and ChatGPT workspace IDs. As soon as you add the first ID for a provider, Sematext Agent **4.13.0 or later** automatically checks account IDs on the machine. **Data from accounts the Agent identifies as outside that list never reaches Sematext Cloud.**
+
+Claude and ChatGPT have separate lists. The Agent still sends data if the provider’s list is empty or if it can’t identify the account.
 
 ## Connect servers or workstations
 

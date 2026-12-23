@@ -32,7 +32,7 @@ AI Agent Watch supports **Claude Code**, **Codex**, **OpenCode** and **pi** on t
 
 ## Excluding personal account activity
 
-When you list company accounts for a provider in [LLM Accounts](llm-accounts.md), Sematext Agent **4.13.0 or later** stops sending activity from other accounts it identifies for that provider. The way the Agent identifies accounts depends on the platform.
+Add your company’s Claude organization IDs or ChatGPT workspace IDs in [LLM Accounts](llm-accounts.md). For each provider you configure, Sematext Agent **4.13.0 or later** excludes data from unlisted accounts it identifies on the machine. The way the Agent identifies accounts depends on the platform.
 
 | Collection method | How the Agent identifies accounts |
 |---|---|
