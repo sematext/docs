@@ -13,7 +13,7 @@ Enabling AI Agent Watch adds default [PII categories](pii-categories.md), [alert
 
 Employees can use a personal AI account, a company AI account, or both on the same machine. By default, when AI Agent Watch is enabled, [Sematext Agent](/docs/agents/sematext-agent/) sends data from both types of accounts to Sematext Cloud.
 
-To monitor only company accounts, open **AI Agent Watch → Settings → [LLM Accounts](llm-accounts.md)** before connecting employees’ machines. Add your company’s Claude organization IDs and ChatGPT workspace IDs.
+To monitor only company accounts, open **AI Agent Watch → Settings → [AI Provider Accounts](ai-provider-accounts.md)** before connecting employees’ machines. Add your company’s Claude organization IDs and ChatGPT workspace IDs.
 
 For example, if you add only your company’s Claude organization, Sematext Agent **4.13.0 or later** sends data to Sematext Cloud when employees use that organization. **When they switch to a personal Claude account, the Agent stops sending their Claude data.**
 

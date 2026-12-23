@@ -46,7 +46,7 @@ Date: December 12, 2026
 ### New Features
 
 - **OpenCode and pi on macOS, Windows, and WSL**: [AI Agent Watch](/docs/ai-agent-watch/) now supports the OpenCode (1.x and 2.x) and pi (1.6 or later) CLIs alongside Claude Code and Codex. Review their sessions, tool calls, file reads and writes, token usage, costs, and PII findings, and use [governance policies](/docs/ai-agent-watch/governance/policies/) to block their tool calls before they run. The same one-time setup covers all four; see [Setup instructions](/docs/ai-agent-watch/macos-windows/).
-- **Monitored LLM Accounts**: AI Agent Watch can now limit what it reports to your company's own Claude organizations and ChatGPT workspaces. Account owners and admins list them under **AI Agent Watch > Settings > LLM Accounts**. A session signed in to an unlisted account of the same vendor, such as a personal Claude login on a work laptop, is not sent to Sematext Cloud. A vendor with no accounts listed is not filtered, so nothing changes until you add one.
+- **Monitored AI Provider Accounts**: AI Agent Watch can now limit what it reports to your company's own Claude organizations and ChatGPT workspaces. Account owners and admins list them under **AI Agent Watch > Settings > AI Provider Accounts**. A session signed in to an unlisted account of the same vendor, such as a personal Claude login on a work laptop, is not sent to Sematext Cloud. A vendor with no accounts listed is not filtered, so nothing changes until you add one.
 
 ### Improvements
 

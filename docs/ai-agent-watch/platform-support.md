@@ -34,7 +34,7 @@ AI Agent Watch supports **Claude Code**, **Codex**, **OpenCode** and **pi** on t
 
 Employees may use both personal and company AI accounts on the same machine. By default, Sematext Agent sends data from both to Sematext Cloud.
 
-To keep data from personal accounts out of Sematext Cloud, add your company’s Claude organization IDs or ChatGPT workspace IDs in [LLM Accounts](llm-accounts.md). Sematext Agent **4.13.0 or later** then sends data only from the accounts you list for that provider when account information is available.
+To keep data from personal accounts out of Sematext Cloud, add your company’s Claude organization IDs or ChatGPT workspace IDs in [AI Provider Accounts](ai-provider-accounts.md). Sematext Agent **4.13.0 or later** then sends data only from the accounts you list for that provider when account information is available.
 
 - **Linux:** Account exclusions apply to any AI agent for which Sematext Agent can identify the Claude organization or ChatGPT workspace.
 - **macOS, Windows and WSL:** Account exclusions currently apply only to Claude Code and Codex.

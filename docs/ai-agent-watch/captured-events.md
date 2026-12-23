@@ -13,14 +13,14 @@ Every event carries, among others:
 - **Priority** and **risk score** - set by whichever [alert rule](alert-rules.md) matched the event, if any
 - **Matched rules** - which rule(s) matched, if any
 
-### LLM account fields
+### AI provider account fields
 
 If an employee uses more than one AI account on the same machine, you can check which account they used for a particular event. When account information is available, the event includes two fields:
 
 - `llmAccountVendor` tells you whether the employee used Claude (`claude`) or ChatGPT (`chatgpt`).
 - `llmAccountId` tells you which Claude organization or ChatGPT workspace they used.
 
-For example, to check whether a Claude Code event came from your company’s Claude organization, compare `llmAccountId` with the organization ID in [LLM Accounts](llm-accounts.md). A match means the employee used that organization.
+For example, to check whether a Claude Code event came from your company’s Claude organization, compare `llmAccountId` with the organization ID in [AI Provider Accounts](ai-provider-accounts.md). A match means the employee used that organization.
 
 ## Event types
 
