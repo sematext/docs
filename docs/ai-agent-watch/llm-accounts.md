@@ -14,7 +14,7 @@ Sematext Agent checks the account ID on the employee’s machine before sending 
 - **Empty list:** The Agent sends data from all accounts for that provider, including personal accounts.
 - **One or more IDs:** When the Agent identifies the account, it sends data only if the ID is on the list. The Agent excludes data from all other identified accounts on the machine, so that data never reaches Sematext Cloud.
 
-**If the Agent can’t identify the account, it still sends the activity.** Some integrations always send activity regardless of the lists. Check [platform support](platform-support.md#excluding-personal-account-activity) to see which integrations can identify accounts.
+**If the Agent can’t identify the account, it still sends the activity.** Check [platform support](platform-support.md#excluding-personal-account-activity) to see which integrations can identify accounts.
 
 ## Add a company account
 
