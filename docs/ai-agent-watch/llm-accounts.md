@@ -3,7 +3,7 @@ description: Configure Sematext Agent to exclude activity from personal Claude a
 
 An employee can sign in to the same AI tool with a personal account or a company account. By default, Sematext Agent sends data from both accounts to Sematext Cloud. To exclude personal accounts, open **AI Agent Watch → Settings → LLM Accounts** and add only your company’s Claude organization IDs and ChatGPT workspace IDs.
 
-The lists apply to **all Infra Apps in your Sematext account**. Everyone can view them. Only account owners and admins can add or remove entries. Hosts need **Sematext Agent 4.13.0 or later**.
+Hosts need **Sematext Agent 4.13.0 or later**.
 
 ![LLM Accounts settings with both provider lists empty](/docs/images/aiam/llm-accounts.png)
 
