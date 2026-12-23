@@ -9,7 +9,7 @@ Hosts need **Sematext Agent 4.13.0 or later**.
 
 ## How the Agent decides which accounts to monitor
 
-Sematext Agent checks the account ID on the employee’s machine before sending activity to Sematext. Claude and ChatGPT have separate lists.
+Sematext Agent checks the account ID on the employee’s machine before sending activity to Sematext.
 
 - **Empty list:** The Agent sends data from all accounts for that provider, including personal accounts.
 - **One or more IDs:** When the Agent identifies the account, it sends data only if the ID is on the list. The Agent excludes data from all other identified accounts on the machine, so that data never reaches Sematext Cloud.
