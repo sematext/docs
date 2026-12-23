@@ -34,10 +34,7 @@ AI Agent Watch supports **Claude Code**, **Codex**, **OpenCode** and **pi** on t
 
 Add your company’s Claude organization IDs or ChatGPT workspace IDs in [LLM Accounts](llm-accounts.md). For each provider you configure, Sematext Agent **4.13.0 or later** excludes data from unlisted accounts it identifies on the machine.
 
-| Collection method | How the Agent identifies accounts |
-|---|---|
-| Linux network monitoring | The Agent reads a ChatGPT workspace ID from a request or a Claude organization ID from an Anthropic API response. Claude organization detection requires an HTTP/1.1 response. |
-| Workstation telemetry on macOS, Windows and WSL | Claude Code reports the organization ID and Codex reports the workspace ID when available. OpenCode and pi activity is collected regardless of the lists. |
+On macOS, Windows and WSL, the Agent continues to send data from OpenCode and pi regardless of which accounts you list.
 
 If the Agent cannot identify the account, it still sends activity to Sematext.
 
