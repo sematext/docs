@@ -3,15 +3,11 @@ description: Common questions about LLM accounts, default restrictions, agent tr
 
 ## Can I exclude personal accounts from monitoring?
 
-Add your company’s Claude organization IDs and ChatGPT workspace IDs in **AI Agent Watch → Settings → [LLM Accounts](llm-accounts.md)**. For example, if you list only your company’s Claude organization, the Agent excludes data from any other Claude account it identifies before that data leaves the machine. It still sends data from all ChatGPT accounts, including personal accounts.
-
-## Why do I still see activity without an account ID?
-
-The Agent still sends activity when it cannot identify the account. Some integrations, including OpenCode and pi on macOS and Windows, do not report an account ID. Check [platform support](platform-support.md#excluding-personal-account-activity) for details.
+Yes. Add your company’s Claude organization IDs or ChatGPT workspace IDs in **AI Agent Watch → Settings → [LLM Accounts](llm-accounts.md)**. For example, if you list only your company’s Claude organization, Sematext Agent stops sending data to Sematext Cloud when it recognizes a personal Claude account.
 
 ## What happens if I remove the last account from a list?
 
-The Agent resumes sending data from all accounts for that provider, including personal accounts. The other provider’s list stays unchanged.
+Sematext Agent resumes sending data from all accounts for that provider, including personal accounts.
 
 ## Can I apply strict policies to every newly discovered agent?
 
