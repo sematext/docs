@@ -5,8 +5,6 @@ An employee can sign in to the same AI tool with a personal account or a company
 
 To exclude data from personal AI accounts, your hosts need **Sematext Agent 4.13.0 or later**.
 
-You may see this tab labeled **LLM Accounts**, as shown below.
-
 ![AI Provider Accounts settings with both provider lists empty](/docs/images/aiam/ai-provider-accounts.png)
 
 ## How the Agent decides which accounts to monitor
