@@ -68,8 +68,6 @@ Under **AI Agent Watch → Event Alerting → Risk Alerts**, edit **Access to Cr
 
 The catalog covers eight categories — Password store, SSH / GPG key, Cloud credentials, Kubernetes / Docker, Developer tool tokens, Secrets manager, OS credential dump, and Browser credentials.
 
-Sematext maintains the command and path patterns behind these categories. [PII Categories](pii-categories.md#credential-values-and-credential-access) let you configure regex patterns for values in captured content. For example, reading an AWS credentials file can trigger an access alert, while a password in a prompt can generate a `pii_detection` event without any file read. Changing the **Credentials** regex leaves both access rules unchanged.
-
 ### Block access to a credential file
 
 Risk alerts report activity. To block access on supported hosts, open **AI Agent Watch → Event Alerting → [Governance Policies](governance/policies.md)** and create a **File Access** policy. Governance policies match the file path directly and cannot use `credentialSource`.
