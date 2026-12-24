@@ -64,7 +64,7 @@ For example, running `cat ~/.aws/credentials` can trigger **Credential Access vi
 
 ### Choose which sources trigger alerts
 
-Under **AI Agent Watch → Event Alerting → Risk Alerts**, edit **Access to Credential File** for file reads or **Credential Access via Shell** for commands. In the **Credential source** condition, use `in`, select the categories you want, and save the rule. To change both rules, edit each one separately.
+Under **AI Agent Watch → Event Alerting → Risk Alerts**, edit **Access to Credential File** for file reads or **Credential Access via Shell** for commands. In the **Credential source** condition, use `in`, select the categories you want, and save the rule.
 
 The catalog covers eight categories — Password store, SSH / GPG key, Cloud credentials, Kubernetes / Docker, Developer tool tokens, Secrets manager, OS credential dump, and Browser credentials.
 
