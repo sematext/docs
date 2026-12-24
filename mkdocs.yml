@@ -27,6 +27,7 @@ nav:
       - Audit Trail: guide/audit-trail.md
       - Saved Views: guide/saved-views.md
       - Scheduled Reports: guide/scheduled-reports.md
+      - Preferences: guide/preferences.md
     - Fleet and Discovery: 
       - Overview: fleet/index.md
       - Fleet: fleet/fleet.md
