@@ -45,26 +45,36 @@ When you enable AI Agent Watch, it adds default rules to your account. These inc
 
 **Read from System Path**, **Access to .env File**, and **Shell Command Execution** are included as examples and are disabled by default. You can edit their conditions to fit your environment before enabling them.
 
-Open **AI Agent Watch → Event Alerting → Alert Rules** to review the defaults, edit conditions, enable or disable rules, or create your own. You can also configure notification recipients and schedules for each rule.
+Open **AI Agent Watch → Event Alerting → Risk Alerts** to review the defaults, edit conditions, enable or disable rules, or create your own. You can also configure notification recipients and schedules for each rule.
 
 ![Alert Rules](/docs/images/aiam/alert-rules.png)
 
 ## Credential access alerts
 
-Sematext Cloud checks shell commands and file reads against a built-in catalog of credential sources, including cloud credentials, SSH private keys, and password stores. When a command or path matches, Sematext Cloud adds the source category to the original event's `credentialSource` field.
+The [Sematext Agent](/docs/agents/sematext-agent/) reports shell commands and file reads to AI Agent Watch, where they are checked against a built-in catalog of credential sources. When a command or path matches, AI Agent Watch adds the corresponding category to the original event's `credentialSource` field.
 
-Two default rules use this field. Both are enabled by default with **CRITICAL** priority.
+Two default alert rules use this field. Both are enabled by default with **CRITICAL** priority.
 
 | Rule | Event type |
 |---|---|
 | Access to Credential File | `file_read` |
 | Credential Access via Shell | `tool_executed` |
 
-For example, running `cat ~/.aws/credentials` can trigger **Credential Access via Shell** with `credentialSource` set to `Cloud credentials`. The match alone does not establish that the command succeeded or that a credential left the host.
+For example, running `cat ~/.aws/credentials` can trigger **Credential Access via Shell** with `credentialSource` set to `Cloud credentials`.
 
-Edit the rule's `credentialSource` condition to choose which categories trigger alerts. Sematext maintains the underlying catalog separately from [PII Categories](pii-categories.md#credential-values-and-credential-access).
+### Choose which sources trigger alerts
 
-These alerts do not block access. Use [Governance Policies](governance/index.md) to enforce restrictions on the host.
+Under **AI Agent Watch → Event Alerting → Risk Alerts**, edit **Access to Credential File** for file reads or **Credential Access via Shell** for commands. In the **Credential source** condition, use `in`, select the categories you want, and save the rule. To change both rules, edit each one separately.
+
+The catalog covers eight categories — Password store, SSH / GPG key, Cloud credentials, Kubernetes / Docker, Developer tool tokens, Secrets manager, OS credential dump, and Browser credentials.
+
+Sematext maintains the command and path patterns behind these categories. [PII Categories](pii-categories.md#credential-values-and-credential-access) let you configure regex patterns for values in captured content. For example, reading an AWS credentials file can trigger an access alert, while a password in a prompt can generate a `pii_detection` event without any file read. Changing the **Credentials** regex leaves both access rules unchanged.
+
+### Block access to a credential file
+
+Risk alerts report activity. To block access on supported hosts, open **AI Agent Watch → Event Alerting → [Governance Policies](governance/policies.md)** and create a **File Access** policy. Governance policies match the file path directly and cannot use `credentialSource`.
+
+For example, set **Path** to **ends with** `/.aws/credentials`, choose which agents and hosts the policy applies to, and enable it. This blocks matching file access even when an agent uses a command other than `cat`.
 
 ## Governance events
 
