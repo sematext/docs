@@ -15,13 +15,13 @@ You can add a new category or edit/delete any default category.
 
 ![PII Categories](/docs/images/aiam/pii-categories.png)
 
-## Credential values and credential access
+## Credential detection vs. credential access
 
-Use the **Credentials** PII category to detect sensitive values in captured content. You can use the default regex patterns or customize them to match the credential formats your team uses. For example, a pattern that matches password assignments can flag `password=example123` in a prompt a developer sends to an AI agent.
+The **Credentials** PII category detects sensitive values in AI prompts, tool inputs, and outgoing network requests based on the regex patterns you configure. You can use the default patterns or customize them to match the credential formats your team uses. For example, a pattern for password assignments can flag `password=example123` in a developer's prompt.
 
-Use [credential access alerts](alert-rules.md#credential-access-alerts) to find out when an AI agent reads a known credential file or runs a command that requests credentials. For example, reading `~/.aws/credentials` can trigger an alert even if the file's contents never appear in a prompt.
+[Credential access alerts](alert-rules.md#credential-access-alerts) tell you when an AI agent reads a known credential file or runs a command that requests credentials. For example, reading `~/.aws/credentials` can trigger an alert even if no credential value is detected.
 
-You can edit or disable the **Credentials** PII category without affecting credential access alerts.
+These detections work independently. Editing or disabling the **Credentials** PII category does not affect credential access alerts.
 
 ## Creating custom categories
 
