@@ -135,7 +135,7 @@ The IP Version setting is available for HTTP monitors only. Browser monitors don
 HTTP monitors set to **IPv4 only** connect from the IPv4 addresses, **IPv6 only** monitors from the IPv6 subnets, and **Dual-stack** monitors from either, depending on the target's addresses. See [IP Version](/docs/synthetics/http-monitor/#ip-version).
 
 ### Where can I see if a certain device is supported for Browser monitors?
-You can simply type the name of your desired device into the _Device type_ dropdown while creating a monitor and see if a matching option will be displayed. You can also find the list of devices we support, as well as their specific properties, in the [Playwright code](https://github.com/microsoft/playwright/blob/main/packages/playwright-core/src/server/deviceDescriptorsSource.json).
+You can simply type the name of your desired device into the _Device type_ dropdown while creating a monitor and see if a matching option will be displayed. You can also find the list of devices we support, as well as their specific properties, in the [Playwright code](https://github.com/microsoft/playwright/blob/main/packages/isomorphic/deviceDescriptorsSource.json).
 
 ### Can I extract a token from a request and use it for another request?
 Yes. Create a [Browser Monitor](/docs/synthetics/browser-monitor/) and select **Monitor a User Journey** in the **Configure URL/Script** step. Within the script you can send a POST request to your token provider API with Playwright's [page.route()](https://playwright.dev/docs/api/class-page#page-route) method.

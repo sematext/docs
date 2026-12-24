@@ -16,7 +16,7 @@ rsyslog is a modern syslog daemon focused on performance. Sematext Logs Manageme
 
   - UDP
   - TCP (you can also encrypt logs with TLS)
-  - [RELP](https://www.rsyslog.com/doc/v8-stable/configuration/modules/omrelp.html#omrelp-relp-output-module) (uses application-level
+  - [RELP](https://www.rsyslog.com/doc/configuration/modules/omrelp.html#omrelp-relp-output-module) (uses application-level
     acknowledgement for increased reliability over plain TCP)
   - HTTP / HTTPS over the [Sematext API](/docs/logs/index-events-via-sematext-api)
 
@@ -26,8 +26,8 @@ structured data.
 There are 3 steps for configuring your rsyslog for Sematext Logs Management App:
 
 1.  Configure one or more inputs. For example, configure rsyslog to
-    send [local logs](http://www.rsyslog.com/doc/imuxsock.html),
-    [remote logs over TCP](http://www.rsyslog.com/doc/imtcp.html) and so
+    send [local logs](https://www.rsyslog.com/doc/configuration/modules/imuxsock.html),
+    [remote logs over TCP](https://www.rsyslog.com/doc/configuration/modules/imtcp.html) and so
     on
 2.  Choose a protocol and an authentication method. For UDP, TCP, TLS
     and RELP you can [authorize your public IP](/docs/logs/authorizing-ips-for-syslog). However, **we
@@ -41,7 +41,7 @@ There are 3 steps for configuring your rsyslog for Sematext Logs Management App:
 
 First, configure rsyslog to receive logs that you'd like to send to
 Logs Management App. The most common input module is
-[imuxsock](http://www.rsyslog.com/doc/imuxsock.html), which will take
+[imuxsock](https://www.rsyslog.com/doc/configuration/modules/imuxsock.html), which will take
 logs from your local /dev/log socket. To start listening on local logs,
 add this line at the beginning of your **/etc/rsyslog.conf**:
 
@@ -51,12 +51,12 @@ $ModLoad imuxsock
 
 ### Tailing Files
 
-You can also have rsyslog [tail files](http://www.rsyslog.com/doc/imfile.html), listen for syslog
-messages over [TCP](http://www.rsyslog.com/doc/imtcp.html),
-[UDP](http://www.rsyslog.com/doc/imudp.html),
-[RELP](http://www.rsyslog.com/doc/imrelp.html), [pick up messages from the journal](http://www.rsyslog.com/doc/imjournal.html) and more.
+You can also have rsyslog [tail files](https://www.rsyslog.com/doc/configuration/modules/imfile.html), listen for syslog
+messages over [TCP](https://www.rsyslog.com/doc/configuration/modules/imtcp.html),
+[UDP](https://www.rsyslog.com/doc/configuration/modules/imudp.html),
+[RELP](https://www.rsyslog.com/doc/configuration/modules/imrelp.html), [pick up messages from the journal](https://www.rsyslog.com/doc/configuration/modules/imjournal.html) and more.
 
-To tail a file, load the [file input module](http://www.rsyslog.com/doc/imfile.html) and optionally decide
+To tail a file, load the [file input module](https://www.rsyslog.com/doc/configuration/modules/imfile.html) and optionally decide
 how often to pool for changes. Then, for every file, specify its path
 and related parameters, like this:
 
@@ -79,7 +79,7 @@ If you have issues with `logrotate` or other utilities that truncate or
 organize the files you monitor, upgrade rsyslog to version 8.1.5 or
 later and the problems should go away. The file input module gets
 [inotify](https://en.wikipedia.org/wiki/Inotify) support and you also have
-a [new configuration format](http://www.rsyslog.com/doc/rainerscript.html) at your disposal,
+a [new configuration format](https://www.rsyslog.com/doc/rainerscript/index.html) at your disposal,
 which is easier to maintain:
 
 **Tailing Files via Inotify; New Config Format**
@@ -109,16 +109,16 @@ in the Logs Management application settings.
 The recommended method is to use the [Sematext API](/docs/logs/index-events-via-sematext-api) to send logs over
 HTTP or HTTPS. This will give you maximum flexibility, reliability and
 encryption, if you need it. This requires rsyslog 6.4.0 or later, and
-the installation of the [Elasticsearch output module](http://www.rsyslog.com/doc/omelasticsearch.html). HTTPS is
+the installation of the [Elasticsearch output module](https://www.rsyslog.com/doc/configuration/modules/omelasticsearch.html). HTTPS is
 supported in rsyslog 8.2.0 or later (see info about rsyslog update
-above). To enable the [Elasticsearch output module](http://www.rsyslog.com/doc/omelasticsearch.html), install the
+above). To enable the [Elasticsearch output module](https://www.rsyslog.com/doc/configuration/modules/omelasticsearch.html), install the
 **rsyslog-elasticsearch** package or use **--enable-elasticsearch** when
-[compiling from sources](http://www.rsyslog.com/doc/build_from_repo.html).
+[compiling from sources](https://www.rsyslog.com/doc/installation/build_from_repo.html).
 
 #### Configuration
 
 Before forwarding logs via the Elasticsearch API, define a
-[template](http://www.rsyslog.com/doc/rsyslog_conf_templates.html) in
+[template](https://www.rsyslog.com/doc/configuration/templates.html) in
 **/etc/rsyslog.conf** that gives structure to your messages by
 formatting them as JSON:
 
@@ -170,7 +170,7 @@ Logs Management application token, or by [registering your public IP](/docs/logs
 UDP and TCP support is built into `rsyslog`. For TLS, you need to
 install the **gtls driver**, typically provided by the
 **rsyslog-gnutls** package (or by adding **--enable-gnutls** when
-[compiling rsyslog from source](http://www.rsyslog.com/doc/build_from_repo.html)). For RELP,
+[compiling rsyslog from source](https://www.rsyslog.com/doc/installation/build_from_repo.html)). For RELP,
 you'll need the RELP output module, usually provided by the
 **rsyslog-relp** package (or by adding **--enable-relp** when compiling
 from source).
@@ -186,7 +186,7 @@ server(s) from where you send your logs.
 To use the Logs Management application token, you'll first have to obtain it
 from your [list of Logs Management applications](https://apps.sematext.com/ui/logs).
 Then, in **/etc/rsyslog.conf**, define a
-[template](http://www.rsyslog.com/doc/rsyslog_conf_templates.html) that
+[template](https://www.rsyslog.com/doc/configuration/templates.html) that
 forwards your messages in [CEE-formatted JSON over syslog](/docs/logs/json-messages-over-syslog),
 where you should put your token in the `logsene-app-token`
 field:
@@ -195,7 +195,7 @@ field:
 $template LogseneFormat,"<%PRI%>%TIMEREPORTED:::date-rfc3339% %HOSTNAME% %syslogtag%@cee: {\"logsene-app-token\": \"LOGSENE_APP_TOKEN_GOES_HERE\", \"message\": \"%msg:::json%\"}\n"
 ```
 
-If you are using rsyslog version 7 or later, you can use the [new configuration format](http://www.rsyslog.com/doc/rainerscript.html) to
+If you are using rsyslog version 7 or later, you can use the [new configuration format](https://www.rsyslog.com/doc/rainerscript/index.html) to
 define the template. It's more verbose, but easier to maintain (e.g. add
 new fields, reformat messages):
 
@@ -231,7 +231,7 @@ Logs Management App. This depends on your chosen protocol.
 
 ### HTTP / HTTPS via Omelasticsearch
 
-To send your logs over HTTP, load the [Elasticsearch output module](http://www.rsyslog.com/doc/omelasticsearch.html) and point it to
+To send your logs over HTTP, load the [Elasticsearch output module](https://www.rsyslog.com/doc/configuration/modules/omelasticsearch.html) and point it to
 **logsene-receiver.sematext.com** (or **logsene-receiver.sematext.com** is using Sematext Cloud Europe) on port **80**. Make sure you replace
 LOGSENE\_APP\_TOKEN\_GOES\_HERE with your actual token:
 
@@ -344,7 +344,7 @@ action(
 
 ### RELP
 
-To forward via RELP, load the [RELP output module](http://www.rsyslog.com/doc/omrelp.html) and then point it to
+To forward via RELP, load the [RELP output module](https://www.rsyslog.com/doc/configuration/modules/omrelp.html) and then point it to
 **logsene-syslog-receiver.sematext.com** (or **logsene-syslog-receiver.eu.sematext.com** if using Sematext Cloud Europe) on **port 20514**.
 
 As with TCP or UDP, specify the LogseneFormat template for authorizing
@@ -375,7 +375,7 @@ sorting, ...
 
 To achieve this, define a template similar to the ones [described above](/docs/logs/rsyslog/#configuring-outputs),
 where you'd add a **tags** field. Then, you'd use a
-[conditional](http://www.rsyslog.com/doc/rsyslog_conf_filter.html) to
+[conditional](https://www.rsyslog.com/doc/configuration/filters.html) to
 match those messages and send them to Logs Management App using the newly defined
 template:
 

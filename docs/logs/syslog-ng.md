@@ -34,7 +34,7 @@ source local_logs {
 ```
 
 To download a more recent version of syslog-ng than the one on your
-system, take a look at the [download page of syslog-ng](https://syslog-ng.com/3rd-party-binaries).
+system, take a look at the [download page of syslog-ng](https://github.com/syslog-ng/syslog-ng#installation-from-binaries).
 
 ### Tailing Files
 
