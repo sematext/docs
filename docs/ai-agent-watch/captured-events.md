@@ -51,7 +51,9 @@ Governance events record the matched condition for the blocked operation. Depend
 
 ## Credential source
 
-On `file_read` and `tool_executed` events, Sematext Cloud sets `credentialSource` to the category of the matching file path or command, such as `Cloud credentials`. The field is absent when there is no match. [Credential access alerts](alert-rules.md#credential-access-alerts) can use this field independently of `pii_detection` events.
+AI Agent Watch checks the file path in a `file_read` event or the command line in a `tool_executed` event against a built-in catalog of credential sources. If it finds a match, it adds the matching category to the event's `credentialSource` field. Otherwise, the event omits this field.
+
+For example, when an AI agent runs `cat ~/.aws/credentials`, AI Agent Watch sets `credentialSource` to `Cloud credentials` on the `tool_executed` event. You can use this field to [choose which categories trigger credential access alerts](alert-rules.md#choose-which-sources-trigger-alerts).
 
 ## LLM usage and session costs
 
