@@ -7,7 +7,7 @@ This project is used to help you quickly set up a Playwright testing environment
 
 1. Install [NodeJS v18.17.0 or above](https://nodejs.org/en/download/package-manager)
 2. Verify that NodeJS has been installed by running `node -v`
-3. Download these two files: [package.json](https://github.com/sematext/docs/blob/master/docs/synthetics/playwright-template/package.json) and [template.js](https://github.com/sematext/docs/blob/master/docs/synthetics/playwright-template/template.js) and create a directory for them
+3. Download these two files: [package.json](https://github.com/sematext/docs/blob/master/docs/synthetics/playwright-template/package.json) and [_template.js](https://github.com/sematext/docs/blob/master/docs/synthetics/playwright-template/_template.js) and create a directory for them
 4. Navigate to where you moved these files in your terminal
 5. Run `npm i` to install the required dependencies
 6. Run `npx playwright install` to install the browsers which Playwright will run

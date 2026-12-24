@@ -5,7 +5,7 @@ This guide explains how to use Google Sheets and [Apps Script](https://developer
 
 You can find an example spreadsheet and Google Apps Script [here](https://docs.google.com/spreadsheets/d/1uiX3Ek2NRzRaCkWR_pWh5ZgA8vvBdPjfJHC6hg4N3hI/edit?gid=0#gid=0) and try it out right away. Note that you'll need to set the API Key and App ID within the spreadsheet using your SC account. 
 
-Refer to [this link](/docs/synthetics/using-the-api/#getting-the-apikey) to learn how to get your App ID and API key.
+Refer to [this link](/docs/synthetics/using-the-api/#getting-the-api-key) to learn how to get your App ID and API key.
 
 ## Prerequisites 
 
@@ -96,7 +96,7 @@ var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
 var appId = YOUR_APP_ID;
 var apiKey = "YOUR_API_KEY";
 ```
-Refer to [this link](/docs/synthetics/using-the-api/#getting-the-apikey) to learn how to get your App ID and API key.
+Refer to [this link](/docs/synthetics/using-the-api/#getting-the-api-key) to learn how to get your App ID and API key.
 
 - Set the endpoint with `appId` parameter:
 
@@ -334,7 +334,7 @@ var payload = {
     };
 ```
 
-For more details on all available parameters for HTTP monitors, refer to the [Sematext Synthetics API documentation](/docs/synthetics/using-the-api/#create-monitor-api).
+For more details on all available parameters for HTTP monitors, refer to the [Sematext Synthetics API documentation](/docs/synthetics/create-edit-monitors-api/#api-reference-http-monitor).
 
 #### Adding more dynamic parameters
 
@@ -426,7 +426,7 @@ And, you must add ```"isPlaywright": true``` within your payload.
 ```
 
 Adjust the payload based on your needs to configure your Browser Monitors and then Run the Apps Script.
-For more details on all available parameters for Browser monitors, refer to the [Sematext Synthetics API](/docs/synthetics/using-the-api/#create-monitor-api) documentation.
+For more details on all available parameters for Browser monitors, refer to the [Sematext Synthetics API](/docs/synthetics/create-edit-monitors-api/#api-reference-browser-monitor) documentation.
 
 ### Bulk Add Script Based Browser Monitors
 

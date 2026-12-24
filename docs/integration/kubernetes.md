@@ -73,7 +73,7 @@ Once data is in, you can explore it via the built-in reports:
 
 <img class="content-modal-image" alt="Kubernetes logs" src="/docs/images/integrations/kubernetes-logs.png" title="Kubernetes logs">
 
-If you are looking to use a different type of integration you can check out this [page](/docs/logagent/installation-docker/#kubernetes-and-openshift).
+If you are looking to use a different type of integration you can check out this [page](/docs/logagent/installation-kubernetes/).
 
 Sematext also provides a Kubernetes Audit logs receiver endpoint. Check out [Kubernetes Audit Logs Integration](/docs/integration/kubernetes-audit-integration/) for detailed instructions on shipping Kubernetes audit logs.
 
@@ -280,7 +280,7 @@ You can [create additional alerts](/docs/alerts) on any metric.
 
 ## Troubleshooting
 
-If you are having trouble sending metrics, try out the latest version of the [Sematext Agent](/docs/agents/sematext-agent/installation/). Additionally, make sure to check out the [Agents Information panel](/docs/fleet/#agent-information-panel) for any errors, and refer to our [Sematext Monitoring FAQ](/docs/monitoring/spm-faq/) for useful tips.
+If you are having trouble sending metrics, try out the latest version of the [Sematext Agent](/docs/agents/sematext-agent/installation/). Additionally, make sure to check out the [Agents Information panel](/docs/fleet/fleet/#agent-information-panel) for any errors, and refer to our [Sematext Monitoring FAQ](/docs/monitoring/spm-faq/) for useful tips.
 
 ### Cluster Roles / RBAC Rules
 

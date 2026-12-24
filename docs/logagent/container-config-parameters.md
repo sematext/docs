@@ -38,7 +38,7 @@ The Logagent container can be configured through the following environment varia
 <tbody>
 <tr>
 <td>LOGS_TOKEN</td>
-<td>Logs Token enables logging to Sematext Cloud, see logging specific parameters for filter options and <a href="#log-routing">Log Routing</a> section to route logs from different containers to separate Logs Apps (indices)</td>
+<td>Logs Token enables logging to Sematext Cloud, see logging specific parameters for filter options and <a href="/docs/logagent/container-config-manual/#log-routing">Log Routing</a> section to route logs from different containers to separate Logs Apps (indices)</td>
 </tr>
 <tr>
 <td>-v /var/run/docker.sock</td>
@@ -128,7 +128,7 @@ The Logagent container can be configured through the following environment varia
 </tr>
 <tr>
 <td>LOGSENE_ENABLED_DEFAULT</td>
-<td>Enables log collection for containers having no explicit label/environment variable LOGSENE_ENABLED set. Default value: true. See section <a href="#log-routing">Log Routing</a>.</td>
+<td>Enables log collection for containers having no explicit label/environment variable LOGSENE_ENABLED set. Default value: true. See section <a href="/docs/logagent/container-config-manual/#log-routing">Log Routing</a>.</td>
 </tr>
 </tbody>
 </table>

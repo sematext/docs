@@ -15,7 +15,7 @@ Each Tracing App is on a plan, and the plan sets three things:
 
 Plans come in Basic, Standard and Pro tiers. Larger tiers include more spans per day and offer longer retention. See [sematext.com/pricing](https://sematext.com/pricing) for current volumes and prices. For higher volumes or a custom plan, contact [sales@sematext.com](mailto:sales@sematext.com).
 
-Every App also has a **daily span limit**. Once an App reaches it, Sematext rejects further spans for the rest of the day, which also caps overage. More on this [below](#cap-spending-with-the-daily-limit).
+Every App also has a **daily span limit**. Once an App reaches it, Sematext rejects further spans for the rest of the day, which also caps overage. More on this [below](#step-5-cap-spending-with-the-daily-limit).
 
 ## Step 1: Find Out Where Your Spans Come From
 
