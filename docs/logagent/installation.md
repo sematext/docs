@@ -1,7 +1,7 @@
 title: Installing Logagent on Linux
 description: Logagent, Sematext log shipper and Logstash alternative, is available as node.js npm package for Linux, Mac, and Windows. It has automatic Systemd or Upstart service scripts installation and seamless logging system service integration with our logs management and analysis platform
 
-[Logagent](/docs/logagent/index) is a general purpose log shipper. It runs as a system service on Linux by using Systemd or Upstart.
+[Logagent](/docs/logagent/) is a general purpose log shipper. It runs as a system service on Linux by using Systemd or Upstart.
 
 ## Install Node.js on your server
 First, make sure you have [Node.js 8.11 or later installed](https://nodejs.org/en/download/package-manager/). E.g. for Debian/Ubuntu:

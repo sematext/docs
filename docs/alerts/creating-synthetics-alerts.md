@@ -35,4 +35,4 @@ SSL certificate alerts are generated on the following conditions for both HTTP a
 * 28, 14, 7 and 3 days before the expiry of leaf, intermediate, or root certificate in the chain
 * If an SSL certificate change is detected
 
-For more information, refer to the [SSL Certificate Monitoring](/docs/synthetics/ssl-certificate-monitoring.md) page.
+For more information, refer to the [SSL Certificate Monitoring](/docs/synthetics/ssl-certificate-monitoring/) page.

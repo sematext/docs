@@ -329,7 +329,7 @@ applied replication hfiles<br>**hbase.rs.replication.hfiles.applied** <br>*(long
 
 ### How do I enable JMX in HBase
 
-Please see [HBase Metrics](http://hbase.apache.org/metrics.html)
+Please see [HBase Metrics](https://hbase.apache.org/book.html#hbase_metrics)
 page for instructions.
 
 ### Do I need to add a separate Monitoring App for each HBase server/node I want to monitor

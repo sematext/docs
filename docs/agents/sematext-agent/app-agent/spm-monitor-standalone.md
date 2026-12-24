@@ -330,7 +330,7 @@ $ env JMX_PORT=9999  bin/kafka-server-start.sh config/server.properties
 ```
 
 For enabling JMX on Producer and Consumer nodes do it like you would do
-it for a [simple JVM application](spm-monitor-standalone/#jmx-setups-ie-how-to-configure-the-monitored-appserver).
+it for a [simple JVM application](#jmx-setups-how-to-configure-the-monitored-appserver).
 
 ### Storm
 

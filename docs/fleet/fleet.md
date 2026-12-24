@@ -58,7 +58,7 @@ This panel contains a list of the Metrics Agents installed on the host. Clicking
 
 ### Agent Errors 
 
-Here, you will find any errors that appear in the Sematext Agent's own logs. The severity field will always be error, and they'll include a timestamp and a message. You can find troubleshooting information [here](/docs/agents/sematext-agent/agent-troubleshooting/). You can find information about diagnostics in the [Diagnostics Tab](/docs/fleet/#Diagnostics).
+Here, you will find any errors that appear in the Sematext Agent's own logs. The severity field will always be error, and they'll include a timestamp and a message. You can find troubleshooting information [here](/docs/agents/sematext-agent/agent-troubleshooting/). You can find information about diagnostics in the [Diagnostics Tab](#diagnostics).
 
 ![Agent Errors](/docs/images/fleet/fleet-agent-errors.png)
 

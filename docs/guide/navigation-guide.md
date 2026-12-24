@@ -91,7 +91,7 @@ Shows [hosts](/docs/monitoring/servers/) where [Sematext Agents](/docs/agents/se
 
 ### Inventory
 
-[Inventory](docs/monitoring/inventory/) presents machine-related information such as host attributes, installed software packages, and container image metadata. It enables comparison of host configurations and inventory items across infrastructure, supporting troubleshooting and consistency verification.
+[Inventory](/docs/monitoring/inventory/) presents machine-related information such as host attributes, installed software packages, and container image metadata. It enables comparison of host configurations and inventory items across infrastructure, supporting troubleshooting and consistency verification.
 
 ### Heartbeats
 

@@ -304,9 +304,9 @@ You can use the Backend Side Logs report to see the requests made to the backend
 
 ## Troubleshooting
 
-If you have trouble sending logs, try out the latest version of [Sematext Agent](/docs/agents/sematext-agent/installation/). Also, make sure Sematext Agent is configured to send logs to your Varnish Cache Logs App. Lastly, check the [Log Agents panel](/docs/fleet/#log-agents) for any errors, and refer to our [Sematext Logs FAQ](/docs/logs/faq/) for useful tips.
+If you have trouble sending logs, try out the latest version of [Sematext Agent](/docs/agents/sematext-agent/installation/). Also, make sure Sematext Agent is configured to send logs to your Varnish Cache Logs App. Lastly, check the [Log Agents panel](/docs/fleet/fleet/#log-agents) for any errors, and refer to our [Sematext Logs FAQ](/docs/logs/faq/) for useful tips.
 
-If you are having trouble sending metrics, try out the latest version of the [Sematext Agent](/docs/agents/sematext-agent/installation/). Additionally, make sure to check out the [Agents Information panel](/docs/fleet/#agent-information-panel) for any errors, and refer to our [Sematext Monitoring FAQ](/docs/monitoring/spm-faq/) for useful tips.
+If you are having trouble sending metrics, try out the latest version of the [Sematext Agent](/docs/agents/sematext-agent/installation/). Additionally, make sure to check out the [Agents Information panel](/docs/fleet/fleet/#agent-information-panel) for any errors, and refer to our [Sematext Monitoring FAQ](/docs/monitoring/spm-faq/) for useful tips.
 
 ### Varnish Permissions
 In case you encounter issues getting metrics from Varnish Cache, make sure that the Sematext `spmon` user is a member of the `varnish` group. It can be added using the command below:

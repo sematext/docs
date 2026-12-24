@@ -39,7 +39,7 @@ logger '@cee: {"logsene-app-token": "LOGSENE_APP_TOKEN_GOES_HERE", "message": "h
 ```
 
 If your central machine is running syslog-ng, you'll have to add an
-[udp() option](http://www.balabit.com/sites/default/files/documents/syslog-ng-ose-3.3-guides/en/syslog-ng-ose-v3.3-guide-admin-en/html/reference_source_tcpudp.html)
+[udp() option](https://syslog-ng.github.io/admin-guide/060_Sources/210_tcp_tcp6_udp_udp6/README.html)
 to your [source() statement](/docs/logs/syslog-ng/#configure-sources)
 in **/etc/syslog-ng/syslog-ng.conf**:
 
@@ -47,7 +47,7 @@ in **/etc/syslog-ng/syslog-ng.conf**:
 udp()
 ```
 
-If your central machine is running rsyslog, you'll have to load the [UDP input module](http://www.rsyslog.com/doc/imudp.html) and run it on the
+If your central machine is running rsyslog, you'll have to load the [UDP input module](https://www.rsyslog.com/doc/configuration/modules/imudp.html) and run it on the
 standard **port 514**:
 
 ``` bash

@@ -47,7 +47,7 @@ controller:
     }'
 ```
 
-To limit log collection to the `default` and `ingress` namespaces, use the  [`MATCH_BY_NAME`](./installation-docker/#whitelist-containers-for-logging) option.
+To limit log collection to the `default` and `ingress` namespaces, use the  [`MATCH_BY_NAME`](/docs/logagent/container-config-parameters/#whitelist-containers-for-logging) option.
 
 Create an `agent.yaml` file that looks like this:
 ```yaml
@@ -65,7 +65,7 @@ helm install --name agent stable/sematext-agent -f agent.yaml
 
 ## Remove log enrichment
 
-Some of the larger fields like `container`, `labels` and `logSource` are added by Logagent for better context. These can be removed by using the [`REMOVE_FIELDS`](./installation-docker/#other-options) option in Logagent:
+Some of the larger fields like `container`, `labels` and `logSource` are added by Logagent for better context. These can be removed by using the [`REMOVE_FIELDS`](/docs/logagent/container-config-parameters/#other-options) option in Logagent:
 
 Add the `REMOVE_FIELDS` option to your `agent.yaml`:
 ```yaml
@@ -106,7 +106,7 @@ log-format-upstream: '{
 
 ## Remove unneeded logs
 
-To reduce logs size even further, some of the logs can be dropped. For example the 2xx requests can filtered by using the [`IGNORE_LOGS_PATTERN`](./installation-docker/#docker-logs-parameters) option in Logagent:
+To reduce logs size even further, some of the logs can be dropped. For example the 2xx requests can filtered by using the [`IGNORE_LOGS_PATTERN`](/docs/logagent/container-config-parameters/#docker-logs-parameters) option in Logagent:
 
 Add the `IGNORE_LOGS_PATTERN` option to your `agent.yaml`:
 ```yaml

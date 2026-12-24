@@ -55,7 +55,7 @@ When creating an Experience App, you’ll get step-by-step instructions to add a
 
 ### Notification Hooks
 
-When an App is first created you may find that Sematext automatically created an e-mail [default alert](/docs/alerts/default-alerts/). User account email is used as a [default notification hook](/docs/alerts/account-default-hooks/) to send those alert notifications. If you want to use any of the popular third party messaging services that you use in your operations workflow, you can do so by creating additional [notification hooks](/docs/integration/#alerts-notifications).
+When an App is first created you may find that Sematext automatically created an e-mail [default alert](/docs/alerts/default-alerts/). User account email is used as a [default notification hook](/docs/alerts/account-default-hooks/) to send those alert notifications. If you want to use any of the popular third party messaging services that you use in your operations workflow, you can do so by creating additional [notification hooks](/docs/integration/#notification-hooks).
 
 ![Sematext Cloud - Notification Hooks](/docs/images/guide/integrations/notification-hooks.png)
 

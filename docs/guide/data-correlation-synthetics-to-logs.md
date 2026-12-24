@@ -59,7 +59,7 @@ Synthetic checks are [location-based](/docs/synthetics/#locations), so in order 
 ## Best Practices for Correlation
 
 - **Use tagging**: Ensure your logs include fields like `service`, `endpoint`, or `env` so you can filter logs based on the context of the synthetic test. The [Sematext Agent](/docs/agents/sematext-agent/) supports these fields out of the box. If you need additional context, you can also [configure the agent](/docs/agents/sematext-agent/custom-logs/) to enrich, parse, or ship logs based on your specific requirements.
-- **Enable request/trace IDs**: If your application includes a request ID in responses and logs it server-side, you can [trace the full lifecycle of a synthetic check](/docs/synthetics/root-cause-discovery/root-cause-discovery-with-request-id/).
+- **Enable request/trace IDs**: If your application includes a request ID in responses and logs it server-side, you can [trace the full lifecycle of a synthetic check](/docs/synthetics/root-cause-discovery/adding-trace-id-to-response-headers/).
 - Use [Sematext Agent](/docs/agents/sematext-agent/) to ensure the logs are shipped to Sematext with rich metadata.
 
 ## Final Thoughts

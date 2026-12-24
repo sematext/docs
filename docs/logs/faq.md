@@ -229,7 +229,7 @@ Yes, you can use [logsene-js](https://github.com/sematext/logsene-js) for that, 
 
 ### Why is it that I can forward logs with rsyslog via TCP or UDP, but not via RELP?
 
-You probably need to install the [omrelp module](http://www.rsyslog.com/doc/omrelp.html) first. If you have
+You probably need to install the [omrelp module](https://www.rsyslog.com/doc/configuration/modules/omrelp.html) first. If you have
 rsyslog installed in your system, there's probably a package that you
 can install:
 
@@ -515,7 +515,7 @@ use the older format, you have two options to have a correct timestamp:
   - set the system time on your server to UTC, or
   - change the timestamp for your logs to ISO 8601. For example, rsyslog
     does it with the default
-    [template](http://www.rsyslog.com/doc/rsyslog_conf_templates.html)
+    [template](https://www.rsyslog.com/doc/configuration/templates.html)
     RSYSLOG_ForwardFormat. For instance, to forward all logs via TCP,
     with the original specification, but with the ISO timestamp, you'd
     add the following line to your config:
