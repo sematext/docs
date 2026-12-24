@@ -17,9 +17,11 @@ You can add a new category or edit/delete any default category.
 
 ## Credential values and credential access
 
-The **Credentials** PII category detects credential values in captured content. Sematext Cloud sends the category's regex patterns to the Sematext Agent. The agent scans locally and reports matches as `pii_detection` events.
+Use the **Credentials** PII category to find out when sensitive values appear in captured content. For example, a developer might paste a password into a prompt while asking an AI agent to troubleshoot a login error.
 
-[Credential access alerts](alert-rules.md#credential-access-alerts) use a separate catalog of commands and file paths. For example, reading an AWS credentials file can trigger an access alert even if the agent never sees a password in captured content. Editing or disabling the **Credentials** PII category leaves these alerts unchanged.
+Use [credential access alerts](alert-rules.md#credential-access-alerts) to find out when an AI agent reads a known credential file or runs a command that requests credentials. For example, reading `~/.aws/credentials` can trigger an alert even if the file's contents never appear in a prompt.
+
+You can edit or disable the **Credentials** PII category without affecting credential access alerts.
 
 ## Creating custom categories
 
