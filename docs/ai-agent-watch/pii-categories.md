@@ -17,7 +17,7 @@ You can add a new category or edit/delete any default category.
 
 ## Credential values and credential access
 
-Use the **Credentials** PII category to find out when sensitive values appear in captured content. For example, a developer might paste a password into a prompt while asking an AI agent to troubleshoot a login error.
+Use the **Credentials** PII category to detect sensitive values in captured content. You can use the default regex patterns or customize them to match the credential formats your team uses. For example, a pattern that matches password assignments can flag `password=example123` in a prompt a developer sends to an AI agent.
 
 Use [credential access alerts](alert-rules.md#credential-access-alerts) to find out when an AI agent reads a known credential file or runs a command that requests credentials. For example, reading `~/.aws/credentials` can trigger an alert even if the file's contents never appear in a prompt.
 
