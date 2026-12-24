@@ -68,12 +68,6 @@ Under **AI Agent Watch → Event Alerting → Risk Alerts**, edit **Access to Cr
 
 The catalog covers eight categories — Password store, SSH / GPG key, Cloud credentials, Kubernetes / Docker, Developer tool tokens, Secrets manager, OS credential dump, and Browser credentials.
 
-### Block access to a credential file
-
-Risk alerts report activity. To block access on supported hosts, open **AI Agent Watch → Event Alerting → [Governance Policies](governance/policies.md)** and create a **File Access** policy. Governance policies match the file path directly and cannot use `credentialSource`.
-
-For example, set **Path** to **ends with** `/.aws/credentials`, choose which agents and hosts the policy applies to, and enable it. This blocks matching file access even when an agent uses a command other than `cat`.
-
 ## Governance events
 
 Alert rules can match `exec_denied`, `file_access_denied`, and `net_denied` events emitted when a governance policy blocks an operation. Governance policies enforce restrictions on the host; alert rules assign event priorities and send notifications. Disabling notifications does not disable enforcement. See [Governance Policies](governance/policies.md#get-notified-when-a-policy-matches) for configuration.
