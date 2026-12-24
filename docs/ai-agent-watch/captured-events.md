@@ -49,6 +49,10 @@ Available event types and fields vary by platform. See [Platform Support](platfo
 
 Governance events record the matched condition for the blocked operation. Depending on the event type, they also carry the binary, file path, or destination IP and port.
 
+## Credential source
+
+On `file_read` and `tool_executed` events, Sematext Cloud sets `credentialSource` to the category of the matching file path or command, such as `Cloud credentials`. The field is absent when there is no match. [Credential access alerts](alert-rules.md#credential-access-alerts) can use this field independently of `pii_detection` events.
+
 ## LLM usage and session costs
 
 `llm_usage` reports a model call's provider, model, available input/output/cache token counts, and, where available, reasoning tokens and service-tier metadata. Sematext calculates the call's cost and records its pricing status. At `agent_session_end`, captured usage and costs are aggregated for the session.

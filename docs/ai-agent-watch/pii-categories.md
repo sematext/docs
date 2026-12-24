@@ -15,6 +15,12 @@ You can add a new category or edit/delete any default category.
 
 ![PII Categories](/docs/images/aiam/pii-categories.png)
 
+## Credential values and credential access
+
+The **Credentials** PII category detects credential values in captured content. Sematext Cloud sends the category's regex patterns to the Sematext Agent. The agent scans locally and reports matches as `pii_detection` events.
+
+[Credential access alerts](alert-rules.md#credential-access-alerts) use a separate catalog of commands and file paths. For example, reading an AWS credentials file can trigger an access alert even if the agent never sees a password in captured content. Editing or disabling the **Credentials** PII category leaves these alerts unchanged.
+
 ## Creating custom categories
 
 You can test a pattern against a sample input before saving, which shows exactly what would be matched - useful for tightening a pattern that's either too broad (matching things you don't care about) or too narrow (missing real matches).

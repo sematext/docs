@@ -49,6 +49,23 @@ Open **AI Agent Watch → Event Alerting → Alert Rules** to review the default
 
 ![Alert Rules](/docs/images/aiam/alert-rules.png)
 
+## Credential access alerts
+
+Sematext Cloud checks shell commands and file reads against a built-in catalog of credential sources, including cloud credentials, SSH private keys, and password stores. When a command or path matches, Sematext Cloud adds the source category to the original event's `credentialSource` field.
+
+Two default rules use this field. Both are enabled by default with **CRITICAL** priority.
+
+| Rule | Event type |
+|---|---|
+| Access to Credential File | `file_read` |
+| Credential Access via Shell | `tool_executed` |
+
+For example, running `cat ~/.aws/credentials` can trigger **Credential Access via Shell** with `credentialSource` set to `Cloud credentials`. The match alone does not establish that the command succeeded or that a credential left the host.
+
+Edit the rule's `credentialSource` condition to choose which categories trigger alerts. Sematext maintains the underlying catalog separately from [PII Categories](pii-categories.md#credential-values-and-credential-access).
+
+These alerts do not block access. Use [Governance Policies](governance/index.md) to enforce restrictions on the host.
+
 ## Governance events
 
 Alert rules can match `exec_denied`, `file_access_denied`, and `net_denied` events emitted when a governance policy blocks an operation. Governance policies enforce restrictions on the host; alert rules assign event priorities and send notifications. Disabling notifications does not disable enforcement. See [Governance Policies](governance/policies.md#get-notified-when-a-policy-matches) for configuration.
