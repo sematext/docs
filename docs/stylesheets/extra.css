@@ -1054,3 +1054,11 @@ img.dark-only,
     grid-template-columns: 1fr;
   }
 }
+
+/* EngageBay chat (loaded through GTM) forces color-scheme: none !important on its
+   iframe. On the slate theme Chrome then paints an opaque white backdrop behind the
+   whole frame (the large box on load, then the square around the chat icon).
+   color-scheme: light keeps the frame transparent on both themes. */
+#engagebay-container iframe {
+  color-scheme: light !important;
+}
