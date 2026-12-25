@@ -1,26 +1,29 @@
 title: Sematext Dashboards
 description: Sematext Cloud is a modern monitoring, log management, transaction tracing, real user monitoring, and synthetic monitoring system. Dashboards are a powerful feature for cohesive data analysis from multiple data sources such as logs, metrics, and events.
 
-Dashboards are your central location where you put everything together. Logs, application performance metrics, infrastructure inventory and processes, cluster data with Docker and Kubernetes metrics, and events that give you insight into what is happening with your system in real-time. Everything in one place for easy correlation and troubleshooting. 
+Dashboards are your central location where you put everything together. Logs, application performance metrics, infrastructure inventory and processes, cluster data with Docker and Kubernetes metrics, traces, and events that give you insight into what is happening with your system in real-time. Everything in one place for easy correlation and troubleshooting.
 
-In the example below, we have an Apache service endpoint and we are monitoring Core Web Vitals with [Synthetics App](/docs/synthetics/), we are monitoring Apache service performance metrics such as CPU, Memory usage and Network Traffic with a [Monitoring App](/docs/monitoring/) and we shipping logs to a Apache [Logs App](/docs/logs/). You can put all the data coming from these Apps in a single dashboard to have everything in one place.
+For example, for a single service you can put Core Web Vitals from a [Synthetics App](/docs/synthetics/), CPU, memory, and network metrics from a [Monitoring App](/docs/monitoring/), and the service's logs from a [Logs App](/docs/logs/) side by side in one dashboard.
 
-![Apache Dashboard](/docs/images/dashboards/apache-dashboard.png)
+![Dashboard with reports in the left panel and charts on the right](/docs/images/dashboards/dashboard-overview.webp)
 
 If you have a development and a production environment, it might make sense to have one Dashboard for each. You can create as many Dashboards as you want.
 
 Note that top level dashboards differ from what we call [App](/docs/guide/app-guide/) specific dashboards/reports. App specific reports are placed within each App, displaying data specific to that particular App. In contrast, dashboards can fetch data from multiple different Apps.
 
-You can create specific reports with various metrics, correlate them with logs and event timelines to get to the bottom of issues much easier.
-
-Log data is hard to analyze and can be extremely tedious to understand. Dashboards provide the means to display one or more metrics in parallel with logs, and display them in a unified report for easy correlation and investigation.
+You can create specific reports with various metrics and correlate them with logs and event timelines to get to the bottom of issues much easier.
 
 ## Creating Dashboards
-To create a Dashboard, start by going to the Dashboards screen and click the **+ Add New Dashboard** button. Give your Dashbord a name and click save.
 
-![Create Dashboard](/docs/images/dashboards/create-dashboard.gif)
+To create a Dashboard, go to the Dashboards screen and click **New Dashboard** in the top right corner. In the **Add Dashboard** panel give your Dashboard a **Name** and, optionally, a **Description**, then click **Continue**.
 
-After creating your Dashboard, you'll notice that a default Overview Report is automatically generated in the left menu panel. Additionally, a dialog will appear on the screen, prompting you to create your first component using the [Chart Builder](/docs/dashboards/chart-builder/) and add it to the report.
+![Add Dashboard panel with Name and Description fields](/docs/images/dashboards/dashboards-new-dashboard.webp)
+
+The new Dashboard opens with an empty **Overview** report in the left panel. The report area lists the components you can add to it, grouped by category: Events, Experience, Infrastructure, Logs, Monitoring, and Other. Click **+** next to a component to add it to the report. Chart components are configured with the [Chart Builder](/docs/dashboards/chart-builder/).
+
+![New dashboard with the Overview report and the list of components to add](/docs/images/dashboards/dashboard-new-component-picker.webp)
+
+Follow the [Quick Start](/docs/dashboards/quick-start/) guide for detailed instructions on adding components to Dashboard reports.
 
 ### Chart Builder
 
@@ -32,16 +35,47 @@ allowfullscreen class="video"></iframe>
 
 Learn more about [Chart Builder](/docs/dashboards/chart-builder/).
 
-## Dashboard Settings
+## Managing Dashboards
 
-On the Dashboards overview page, you have the ability to edit, delete, or clone your dashboards. Dashboards are top-level pages where you can add multiple reports in it. Upon opening a dashboard, all the reports you've created within it will be visible in the left menu panel. Hovering over a report name and clicking on the three dots presents options to edit, clone, delete the report, and define [report variables](/docs/dashboards/report-variables/).
+The Dashboards screen lists all Dashboards in your account. Click **...** in a Dashboard's **Actions** column to **Edit dashboard** (change its name and description), **Clone dashboard**, or **Delete dashboard**.
 
-![Dashboard Settings](/docs/images/dashboards/dashboard-settings.gif)
+![Dashboards list with the Actions menu open](/docs/images/dashboards/dashboards-list-actions.webp)
 
-Every Dashboard can have multiple Reports that act as buckets for your metrics, logs, infrastructure, events, and experience data. The data in one report are separated into components, which all live under the same roof in a Dashboard for easy correlation and troubleshooting.
+## Managing Reports
 
-Follow along the [Quick Start](/docs/dashboards/quick-start) guide for more detailed instructions on how to add components to Dashboard reports.
+Every Dashboard can have multiple Reports that act as buckets for your metrics, logs, infrastructure, traces, events, and experience data. The data in one report is separated into components, which all live under the same roof in a Dashboard for easy correlation and troubleshooting. When you open a Dashboard, its reports are listed in the left panel. To keep a long list tidy, put related reports into groups.
+
+The **...** menu in the top right corner of a Dashboard has these actions:
+
+- **Add Report** adds a new, empty report.
+- **Paste Report** adds a report you copied with **Copy Report**, from this or another Dashboard. When you paste, you pick which Apps the pasted report's components should use.
+- **Add Group** adds a group to the left panel, so you can organize reports.
+- **Edit Report**, **Clone Report**, **Copy Report**, and **Delete Report** act on the report that is open. A Dashboard always keeps at least one report, so **Delete Report** is disabled when only one is left.
+- **Manage Variables** defines [report variables](/docs/dashboards/report-variables/).
+- **Manage scheduled reports** sets up [scheduled reports](/docs/guide/scheduled-reports/) that email the report on a schedule.
+
+![The Dashboard's more menu with report actions](/docs/images/dashboards/dashboard-report-menu.webp)
+
+To act on a report that is not open, hover over its name in the left panel and click the three dots next to it: that menu has **Edit Report**, **Clone Report**, **Copy Report**, **Delete Report**, and **Manage Variables**.
+
+Above the report you can also switch between [Saved Views](/docs/guide/saved-views/), apply **Filters** to the whole report, pick the time range, and open the report in full screen.
+
+## Working with Components
+
+Every component has a **...** menu in its top right corner:
+
+- The buttons at the top reload the component's data, collapse it, open it in full screen, and copy a link to the component. Anyone who opens that link lands on the report with the component scrolled into view and highlighted.
+- **Add to dashboard** copies the component into a report of another Dashboard.
+- **Edit component** opens the component in the Chart Builder.
+- **Clone component** adds a copy of the component to the same report.
+- **Remove from report** deletes the component from the report.
+- **Export as image** saves the chart as an image.
+- Below that, each data series has a toggle to show or hide it in the chart, and a bell icon to create an [alert rule](/docs/alerts/) for it.
+
+![A component's menu with its actions and data series](/docs/images/dashboards/dashboard-component-menu.webp)
+
+Click a data point, or click and drag across a time-series chart, to open the [context menu](/docs/dashboards/context-menu/). From there you can zoom in, [explode the chart by tag](/docs/dashboards/explode-by-tag/), see the events and alerts for that time, and jump to the matching logs, traces, or metrics in the Apps the chart's data comes from.
 
 ## Getting Support
 
-We hope you enjoy using Sematext Dashboards. If you need further support or have any feedback regarding our products, please don't hesitate to [contact us](mailto:support@sematext.com)! You can also contact / talk to us using chat widget at the bottom right corner of the page or give us a shout [@Sematext](https://twitter.com/sematext). 
+We hope you enjoy using Sematext Dashboards. If you need further support or have any feedback regarding our products, please don't hesitate to [contact us](mailto:support@sematext.com)! You can also contact / talk to us using chat widget at the bottom right corner of the page.
