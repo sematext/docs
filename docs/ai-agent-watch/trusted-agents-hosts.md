@@ -9,7 +9,7 @@ Every distinct AI agent that AI Agent Watch sees - identified by its type and wh
 
 ![Detected Agents](/docs/images/aiam/detected-agents.png)
 
-From this list you can mark an agent as trusted, either one at a time or by its identity (so future instances of the same agent type on the same host are trusted automatically). Every event produced by that agent is then stamped as coming from a trusted agent.
+To mark an agent as trusted, click **⋯** at the end of its row and choose **Mark as Trusted**, or select several rows and mark them all at once. Trust is saved for the agent type where it runs, so new sessions of the same agent on the same host stay trusted. Every event from that agent is then stamped as coming from a trusted agent.
 
 You can also mark an agent as trusted where you review it: from the agent's details in the [Agent Inventory](agent-inventory.md#agent-details), or from its card on the [Agent Map](agent-map.md#agent).
 

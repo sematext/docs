@@ -47,13 +47,13 @@ The account-wide summary: how many agents you have, how much risky activity show
 
 ## Inventory
 
-Every AI agent detected in your account, one row per agent type and origin, with its trust, when it was first and last seen, and how many commands and destinations it used for the first time in the selected time range. Open an agent to see all its commands and destinations. See [Agent Inventory](agent-inventory.md).
+Every AI agent detected in your account, one row per agent type and origin (the host it runs on, or its Kubernetes cluster and namespace), with its [trust](trusted-agents-hosts.md#trusted-agents), when it was first and last seen, and how many commands and destinations it used for the first time in the selected time range. Open an agent to see all its commands and destinations. See [Agent Inventory](agent-inventory.md).
 
 ![Agent Inventory](/docs/images/aiam/agent-inventory.png)
 
 ## Map
 
-Agents in the middle, the commands they ran or the directories they touched on the left, and the destinations they connected to on the right. Risk alerts, PII detections, governance blocks, and untrusted agents and destinations are shown first; routine activity stays hidden. See [Agent Map](agent-map.md).
+Agents in the middle, the commands they ran or the directories they touched on the left, and the destinations they connected to on the right. [Risk alerts](alert-rules.md), [PII detections](pii-categories.md), [governance blocks](governance/policies.md), and untrusted [agents](trusted-agents-hosts.md#trusted-agents) and [destinations](trusted-agents-hosts.md#trusted-hosts) are shown first; routine activity stays hidden. See [Agent Map](agent-map.md).
 
 ![Agent Map](/docs/images/aiam/agent-map.png)
 

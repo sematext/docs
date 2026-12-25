@@ -36,7 +36,7 @@ When a governance policy blocks an action, Sematext Agent **4.14.0 or later** re
 
 Older agents still enforce your policies, but their blocks can't be tied to a policy. Those blocks still appear in the **Governance** report, but they may not show on the map or trigger alerts that depend on the policy.
 
-The **Governance policy attribution** check in **Settings → Governance Compatibility** tells you which hosts run an older agent. It's only checked once governance itself is ready on the host. When at least one host fails it, the Agent Map shows a notice with the number of hosts to upgrade.
+The **Governance policy attribution** check in **Settings → Governance Compatibility** tells you which hosts run an older agent. If any of your hosts need an upgrade, the [Agent Map](../agent-map.md) also shows a notice with how many.
 
 ## Check the host
 
