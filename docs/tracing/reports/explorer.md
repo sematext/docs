@@ -1,163 +1,126 @@
 title: Traces Explorer
-description: Browse and analyze traces in Sematext Cloud
+description: Find, filter, and sort spans in Sematext Tracing, from a latency heatmap down to a single trace
 
-The Traces Explorer lets you browse through your distributed traces to find specific requests, investigate issues, and analyze application behavior. You can filter traces by various criteria and drill down into individual trace details.
+The Traces Explorer lists the spans your services sent in the selected time range. Use it to find a slow or failing request, narrow the list down with filters, and open the full trace behind any span.
 
-![Traces Explorer](/docs/images/tracing/trace-explorer-01.png)
+![Traces Explorer with the span heatmap, the Spans table, and the Filters panel](/docs/images/tracing/trace-explorer.webp)
 
-## Filters Panel
+The page has four parts:
 
-The filters panel on the right provides several categories to narrow down your trace search:
+- The toolbar, with the span scope buttons and the Filters button
+- The heatmap of span durations over time
+- The Spans table
+- The Filters panel on the right
 
-### Trace Properties
-Expandable section for filtering by trace-level attributes.
+The time range picker, refresh, and auto-refresh (play) buttons in the top right work as they do everywhere else in Sematext Cloud. Everything you select, including filters, scope, and sort order, is kept in the page URL, so you can bookmark a view or send it to a teammate.
 
-### Duration
-Set minimum and maximum duration in milliseconds:
+## Span Scope
 
-- MIN: Show only traces longer than this threshold
-- MAX: Show only traces shorter than this threshold
+The three buttons at the top left choose which spans the page shows. The heatmap, the table, and the counts in the Filters panel all follow this choice.
 
-### Response Status
-Filter by HTTP response status categories:
+- **Entry spans** (default): spans where a request enters a service. These are root spans plus server and consumer spans, so you see one row per service hop, not every internal operation.
+- **Root spans**: only the first span of each trace. Use this to look at whole requests end to end.
+- **All spans**: every span, including internal and client spans.
 
-- Success (2xx): Successful responses
-- Redirect (3xx): Redirect responses
-- Client Error (4xx): Client-side errors
-- Server Error (5xx): Server-side errors
-- Other: Non-standard response codes
+## Span Heatmap
 
-Each option shows the percentage of traces in that category.
+The heatmap shows how span durations are distributed over time. Time runs along the bottom and span duration up the side, so slow spans sit in the upper rows.
 
-### Span Status
-Filter by span completion status:
+- A darker cell means more spans in that time slot and duration range.
+- Cells shift toward red as the share of spans with errors grows.
 
-- Ok: Successfully completed spans
-- Error: Spans that encountered errors
-- Unset: Spans without explicit status
+Click a cell, or drag across several, to see the number of spans, errors, time range, and duration range they cover. Click **Apply Filter** to narrow the page to that time range and duration range. The selection has to cover at least one second.
 
-Each option shows the percentage of traces with that status.
+## Spans Table
 
-### Span Error Flag
-Filter based on error flags:
+Each row is one span. Click a row to open its trace in [Trace Details](/docs/tracing/reports/trace-details/), with that span selected.
 
-- Has Errors: Traces containing spans with errors
-- No Errors: Traces with no error spans
+| Column | What it shows |
+|--------|---------------|
+| Status | The HTTP status code, or the span status (Ok, Error, Unset) when the span has no HTTP status |
+| Time | When the span started, and how long ago |
+| Span | The HTTP method and span name, with the trace ID and a copy button below |
+| Service / Host | The service name and the host that sent the span |
+| Spans | The number of spans in this span's trace |
+| Errors | The number of spans with errors in this span's trace |
+| Span Duration | How long the span took. Durations at or above the slow threshold are shown in red |
 
-Shows the percentage for each category.
+Sort by Time, Spans, Errors, or Span Duration by clicking the column header. Sorting is always descending: newest first, most spans or errors first, or slowest first. More rows load as you scroll.
 
-### Service & Environment
-Expandable section to filter by:
+### Filter From the Table
 
-- Specific services in your application
-- Environment attributes
+Most values in the table open a menu when you click them, so you can filter without leaving the list:
 
-### Database & Messaging
-Expandable section to filter by:
+- **Status**: Include value or Exclude value. An HTTP status filters by its class (for example, any 4xx).
+- **HTTP method** and **span name**: filter on that method or span name.
+- **Service** and **host** pills: Include value, Exclude value, or Copy. The service menu also has **See on Network Map**. The host menu links to that host's infrastructure views and has **See in Service Map**, which opens the [Service Map](/docs/service-map/) filtered to the host.
 
-- Database operations
-- Messaging system interactions
+### Slow Threshold
 
-### Other Attribute
-Expandable section for filtering by custom attributes you've added to your spans.
+The `≥ 500 ms` label in the Spans header shows the current slow threshold for the App. To change it, open the Spans panel menu and choose **Edit Threshold Duration**. The threshold is saved for the App.
 
-## Trace List
+## Filters
 
-The main area displays traces matching your filter criteria:
+There are two ways to filter the spans. Both change the same filters, and the heatmap, table, and Filters panel counts all update together.
 
-### Trace Table
-Each row shows:
+### Filters Button
 
-- Status: Visual indicator (Unset shown as gray box)
-- Time: Timestamp when the trace occurred
-- Trace: Operation name (e.g., "orders receive", "order-consumed")
-- Service: Which service handled the request (e.g., "fraud-detection", "accounting")
-- Hostname: The host that processed the request
-- Spans: Number of spans in the trace
-- Duration: How long the trace took (e.g., "27.24 ms", "11379.64 ms")
+![Filters button with a new filter row and the field picker open](/docs/images/tracing/trace-explorer-add-filter.webp)
 
-### Visual Elements
-- Timeline Chart: At the top, shows trace distribution over time as a histogram
-- Duration Indicator: Orange dot showing average duration (e.g., "≈ 2200 ms")
-- Status Badges: "Unset" status shown as gray badges in the Status column
+Click **Filters** in the toolbar, then **Add Filter**:
 
-## Viewing Trace Details
+1. Pick a field. `service.name`, `os.host`, `responseStatus`, `spanStatus`, and `error` come first, followed by every attribute key found in your spans.
+2. Choose **Include** to keep matching spans or **Exclude** to hide them.
+3. Select one or more values.
 
-Click on any trace row to open the detailed trace view, which shows:
+Each filter appears as a row in the popover. Change its values there, or click the trash icon to remove it. The Filters button shows how many filters are active.
 
-- Full waterfall visualization of all spans
-- Timing information for each operation
-- Service interactions
-- Error details if present
+### Filters Panel
 
-## Using Filters
+The panel on the right lists the most common filters with the share of spans for each value. Show or hide it with the list icon in the top right of the page.
 
-### Applying Filters
-1. Select filter options in the right panel
-2. Click "Apply" to update the trace list
-3. Multiple filters can be combined
+Click **+** next to a value to include it or **−** to exclude it, then click **Apply** for that section. **Clear** removes that section's filter, and **Reset all filters** at the top removes every filter.
 
-### Clearing Filters
-- Use "Clear" button to reset individual filter sections
-- Applied filters show checkboxes next to active options
+**Trace Properties** (open by default):
 
-### Filter Values
-When expanding filter sections like "Service & Environment", you can:
+- **Span Duration**: MIN and MAX in milliseconds. The value applies when you press Enter or leave the field.
+- **Response Status**: Success (2xx), Redirect (3xx), Client Error (4xx), Server Error (5xx), and Other. Other includes spans that have no HTTP status, such as database and messaging spans.
+- **Span Status**: Ok, Error, and Unset, from the OpenTelemetry span status.
+- **Span Error Flag**: Has Errors or No Errors.
+- **Service Name** and **Host Name**: the top values first. With more than four values, use the search box or **Show all**.
 
-- Search for specific values using the filter input
-- Select multiple values with checkboxes
-- See the count or percentage for each option
+The sections below list attributes found in your spans, grouped by prefix:
+
+- **Service & Environment**: `service.*`, `deployment.*`, `os.*`, host, and environment attributes
+- **HTTP**: `http.*` attributes
+- **Database & Messaging**: `db.*` and `messaging.*` attributes
+- **Other Attribute**: every other attribute, including your own custom ones
+
+For large time ranges the panel may note that its counts don't include some of the active filters. The table and heatmap still apply every filter.
 
 ## Common Use Cases
 
-### Finding Slow Requests
-1. Set a MIN duration value (e.g., 1000 ms) to show only slow traces
-2. Review which operations appear most frequently
-3. Click on traces to see the detailed timing breakdown
+### Find Slow Requests
 
-### Investigating Errors
-1. In Response Status, select "Server Error (5xx)" or "Client Error (4xx)"
-2. Or in Span Status, select "Error"
-3. Or in Span Error Flag, select "Has Errors"
-4. Review which services and operations are failing
+1. Look for cells in the upper rows of the heatmap, select them, and click **Apply Filter**. Or set a MIN value under Span Duration.
+2. Sort the table by **Span Duration** to see the slowest spans first.
+3. Open a span to see where the time went in [Trace Details](/docs/tracing/reports/trace-details/).
 
-### Service-Specific Analysis
-1. Expand "Service & Environment"
-2. Select specific services (e.g., "accounting", "fraud-detection")
-3. Review traces for those services
-4. Check duration patterns and error rates
+### Investigate Errors
 
-### Database Performance
-1. Expand "Database & Messaging"
-2. Filter for database-related operations
-3. Check duration to identify slow queries
-4. Look for patterns in database access
+1. In the Filters panel, include **Client Error (4xx)** or **Server Error (5xx)** under Response Status, or **Error** under Span Status.
+2. Sort by **Errors** to bring the traces with the most failing spans to the top.
+3. Click a service pill and choose **Include value** to focus on one service.
 
-## Timeline Navigation
+### Follow One Service
 
-The histogram at the top shows:
+1. Click **Filters**, then **Add Filter**, and pick `service.name`.
+2. Select the service, and keep **Entry spans** selected to see the requests it received.
+3. Switch to **All spans** to also see its outgoing calls and internal operations.
 
-- Trace volume distribution over time
-- Darker bars indicate higher trace volume
-- Time labels showing the selected time range
-- Click and drag to zoom into specific periods
+### Look at Whole Requests
 
-## Tips for Effective Use
-
-### Performance Analysis
-- Use MIN duration to find your slowest requests
-- Compare similar operations across different time periods
-- Look for patterns in trace volume on the timeline
-
-### Error Investigation
-- Combine multiple error filters for precise analysis
-- Check both Response Status and Span Status for complete error picture
-- Look at error percentages to understand error rates
-
-### Efficient Filtering
-- Start with broad filters and progressively narrow down
-- Use percentages shown next to each filter to understand data distribution
-- Clear filters between different investigations to avoid confusion
+Choose **Root spans** to show one row per trace. Sorting by **Spans** finds the largest traces, and sorting by **Span Duration** finds the slowest requests end to end.
 
 ## Next Steps
 
