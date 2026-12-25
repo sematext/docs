@@ -5,11 +5,13 @@ AI Agent Watch tracks two kinds of trust: which **ai agents** are running on you
 
 ## Trusted agents
 
-Every distinct AI agent that AI Agent Watch sees - identified by its type, version, host, cluster, and namespace - is added to your account's list of detected agents the first time it's observed. New agents start out **untrusted**.
+Every distinct AI agent that AI Agent Watch sees - identified by its type and where it runs (its host, or its cluster and namespace on Kubernetes) - is added to your account's list of detected agents the first time it's observed. The agent's version isn't part of its identity, so updating an agent keeps its trust. New agents start out **untrusted**.
 
 ![Detected Agents](/docs/images/aiam/detected-agents.png)
 
-From this list you can mark an agent as trusted, either one at a time or by its identity (so future instances of the same agent type/version on the same host are trusted automatically). Every event produced by that agent is then stamped as coming from a trusted agent.
+To mark an agent as trusted, click **⋯** at the end of its row and choose **Mark as Trusted**, or select several rows and mark them all at once. Trust is saved for the agent type where it runs, so new sessions of the same agent on the same host stay trusted. Every event from that agent is then stamped as coming from a trusted agent.
+
+You can also mark an agent as trusted where you review it: from the agent's details in the [Agent Inventory](agent-inventory.md#agent-details), or from its card on the [Agent Map](agent-map.md#agent).
 
 Use this to distinguish agents you've deliberately deployed and reviewed from ones that show up unexpectedly. A new, untrusted agent appearing on a host is usually worth a look, which is why AI Agent Watch ships with a default alert rule, **New Agent Detected**, that notifies you the moment an `agent_session_started` event comes in from an agent that isn't yet marked trusted.
 
@@ -24,6 +26,8 @@ See [Strict Policies for Newly Discovered Agents](governance/strict-default-poli
 A trusted host is an outbound destination - a hostname, IP address, or CIDR block - that you've whitelisted. You manage the list from the AI Agent Watch settings for your App.
 
 ![Trusted Hosts](/docs/images/aiam/trusted-hosts.png)
+
+You can also mark a destination as trusted from the [Agent Map](agent-map.md#destination) destination details, or from an agent's **Network Destinations** tab in the [Agent Inventory](agent-inventory.md#network-destinations).
 
 When an agent opens a connection or sends data, AI Agent Watch checks the destination against your trusted host list and stamps the resulting event accordingly. Connections and traffic to destinations not on the list are treated as untrusted, which is what the default "Connection to Untrusted Host" alert rule keys off of.
 
@@ -40,3 +44,5 @@ For example:
 - Combine `isTrustedAgent = false` with `isTrustedHost = false` on the same rule to alert specifically on the riskier combination: an untrusted agent talking to a destination you haven't approved.
 
 In other words, trust isn't a single on/off switch for alerting - it's a field you can build as many rules around as you need, each with whatever priority makes sense for your environment.
+
+Trust also decides what the [Agent Map](agent-map.md#choose-what-to-show) shows. Everything an untrusted agent does is drawn, and connections to untrusted destinations are drawn, while a trusted agent's routine work with trusted destinations stays hidden. As you build out your trusted agents and hosts, the map gets quieter and what's left on it is what's worth reviewing.
