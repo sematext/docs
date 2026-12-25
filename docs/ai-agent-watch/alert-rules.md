@@ -45,9 +45,28 @@ When you enable AI Agent Watch, it adds default rules to your account. These inc
 
 **Read from System Path**, **Access to .env File**, and **Shell Command Execution** are included as examples and are disabled by default. You can edit their conditions to fit your environment before enabling them.
 
-Open **AI Agent Watch → Event Alerting → Alert Rules** to review the defaults, edit conditions, enable or disable rules, or create your own. You can also configure notification recipients and schedules for each rule.
+Open **AI Agent Watch → Event Alerting → Risk Alerts** to review the defaults, edit conditions, enable or disable rules, or create your own. You can also configure notification recipients and schedules for each rule.
 
 ![Alert Rules](/docs/images/aiam/alert-rules.png)
+
+## Credential access alerts
+
+The [Sematext Agent](/docs/agents/sematext-agent/) reports shell commands and file reads to AI Agent Watch, where they are checked against a built-in catalog of credential sources. When a command or path matches, AI Agent Watch adds the corresponding category to the original event's `credentialSource` field.
+
+Two default alert rules use this field. Both are enabled by default with **CRITICAL** priority.
+
+| Rule | Event type |
+|---|---|
+| Access to Credential File | `file_read` |
+| Credential Access via Shell | `tool_executed` |
+
+For example, running `cat ~/.aws/credentials` can trigger **Credential Access via Shell** with `credentialSource` set to `Cloud credentials`.
+
+### Choose which sources trigger alerts
+
+Under **AI Agent Watch → Event Alerting → Risk Alerts**, edit **Access to Credential File** for file reads or **Credential Access via Shell** for commands. In the **Credential source** condition, use `in`, select the categories you want, and save the rule.
+
+The catalog covers eight categories — Password store, SSH / GPG key, Cloud credentials, Kubernetes / Docker, Developer tool tokens, Secrets manager, OS credential dump, and Browser credentials.
 
 ## Governance events
 

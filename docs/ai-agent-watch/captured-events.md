@@ -49,6 +49,12 @@ Available event types and fields vary by platform. See [Platform Support](platfo
 
 Governance events record the matched condition for the blocked operation. Depending on the event type, they also carry the binary, file path, or destination IP and port.
 
+## Credential source
+
+AI Agent Watch checks the file path in a `file_read` event or the command line in a `tool_executed` event against a built-in catalog of credential sources. If it finds a match, it adds the matching category to the event's `credentialSource` field. Otherwise, the event omits this field.
+
+For example, when an AI agent runs `cat ~/.aws/credentials`, AI Agent Watch sets `credentialSource` to `Cloud credentials` on the `tool_executed` event. You can use this field to [choose which categories trigger credential access alerts](alert-rules.md#choose-which-sources-trigger-alerts).
+
 ## LLM usage and session costs
 
 `llm_usage` reports a model call's provider, model, available input/output/cache token counts, and, where available, reasoning tokens and service-tier metadata. Sematext calculates the call's cost and records its pricing status. At `agent_session_end`, captured usage and costs are aggregated for the session.
