@@ -1,30 +1,57 @@
 title: Sematext Dashboards Reports and Components
-description: Sematext Cloud is a modern monitoring, log management, transaction tracing, real user monitoring, and synthetic monitoring system that includes a plethora of different integrations. It is a suite of products that combine high-quality logging experience with other monitoring and alerting devops tools helping fix IT production issues
+description: Add components to a Sematext Dashboard report, arrange and save them, and use chart controls to inspect metrics, logs, and events side by side.
 
-## Dashboards Reports
+A report is one page of a [Dashboard](/docs/dashboards/). It holds components: charts, tables, numbers, and maps that show your metrics, logs, events, infrastructure, Experience, and Synthetics data. Components in the same report can get their data from different Apps, so you can put a service's CPU usage, error logs, and deployment events on one screen and compare them over the same time range.
 
-The **Report Menu** is where the true power of Sematext's Dashboards lies. This is where Observability comes to life. **Events, Logs, Metrics, Experience, Synthetics, and Infrastructure data** are **integrated** in a **single Reports pane**, and used to **correlate metrics** with **application and server logs, events, alerts, anomalies**, and much more! 
+To create, copy, group, or delete reports, see [Managing Reports](/docs/dashboards/#managing-reports).
 
-Here's how you can **correlate Metrics with Events and Logs**, and view it all in a single view.
+## Adding Components
 
-![Dashboard Reports](/docs/images/dashboards/elasticsearch-dashboard.png)
+1. Open the report and click the **Add component** icon at the top of the screen, to the left of the time picker. A new, empty report shows the list of components right away.
+2. Find the component you need. Pick a category on the left (Events, Experience, Infrastructure, Logs, Monitoring, or Other) or use the search box.
+3. Click **+** next to the component, then choose the data it should show. For charts, you do this in the [Chart Builder](/docs/dashboards/chart-builder/).
+4. Click **Apply Changes**. The component appears in the report.
+5. Click **Save Changes** above the report to keep it.
 
-## Dashboard Components
+![Dashboard report with number and chart components, and the Add component icon outlined to the left of the time picker](/docs/images/dashboards/report-add-component.webp)
 
-The image below shows a common Monitoring App component. Using the component settings dropdown menu, you can easily add any metrics components from one or more Apps to the Dashboard. Create correlations reports, observe and analyze how multiple technologies coexist in your system. Zoom and time shift through charts, display a single component in full view, create alerts, and effortlessly share reports across your organization. 
+The [Quick Start](/docs/dashboards/quick-start/) lists the built-in components, and the [components overview](/docs/dashboards/components-overview/) describes the generic ones, such as the time series chart, data table, and heatmap.
 
-![Metrics Dashboards Component](/docs/images/dashboards/metrics-dashboard-component-2.png)
+To copy a component that already exists in an App or in another Dashboard, open its **...** menu and choose **Add to dashboard**.
 
-Just like a Monitoring App component, a Logs App components have interactive elements as well. Here you can choose from Log Tables, Logs counts, and much more. Use the **+ Add New Component** button to add a Logs App component to your Dashboard, and combine them with Monitoring App components for full observability of your stack. Refer to [Logs Component Settings](/docs/logs/reports-and-components/#logs-component-settings) for detailed information.
+## Arranging and Saving
 
-Our tools will help your DevOps team find common exceptions, detect patterns in behaviours, and solve performance issues and availability problems.
+Drag a component by its header to move it, or drag its bottom right corner to resize it. The other components move to make room.
 
-### Saved Views
+When you move, resize, add, edit, or remove components, the report shows two buttons:
 
-With [Saved Views](/docs/guide/saved-views) you can save your filters and groups for faster access later. If you find yourself often applying the same filters on your data then this feature can be a time saver.
+- **Save Changes** saves the report.
+- **Reset** discards everything you changed since the last save.
 
-### Report Variables
+If you leave the Dashboard before saving, Sematext asks you to confirm, because your changes will be lost.
 
-Report Variables are user-defined variables that are used to dynamically filter and group data in reports. These variables can be used to filter data based on certain conditions, and add dynamic values to the reports. Report Variables allow users to make reports more flexible and reusable, as they can be updated and reused across multiple reports without having to manually change the data in each report.
+## Working with Charts
 
-Refer to [report variables](/docs/dashboards/report-variables/) for more information.
+Hover over a chart to see its values at that point in time. A dashed line marks the same time on the other charts in the report, so you can check whether a CPU spike lines up with a change elsewhere.
+
+![Pointer over a chart, which shows its values, the time controls, the alert bell, and the more menu; the same time is marked on the other charts](/docs/images/dashboards/component-hover-controls.webp)
+
+These controls also appear while you hover:
+
+- The arrows and magnifying glasses above the chart move the time range back or forward and zoom out or in. The new time range applies to the whole report.
+- The bell icon creates an [alert rule](/docs/alerts/) from the chart.
+- The **...** menu has the component's actions, such as edit, clone, open in full screen, and export as image. [Working with Components](/docs/dashboards/#working-with-components) describes each one.
+
+Click a data point, or click and drag across a time series chart, to open the [context menu](/docs/dashboards/context-menu/). From there you can zoom in or jump to the logs, events, and alerts for the time you selected.
+
+## Logs Components
+
+Logs components include log tables, log counts, and top values of a log field. A log table in a Dashboard has its own options, such as choosing columns and exporting logs. See [Logs Component Settings](/docs/logs/reports-and-components/#logs-component-settings).
+
+## Saved Views
+
+A [Saved View](/docs/guide/saved-views/) stores the filters and groups you applied to a report, so you can return to them without setting them up again.
+
+## Report Variables
+
+[Report Variables](/docs/dashboards/report-variables/) let you filter or group several components at once. For example, add a variable for the host tag, then pick a host from **Filters** to switch every component that uses the variable to that host.
