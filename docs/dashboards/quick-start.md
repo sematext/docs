@@ -1,7 +1,7 @@
 title: Sematext Dashboards Quick Start
 description: Add your first component to a Sematext Dashboard report, arrange it, and save it. Includes a table that shows which component category to use.
 
-This guide adds a chart of your busiest hosts to a Dashboard report. The steps are the same for every other component.
+This guide adds a chart of your busiest hosts to a Dashboard report. The steps are the same for other components, except that the button in step 2 is called **Save** when you build your own chart.
 
 Before you start, you need:
 

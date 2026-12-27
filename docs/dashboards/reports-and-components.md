@@ -10,7 +10,7 @@ To create, copy, group, or delete reports, see [Managing Reports](/docs/dashboar
 1. Open the report and click the **Add component** icon at the top of the screen, to the left of the time picker. A new, empty report shows the list of components right away.
 2. Find the component you need. Pick a category on the left (Events, Experience, Infrastructure, Logs, Monitoring, or Other) or use the search box.
 3. Click **+** next to the component, then choose the data it should show. For charts, you do this in the [Chart Builder](/docs/dashboards/chart-builder/).
-4. Click **Apply Changes**. The component appears in the report.
+4. Click **Apply Changes**, or **Save** if you are adding a chart. The component appears in the report.
 5. Click **Save Changes** above the report to keep it.
 
 ![Dashboard report with number and chart components, and the Add component icon outlined to the left of the time picker](/docs/images/dashboards/report-add-component.webp)
