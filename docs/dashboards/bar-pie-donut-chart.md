@@ -1,28 +1,34 @@
 title: Bar, Pie, and Donut Charts
-description: Shows multiple series from different Apps.
+description: Compare hosts, services, or other groups with a bar chart, or show how a total splits into parts with a pie or donut chart.
 
-Bar chart is a graphical representation that uses rectangular bars to display data values for different categories or groups, offers comparisons among the items being measured based on the length or height of the bars. 
+Use a bar chart to compare groups, such as the hosts with the highest CPU usage. Use a pie or donut chart to show how a total splits into parts, such as log events by severity. If there are many groups, use a bar chart, because small slices are hard to compare.
 
-Pie chart is a circular statistical graphic divided into slices to show numerical proportions. Each slice represents a portion of the whole, and the size of each slice shows the relative quantity or percentage of that portion in relation to the total. The slices form a complete circle, and the emphasis is on comparing the sizes of the different slices to see proportions. Donut charts are like Pie Charts, but with the hole in the center.
+Each bar or slice is one value for the whole time range selected at the top right of the report. To see how values change over time, use a [Time Series Chart](/docs/dashboards/time-series-chart/).
 
-The displayed values depends on the selected data time picker located at the top right of the dashboard.
+To add a chart, follow the [Quick Start](/docs/dashboards/quick-start/). To change one, open its **...** menu and choose **Edit component**.
 
-![Bar Chart](/docs/images/dashboards/bar-chart.png)
+## Choose the Data
 
-## Configuration
+1. Select the **App** and one or more **Metrics**.
+2. In [Group by](/docs/dashboards/chart-builder/#group-by), select the tag to compare, such as the host. Each value of the tag gets its own bar or slice.
+3. To show only the most recent value instead of the whole time range, turn on [Only latest interval](/docs/dashboards/chart-builder/#only-latest-interval).
 
-You can configure these charts either during their initial creation or afterward by clicking on the three dots that appear on hover and selecting 'Edit Component'.
+[Transformation](/docs/dashboards/chart-builder/#transformation), [Filter by](/docs/dashboards/chart-builder/#filter-by), and [Rollup by](/docs/dashboards/chart-builder/#rollup-by) are optional. Click **Add Data Series** to show more data in the same chart.
 
-- Choose All Apps or a specific App that you want to fetch data from.
-- Choose one or more metric
-- Enter optional parameters such as:
-  - [Transformation](/docs/dashboards/chart-builder/#transformation)
-  - [Filter By](/docs/dashboards/chart-builder/#filter-by)
-  - [Group by](/docs/dashboards/chart-builder/#group-by)
-  - [Rollup By](/docs/dashboards/chart-builder/#rollup-by)
-    
-While building the chart, a preview is available on the top left. Additionally, you have the option to add multiple data series, clone existing ones, adjust visibility.
+## Change the Layout
 
-![Bar Chart Configuration](/docs/images/dashboards/bar-chart-configuration.gif)
+Select **Options** below the data series.
 
-> You can also click on a data series to instantly apply its associated filter, query, and grouped field's value to the report, making it easier to drill down into specific logs or metrics.
+![Bar chart settings with Options selected, and Chart orientation and Individual series outlined](/docs/images/dashboards/bar-chart-options.webp)
+
+- **Chart orientation** makes the bars horizontal or vertical. Horizontal bars leave more room for long names.
+- **Chart Type** switches between a pie and a donut.
+- **Individual series** puts each data series on its own tab.
+
+Pie and donut charts also have a **Legend** section, where you set the legend's position.
+
+## Filter the Report from a Chart
+
+Click a bar or slice to filter the whole report by its value. For example, click a host to see only that host in the other charts.
+
+If the chart shows logs or events, the click opens a menu instead. Choose **Filter by** to filter the report, or one of the other options to see the matching logs or events.

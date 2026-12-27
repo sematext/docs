@@ -1,32 +1,30 @@
-title: Data Table
-description: Shows data in a tabular format.
+title: Datatable
+description: Show metrics or logs as a table with exact values, sort it, and export it to a CSV file.
 
-The Data Table Component displays your data in a clear, easy-to-read table with rows and columns. Instead of showing data with bars or slices, it organizes information into a simple grid. This format is helpful when you need to focus on the full text that might be hard to see in charts like Bar Charts or Pie Charts. The Data Table emphasizes clear and detailed data presentation, giving you a straightforward way to view your metrics and logs.
+A datatable shows exact values in rows and columns. Use it when you need precise numbers, or when names are too long to read in a chart.
 
-The displayed values depend on the selected date and time picker located at the top right of the dashboard.
+The values cover the time range selected at the top right of the report.
 
-![Data Table](/docs/images/dashboards/datatable.png)
+To add a datatable, follow the [Quick Start](/docs/dashboards/quick-start/). To change one, open its **...** menu and choose **Edit component**.
 
-## Configuration
+## Choose the Data
 
-You can configure Data Table component either during its initial creation or afterward by clicking on the three dots that appear on hover and selecting 'Edit Component'.
+1. Select the **App** and one metric. A datatable has one data series with one metric.
+2. In [Group by](/docs/dashboards/chart-builder/#group-by), select one or more tags. Each tag becomes a column. The table stays empty until you select a tag.
+3. To show only the most recent value instead of the whole time range, turn on [Only latest interval](/docs/dashboards/chart-builder/#only-latest-interval).
 
-- Choose All Apps or a specific App that you want to fetch data from.
-- Choose a metric
-- Choose tags from the [Group by](/docs/dashboards/chart-builder/#group-by) section to display on the Data Table
-- Enter optional parameters such as:
-  - [Transformation](/docs/dashboards/chart-builder/#transformation)
-  - [Filter By](/docs/dashboards/chart-builder/#filter-by)
-  - [Rollup By](/docs/dashboards/chart-builder/#rollup-by)
-    
-While building the chart, a preview is available in top left. 
+[Transformation](/docs/dashboards/chart-builder/#transformation), [Filter by](/docs/dashboards/chart-builder/#filter-by), and [Rollup by](/docs/dashboards/chart-builder/#rollup-by) are optional.
 
-![Data Table Configuration](/docs/images/dashboards/data-table-edit-configuration.gif)
+## Sort the Table
 
-You can sort data table columns by going into Edit Configuration, which will save this setting. 
+Click a column header to sort the table while you look at it.
 
-![Data Table Sort](/docs/images/dashboards/data-table-edit-sort.png)
+To set the order everyone sees when they open the report, use **Sort by** in the settings. Choose a tag and an order, click **Save**, and then click **Save Changes** above the report.
 
-You can also export the data table to a CSV file by hovering over the header and clicking on the export icon.
+![Datatable settings with Group by and Sort by outlined, and the table preview on the left](/docs/images/dashboards/data-table-sort.webp)
 
-![Data Table Sort](/docs/images/dashboards/data-table-export.png)
+## Export to CSV
+
+Hold the pointer over the table and click the **Export as CSV** icon in its header. If the header is hidden, the option is in the **...** menu.
+
+![Report with the Export as CSV icon outlined in the header of a datatable](/docs/images/dashboards/data-table-export-csv.webp)
