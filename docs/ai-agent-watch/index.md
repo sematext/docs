@@ -9,6 +9,7 @@ Review AI activity across company servers and employee workstations in one place
 
 ## Why use it
 
+- **Know which agents you have.** The [Agent Inventory](agent-inventory.md) lists every detected agent, where it runs, and what it started doing recently. The [Agent Map](agent-map.md) shows how agents connect to the commands they run, the files they touch, and the destinations they talk to, with risky activity first.
 - **See what your agents actually do.** Investigate sessions, tool executions, file activity, and outbound connections in [reports](reports.md), with visibility into the activity available from each supported platform.
 - **Catch risky behavior.** Get notified about unexpected activity, such as credential access or connections to unfamiliar destinations, using [alert rules](alert-rules.md).
 - **Protect sensitive information.** Detect credentials, API keys, and personal data in captured content with [PII categories](pii-categories.md).
@@ -48,6 +49,8 @@ Follow [Getting Started](getting-started.md) to connect your servers or workstat
 - [Platform Support](platform-support.md) - supported platforms and capabilities
 - [AI Provider Accounts](ai-provider-accounts.md) - keep data from personal AI accounts out of Sematext Cloud
 - [Reports](reports.md) - explore activity and investigate sessions
+- [Agent Inventory](agent-inventory.md) - every detected agent, its trust, and its new commands and destinations
+- [Agent Map](agent-map.md) - agents, commands, files, and destinations on one map
 - [Captured Events](captured-events.md) - available activity and platform coverage
 - [Governance](governance/index.md) - policies, enforcement, and requirements
 - [Strict Default Policies](governance/strict-default-policies.md) - automatically restrict unreviewed agents

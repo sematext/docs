@@ -179,6 +179,8 @@ nav:
         - macOS, Windows and WSL Setup: ai-agent-watch/macos-windows.md
         - AI Provider Accounts: ai-agent-watch/ai-provider-accounts.md
       - Reports: ai-agent-watch/reports.md
+      - Agent Inventory: ai-agent-watch/agent-inventory.md
+      - Agent Map: ai-agent-watch/agent-map.md
       - Captured Events: ai-agent-watch/captured-events.md
       - Trusted Agents & Hosts: ai-agent-watch/trusted-agents-hosts.md
       - PII Categories: ai-agent-watch/pii-categories.md
