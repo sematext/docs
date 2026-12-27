@@ -15,7 +15,7 @@ You can create specific reports with various metrics and correlate them with log
 
 ## Creating Dashboards
 
-To create a Dashboard, go to the Dashboards screen and click **New Dashboard** in the top right corner. In the **Add Dashboard** panel give your Dashboard a **Name** and, optionally, a **Description**, then click **Continue**.
+To create a Dashboard, go to the Dashboards screen and click **New Dashboard** in the top right corner. If you don't have any Dashboards yet, you can also click **Create Dashboard** in the middle of the screen. In the **Add Dashboard** panel give your Dashboard a **Name** and, optionally, a **Description**, then click **Continue**.
 
 ![Add Dashboard panel with Name and Description fields](/docs/images/dashboards/dashboards-new-dashboard.webp)
 
@@ -48,13 +48,13 @@ Every Dashboard can have multiple Reports that act as buckets for your metrics, 
 The **...** menu in the top right corner of a Dashboard has these actions:
 
 - **Add Report** adds a new, empty report.
-- **Paste Report** adds a report you copied with **Copy Report**, from this or another Dashboard. When you paste, you pick which Apps the pasted report's components should use.
+- **Paste Report** adds a report you copied with **Copy Report**, from this or another Dashboard. If the report uses Apps that aren't available to you here, you pick replacements when you paste.
 - **Add Group** adds a group to the left panel, so you can organize reports.
 - **Edit Report**, **Clone Report**, **Copy Report**, and **Delete Report** act on the report that is open. A Dashboard always keeps at least one report, so **Delete Report** is disabled when only one is left.
 - **Manage Variables** defines [report variables](/docs/dashboards/report-variables/).
 - **Manage scheduled reports** sets up [scheduled reports](/docs/guide/scheduled-reports/) that email the report on a schedule.
 
-![The Dashboard's more menu with report actions](/docs/images/dashboards/dashboard-report-menu.webp)
+![Dashboard with the more menu in the top right corner open and outlined, showing the report actions](/docs/images/dashboards/dashboard-report-menu.webp)
 
 To act on a report that is not open, hover over its name in the left panel and click the three dots next to it: that menu has **Edit Report**, **Clone Report**, **Copy Report**, **Delete Report**, and **Manage Variables**.
 
@@ -72,7 +72,7 @@ Every component has a **...** menu in its top right corner:
 - **Export as image** saves the chart as an image.
 - Below that, each data series has a toggle to show or hide it in the chart, and a bell icon to create an [alert rule](/docs/alerts/) for it.
 
-![A component's menu with its actions and data series](/docs/images/dashboards/dashboard-component-menu.webp)
+![Dashboard with a chart's more menu open and outlined, showing the component's actions and data series](/docs/images/dashboards/dashboard-component-menu.webp)
 
 Click a data point, or click and drag across a time-series chart, to open the [context menu](/docs/dashboards/context-menu/). From there you can zoom in, [explode the chart by tag](/docs/dashboards/explode-by-tag/), see the events and alerts for that time, and jump to the matching logs, traces, or metrics in the Apps the chart's data comes from.
 
