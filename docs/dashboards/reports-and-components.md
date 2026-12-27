@@ -15,7 +15,7 @@ To create, copy, group, or delete reports, see [Managing Reports](/docs/dashboar
 
 ![Dashboard report with number and chart components, and the Add component icon outlined to the left of the time picker](/docs/images/dashboards/report-add-component.webp)
 
-The [Quick Start](/docs/dashboards/quick-start/) lists the built-in components, and the [components overview](/docs/dashboards/components-overview/) describes the generic ones, such as the time series chart, data table, and heatmap.
+The [Quick Start](/docs/dashboards/quick-start/) walks through these steps with an example. The [components overview](/docs/dashboards/components-overview/) links to a page for each type of chart you can build yourself, such as the time series chart, data table, and heatmap.
 
 To copy a component that already exists in an App or in another Dashboard, open its **...** menu and choose **Add to dashboard**.
 
