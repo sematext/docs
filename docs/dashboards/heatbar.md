@@ -1,87 +1,40 @@
 title: Heatbar
-description: Heatbar is a single-line heatmap that is shown above the main, time-series chart.
+description: Show errors, warnings, or events as a colored strip above a time series chart, so you can see what happened when a metric changed.
 
-Heatbar is a single-line <a href="https://en.wikipedia.org/wiki/Heat_map" target="_blank" title="Opens a new tab">heatmap</a> that is shown above the main, time-series chart.  
-You can style any series as a heatbar, but it's especially suitable for events and logs.  
+A heatbar is a strip of colored squares above a time series chart. Each square covers a short period of time, and a darker color means a higher value. Use it to see whether errors, warnings, or events line up with changes in the chart below.
 
-Here you can see a time-series chart which shows the total number of logs and, above it, a heatbar which tracks only errors among them.
+This heatbar shows the number of log warnings above the CPU usage of two pods:
 
-![Heatbars example](/docs/images/dashboards/heatbar-1-example-usage-logs-with-errors.png)
+![Dashboard report with a heatbar of log warnings outlined above a CPU usage chart](/docs/images/dashboards/heatbar-warnings-above-cpu.webp)
 
-A chart can have multiple series configured as heatbars, like in the following example:
+## Add a Heatbar
 
-![More than one Heatbar](/docs/images/dashboards/heatbar-1.1-more-than-one-hb-series.png)
+A heatbar is a data series in a [time series chart](/docs/dashboards/time-series-chart/), not a separate component. To add one to an existing chart:
 
-If all of the series are heatbars the main time-series chart is not even shown.  
-For example, the following chart is configured to show a single heatbar series, `CPU User` grouped by `OS Host`:
+1. Open the chart's **...** menu and choose **Edit component**.
+2. Add a data series and choose its type. Logs and events work best.
+3. Select the **App** and the **Metric**. To count logs, choose `count()`.
+4. Enter a short **Label**, such as `Warnings`. It appears to the left of the heatbar, where labels over 15 characters are shortened.
+5. Open [Filter by](/docs/dashboards/chart-builder/#filter-by) and enter a **Query**, such as `level:warn`. Press **Enter** to apply it. Field names and values depend on your logs.
+6. Open **Style**, set **Type** to **heatbar**, and choose a **Color**.
+7. Click **Save**, then click **Save Changes** above the report.
 
-![Just heatbars](/docs/images/dashboards/heatbar-1.2-only-cpu-user-by-host.png)
+![Edit Component screen with the Style section outlined, where the type is set to heatbar and the color to red](/docs/images/dashboards/heatbar-style.webp)
 
-The chart shows six heatbars because the `CPU User` metric was reported by six different `OS Hosts` during the observed time range.
+If you don't have a chart yet, follow the [Quick Start](/docs/dashboards/quick-start/) to create one.
 
-### Creating Heatbars
+## See What Happened
 
-Let's build the usage logs with errors component together.  
+Hover over a square to see its time range and value.
 
-Since the total number of logs is not particularly interesting, we'll monitor a certain subset of logs, for example logs which contain the word `Usage`.  
-We'll have our time-series chart tracking all *Usage* logs and additionally, we'll use a heatbar to track only errors, like we've seen in the first Heatbar example above.  
+Click a square in a logs heatbar to open the matching logs. The panel uses the same query as the heatbar and the time range of that square, so you can go from a dark square to the log messages behind it.
 
-In your dashboard, click on the `Add component` button on the top of the screen, which looks like this:
+## Show Several Heatbars
 
-![Add component](/docs/images/dashboards/heatbar-2-add-component.png)
+| To show | Do this |
+|---|---|
+| Different things, such as errors and deployments | Add a data series for each and set its **Type** to **heatbar** |
+| One heatbar per host, service, or other tag | Set [Group by](/docs/dashboards/chart-builder/#group-by) in the heatbar's data series |
+| Only heatbars, without a chart below | Set **Type** to **heatbar** in every data series |
 
-In the first dialog choose `Time Series Chart`:
-
-![Time-series chart](/docs/images/dashboards/heatbar-2.1-time-series-chart.png)
-
-Then choose `Logs` data series:
-
-![Logs data series](/docs/images/dashboards/heatbar-2.2-logs-data-series.png)
-
-If you're creating your first chart, the initial result may look intimidating at first glance:
-
-![New chart](/docs/images/dashboards/heatbar-3-empty-ts-chart_2.png)
-
-It's just a matter of choosing what we want our chart to show. So far we've chosen a type of chart, but haven't specified which **App** to use as the source of data and which **metric** from that App to show.  
-
-In the `App` field, choose any *Logs App* that contains data and in the `Metric` field choose a special function `count()`, which represents the number of logs.
-We'll name this data series `Usage logs`, so type that into the `Label` field.
-
-Great, errors are gone and we already see data in our chart preview:
-
-![Chart shows data](/docs/images/dashboards/heatbar-4-count-in-ts-chart_2.png)
-
-Let's keep things organized, change the `Custom chart` title in the upper left corner to `Usage`. You just need to click on the title to edit it in-place.  
-
-Next, in the `Filter by` section, shown below, we are going to add a filter to our data series by typing `Usage` into the `Query` field. When you're done typing, you can apply the change with the Enter key (while the cursor is still in the `Query` field) and the chart will be updated, now containing only those logs which matched the query.
-
-![Enter query](/docs/images/dashboards/heatbar-5-enter-query_2.png)
-
-So far so good, we can see our `Usage logs` in the chart preview.
-
-Now let's add a heatbar.  
-Duplicate `Usage logs` series using the series action menu (`...`), like this:
-
-![Duplicate Usage logs DS](/docs/images/dashboards/heatbar-6-clone_2.png)
-
-Change the label of the new series to `Errors`.  
-
-Expand the `Filter by` section, under the `Label`. As you can see in the screenshot below and hopefully in your own chart, our `query: Usage` is still here, duplicated correctly from the first series. We'll additionally filter logs to only those with `severity: error`:
-
-![Filter to error severity](/docs/images/dashboards/heatbar-7-severity-error_2.png)
-
-Finally, switch to the `Style` section of our second data series in the upper right corner and change its type to `heatbar` and color to red.
-
-![Changing data series type](/docs/images/dashboards/heatbar-8-ds-style-type-and-color_2.png)
-
-And just like that, we have our *Usage chart* with a heatbar of *Usage errors*.
-
-![Final result](/docs/images/dashboards/heatbar-9-chart-final.png)
-
-### Accessing data in Heatbars
-
-Clicking on a heatbar square opens a panel with a list of *Usage errors* from the corresponding time range.
-
-<video style="display:block; width:100%; height:auto;" controls>
-  <source src="https://cdn.sematext.com/videos/chart-builder-heatbar-20201117-1.mp4" type="video/mp4" />
-</video>
+To hide the labels next to the heatbars, select **Axes** below the data series and turn off **Heatbar labels**.
