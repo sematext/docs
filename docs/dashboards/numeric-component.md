@@ -1,36 +1,36 @@
 title: Numeric Component
-description: Shows numeric values
+description: Show one number, such as current CPU usage or an error count, and change its color when it crosses a threshold.
 
-Displays the value of the selected metric. The displayed values depends on the selected data time picker located at the top right of the dashboard.
+The Numeric component shows a metric as one large number. Use it for values people need to see at a glance, such as current CPU usage or the number of errors.
 
-![Numeric Component](/docs/images/dashboards/numeric-component.png)
+The number covers the time range selected at the top right of the report. To show the most recent value instead, turn on [Only latest interval](/docs/dashboards/chart-builder/#only-latest-interval).
 
-## Configuration
+To add one, follow the [Quick Start](/docs/dashboards/quick-start/). To change one, open its **...** menu and choose **Edit component**. In the list of types at the top of the settings, this component is called **Number**.
 
-You can configure the component either during its initial creation or afterward by clicking on the three dots that appear on hover and selecting 'Edit Component'.
+## Choose the Data
 
-- Choose All Apps or a specific App that you want to fetch data from.
-- Choose one or more metrics metric
-- Enter optional parameters such as:
-  - [Transformation](/docs/dashboards/chart-builder/#transformation)
-  - [Filter By](/docs/dashboards/chart-builder/#filter-by)
-  - [Group by](/docs/dashboards/chart-builder/#group-by)
-  - [Rollup By](/docs/dashboards/chart-builder/#rollup-by)
-    
-While building the component, a preview is available on the top left. Additionally, you have the option to add multiple data series, clone existing ones, adjust visibility.
+Select the **App** and one or more **Metrics**. The other data settings are optional: [Transformation](/docs/dashboards/chart-builder/#transformation), [Filter by](/docs/dashboards/chart-builder/#filter-by), [Group by](/docs/dashboards/chart-builder/#group-by), and [Rollup by](/docs/dashboards/chart-builder/#rollup-by).
 
-### Conditional Coloring
+If you group the data or click **Add Data Series**, the component shows one number for each group or data series.
 
-Conditional coloring can be applied to numeric components, enabling the highlighting of significant changes. For example, increased metrics such as memory or CPU usage might demand attention, indicating the need to use red tones for higher values in these metrics.
+In **Style**, set the unit and the number of decimal places. Turn on **Background** to color the background instead of the number.
 
-Conversely, an increase in available disk space is generally positive and could be colored green. However, if it begins nearing zero, it warrants attention and should be represented using red tones.
+## Change the Color by Value
 
-Refer to the [Color Guidelines](/docs/dashboards/color-guidelines/) for best practices in conditional coloring.
+Use color to show when a value needs attention. For example, show CPU usage in red when it is high and in green when it is normal.
 
-The conditional coloring feature enables you to assign colors based on specific conditions, like values exceeding, falling below, or equaling defined thresholds.
+1. In **Style**, turn on **Use conditional palette**.
+2. Set the condition, the threshold, and the color.
+3. Click **New rule** to add another threshold.
 
-![Conditional Coloring](/docs/images/dashboards/numeric-component-conditional-coloring.gif)
+![Numeric component settings with two color rules outlined: above 1.2 is red, above 0.5 is green. The preview shows 1.4 in red and 1 in green](/docs/images/dashboards/numeric-conditional-colors.webp)
 
-The conditions are applied based on the order they are set. If a rule overrides a previous one, the latter one will be valid for the visualization.
+**The first rule that matches sets the color.** Put the strictest rule first. In this example, 1.4 matches both rules and is red because the red rule comes first. If the green rule came first, both numbers would be green.
 
-> You can also click on a data series to instantly apply its associated filter, query, and grouped field's value to the report, making it easier to drill down into specific logs or metrics.
+If no rule matches, the number keeps its normal color.
+
+For help choosing colors, see the [Color Guidelines](/docs/dashboards/color-guidelines/).
+
+## Filter the Report from a Number
+
+If the data is grouped, click a number to filter the whole report by its group. For example, click a host's number to see only that host in the other charts.

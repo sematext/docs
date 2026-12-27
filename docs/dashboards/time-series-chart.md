@@ -1,31 +1,40 @@
 title: Time Series Chart
-description: Shows multiple time series from different Apps.
+description: Show how metrics, logs, or events change over time, and set the chart's line style, axes, units, legend, and granularity.
 
-The timeseries chart displays the progression of one or multiple metrics or log events over time. The displayed time window depends on the selected data time picker located at the top right of the dashboard.
+A time series chart shows how metrics, log counts, or event counts change over time. One chart can hold data from several Apps, so you can compare, for example, CPU usage with the number of errors. The chart covers the time range selected at the top right of the report.
 
-![Time Series Chart](/docs/images/dashboards/time-series-chart.png)
+To add one, follow the [Quick Start](/docs/dashboards/quick-start/). To change one, open its **...** menu and choose **Edit component**.
 
-## Configuration
+## Choose the Data
 
-You can configure the Time Series chart either during its initial creation or afterward by clicking on the three dots that appear on hover and selecting 'Edit Component'.
+Select the **App** and one or more **Metrics**. The other data settings are optional: [Transformation](/docs/dashboards/chart-builder/#transformation), [Filter by](/docs/dashboards/chart-builder/#filter-by), [Group by](/docs/dashboards/chart-builder/#group-by), and [Rollup by](/docs/dashboards/chart-builder/#rollup-by).
 
-- Choose All Apps or a specific App that you want to fetch data from.
-- Choose one or more metrics metric
-- Enter optional parameters such as:
-  - [Transformation](/docs/dashboards/chart-builder/#transformation)
-  - [Filter By](/docs/dashboards/chart-builder/#filter-by)
-  - [Group by](/docs/dashboards/chart-builder/#group-by)
-  - [Rollup By](/docs/dashboards/chart-builder/#rollup-by)
-    
-While building the chart, a preview is available on the top left. Additionally, you have the option to add multiple data series, clone existing ones, adjust visibility, and configure the legend's position from the 'Legend' tab.
+Click **Add Data Series** to show more data in the same chart. The eye icon hides or shows a data series, and its **...** menu lets you clone or remove it. The preview updates as you make changes.
 
-![Time Series Chart Configuration](/docs/images/dashboards/time-series-configuration.gif)
+## Style a Data Series
 
-## Style
+Open **Style** to choose how a data series looks. Each one can have its own type, so a chart can combine lines and bars.
 
-Each data series can be displayed as lines, areas, bars, points, or heatbars. For styling the general axes of the time series, navigate to the Axes tab.
-From the Axes tab, you can configure the X and Y axes, select the unit, and adjust the granularity.
+![Time series chart settings with the Style section outlined: type, color, line width, line style, and stacking](/docs/images/dashboards/time-series-chart-style.webp)
+
+| To do this | Change |
+|---|---|
+| Show the data as a line, bars, an area, or points | **Type** |
+| Mark when something happened, such as an error or a deployment | **Type**, set to [heatbar](/docs/dashboards/heatbar/) |
+| Give each group its own color | **Group Color Scheme** |
+| Show how groups add up to a total | **Stacked** |
+
+## Set the Axes and Legend
+
+If two data series have very different values or units, set **Axis** to **Right** in one of them. Each then has its own scale.
+
+Select **Axes** below the data series to set the unit for each Y axis, show or hide gridlines, and change the granularity. Select **Legend** to move or hide the legend and to choose which values it shows.
 
 ### Granularity
 
-Granularity controls how much time is presented as a single data point. By default it's automatically determined based on the selected time range. When data is sparse, or when you want to make a data series smoother, you may want to increase minimal granularity to remove gaps between data points. To reduce smoothing make the minimal granularity smaller. Enable fixed granularity to prevent the system computing it based on the time range. This option can be used only if granularity is set to value greater than 10m.
+Granularity is how much time each data point covers. Leave it on **Auto granularity** unless you have a reason to change it. The chart then picks a value that fits the time range.
+
+- To close gaps in sparse data or smooth a noisy line, choose a longer granularity.
+- To see short spikes, choose a shorter one.
+
+The value you choose is a minimum, so the chart can still use longer intervals for long time ranges. To always use the same interval, turn on **Fixed granularity**. It is available for granularity of 10 minutes or more.
