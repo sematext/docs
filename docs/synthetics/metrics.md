@@ -126,7 +126,7 @@ Here's an additional example of getting custom metrics from a response body JSON
 ```javascript
 // This script gets the exchange rates of various currencies and defines the results as custom metrics
 async function testPage(page, context) {
-  const response = await page.goto("https://api.exchangerate.host/latest");
+  const response = await page.goto("https://allratestoday.com/api/compat/exchangerate-host/latest");
   bodyJSON = await response.json();
   
   // Extract the values from the response JSON and define them as custom metrics
