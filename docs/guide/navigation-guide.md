@@ -119,6 +119,6 @@ Help provides access to documentation and support resources.
 
 ### Settings
 
-Settings contain configuration options for integrations, account preferences, and organizational setup.
+Settings contain configuration options for integrations, [preferences](/docs/guide/preferences/), and organizational setup.
 
 The account identifier shown at the bottom of the navigation indicates the currently active user context.
