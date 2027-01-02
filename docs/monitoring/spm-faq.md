@@ -1004,24 +1004,24 @@ your bare-metal servers and virtual machines.
 
 ### Which credit cards are accepted?
 
-See [billing FAQ](/docs/faq/#billing).
+See [Payment Methods](/docs/guide/pricing-guide/#payment-methods) in the pricing guide.
 
 ### Can I be invoiced instead of paying with a credit card?
 
-See [billing FAQ](/docs/faq/#billing).
+See [Payment Methods](/docs/guide/pricing-guide/#payment-methods) in the pricing guide.
 
 ### How often will I get billed?
 
-See [billing FAQ](/docs/faq/#billing).
+See [Payment Methods](/docs/guide/pricing-guide/#payment-methods) in the pricing guide.
 
 ### Can the billing email be sent to our Accounts Payable/Accounting instead of me?
 
-See [billing FAQ](/docs/faq/#billing).
+See [Team Management and Billing Policies](/docs/guide/pricing-guide/#team-management-and-billing-policies) in the pricing guide.
 
 ### Do I have to commit or can I stop using Sematext at any time?
 
-See [billing FAQ](/docs/faq/#billing).
+See [No Commitment](/docs/guide/pricing-guide/#no-commitment) in the pricing guide.
 
 ### Can I get invoices?
 
-See [billing FAQ](/docs/faq/#billing).
+See [Team Management and Billing Policies](/docs/guide/pricing-guide/#team-management-and-billing-policies) in the pricing guide.
